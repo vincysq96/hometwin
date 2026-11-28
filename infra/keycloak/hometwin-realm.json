@@ -1,0 +1,66 @@
+{
+  "realm": "hometwin",
+  "enabled": true,
+  "displayName": "HomeTwin (development)",
+  "sslRequired": "external",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 10,
+  "passwordPolicy": "length(12) and notUsername and notEmail",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 3600,
+  "ssoSessionMaxLifespan": 28800,
+  "revokeRefreshToken": true,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["en", "it"],
+  "defaultLocale": "en",
+  "clients": [
+    {
+      "clientId": "hometwin-web",
+      "name": "HomeTwin web (BFF)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${HOMETWIN_OIDC_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": true,
+      "redirectUris": [
+        "http://localhost:5173/api/auth/callback",
+        "http://localhost:8088/api/auth/callback"
+      ],
+      "webOrigins": ["http://localhost:5173", "http://localhost:8088"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/##http://localhost:8088/",
+        "use.refresh.tokens": "false"
+      },
+      "defaultClientScopes": ["openid", "profile", "basic"],
+      "optionalClientScopes": []
+    }
+  ],
+  "users": [
+    {
+      "id": "5f0c3b0e-8a7e-4a51-9a59-3c2d6e7f1a01",
+      "username": "demo",
+      "enabled": true,
+      "email": "demo@example.test",
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "User",
+      "credentials": [
+        { "type": "password", "value": "${KEYCLOAK_DEMO_PASSWORD}", "temporary": false }
+      ],
+      "requiredActions": []
+    }
+  ]
+}

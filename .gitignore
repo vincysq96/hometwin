@@ -1,0 +1,29 @@
+# deps / builds
+node_modules/
+dist/
+build/
+coverage/
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.tsbuildinfo
+playwright-report/
+test-results/
+blob-report/
+# env / secrets
+.env
+.env.*
+!.env.example
+# editors / OS
+.idea/
+.DS_Store
+Thumbs.db
+# local data
+.data/
+.pnpm-store/

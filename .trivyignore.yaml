@@ -1,0 +1,9 @@
+# Accepted findings. Every entry needs a reason and an expiry; CI fails again after it.
+vulnerabilities:
+  - id: CVE-2026-78661
+    paths: ['usr/bin/caddy']
+    statement: >-
+      golang.org/x/net HTTP/2 DoS in Caddy 2.11 (latest release at the time). Caddy here serves
+      HTTP/1.1 only on :8080 (h2 requires TLS, which is terminated upstream). Remove when a Caddy
+      release with x/net >= 0.62.0 is available.
+    expired_at: 2027-01-31

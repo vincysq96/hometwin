@@ -1,0 +1,13 @@
+title = "HomeTwin gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures and generated example values that are not secrets"
+paths = [
+  '''apps/api/tests/fake_oidc\.py''',
+  '''\.env\.example''',
+  '''pnpm-lock\.yaml''',
+  '''uv\.lock''',
+]

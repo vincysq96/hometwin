@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "geometry": {
+    "schemaVersion": 1,
+    "floors": [
+      {
+        "id": "f0",
+        "name": "Floor",
+        "level": 0,
+        "elevation": 0,
+        "rooms": [],
+        "walls": [],
+        "openings": []
+      }
+    ],
+    "layers": {
+      "devices.smart-home": {
+        "layerVersion": 1,
+        "data": {
+          "devices": []
+        }
+      }
+    }
+  },
+  "variant": {
+    "schemaVersion": 1,
+    "furniture": [],
+    "materials": []
+  }
+}

@@ -1,0 +1,225 @@
+# HomeTwin development stack: `make dev` (needs a .env created by `make setup`).
+# Every service binds to 127.0.0.1 only. Images pinned by digest.
+
+x-python-env: &python-env
+  HOMETWIN_ENVIRONMENT: development
+  HOMETWIN_LOG_LEVEL: INFO
+  HOMETWIN_DATABASE_URL: postgresql+asyncpg://hometwin:${POSTGRES_PASSWORD:?run make setup}@postgres:5432/hometwin
+  HOMETWIN_REDIS_URL: redis://valkey:6379/0
+
+services:
+  postgres:
+    image: postgres:17.6-alpine@sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94
+    environment:
+      POSTGRES_USER: hometwin
+      POSTGRES_DB: hometwin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make setup}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?run make setup}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/init-keycloak.sh:/docker-entrypoint-initdb.d/10-keycloak.sh:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U hometwin -d hometwin']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  valkey:
+    image: valkey/valkey:8.1-alpine@sha256:9971099af41c36e887aabdfe22b80c0fe45df949163dfc9cb434febc57cfc3fc
+    command: ['valkey-server', '--save', '', '--appendonly', 'no']
+    read_only: true
+    healthcheck:
+      test: ['CMD', 'valkey-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.55@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9
+    entrypoint: ['/bin/sh', '/entrypoint-hometwin.sh']
+    environment:
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?run make setup}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?run make setup}
+    volumes:
+      - seaweedfs-data:/data
+      - ./infra/seaweedfs/entrypoint.sh:/entrypoint-hometwin.sh:ro
+    ports:
+      - '127.0.0.1:${S3_PORT:-8333}:8333'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:9333/cluster/healthz >/dev/null 2>&1']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  storage-init:
+    image: chrislusf/seaweedfs:4.55@sha256:7ca46aeae2f223b37e5d91593c17ab37738eec6df6ab69b48a0487f7643342b9
+    # Idempotent: create the bucket only if it does not exist yet.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >-
+        if echo 's3.bucket.list' | weed shell -master=seaweedfs:9333 | grep -qw hometwin;
+        then echo 'bucket hometwin exists';
+        else echo 's3.bucket.create -name hometwin' | weed shell -master=seaweedfs:9333; fi
+    depends_on:
+      seaweedfs:
+        condition: service_healthy
+    restart: 'no'
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4@sha256:9409c59bdfb65dbffa20b11e6f18b8abb9281d480c7ca402f51ed3d5977e6007
+    command: ['start-dev', '--import-realm']
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?run make setup}
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?run make setup}
+      # Browser-facing URL; the API reaches Keycloak on the internal network (dynamic backchannel).
+      KC_HOSTNAME: http://localhost:${KEYCLOAK_PORT:-8080}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: 'true'
+      KC_HTTP_ENABLED: 'true'
+      KC_HEALTH_ENABLED: 'true'
+      HOMETWIN_OIDC_CLIENT_SECRET: ${HOMETWIN_OIDC_CLIENT_SECRET:?run make setup}
+      KEYCLOAK_DEMO_PASSWORD: ${KEYCLOAK_DEMO_PASSWORD:?run make setup}
+    volumes:
+      - ./infra/keycloak/hometwin-realm.json:/opt/keycloak/data/import/hometwin-realm.json:ro
+    ports:
+      - '127.0.0.1:${KEYCLOAK_PORT:-8080}:8080'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  migrate:
+    build: { context: ., dockerfile: infra/docker/python.Dockerfile, target: api-dev }
+    image: hometwin-api-dev
+    working_dir: /app/apps/api
+    command: ['alembic', 'upgrade', 'head']
+    environment: *python-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+
+  api:
+    image: hometwin-api-dev
+    environment:
+      <<: *python-env
+      HOMETWIN_PUBLIC_WEB_ORIGIN: http://localhost:${WEB_PORT:-5173}
+      HOMETWIN_OIDC_ISSUER: http://localhost:${KEYCLOAK_PORT:-8080}/realms/hometwin
+      HOMETWIN_OIDC_DISCOVERY_URL: http://keycloak:8080/realms/hometwin/.well-known/openid-configuration
+      HOMETWIN_OIDC_CLIENT_ID: hometwin-web
+      HOMETWIN_OIDC_CLIENT_SECRET: ${HOMETWIN_OIDC_CLIENT_SECRET:?run make setup}
+      HOMETWIN_S3_ENDPOINT_URL: http://seaweedfs:8333
+      HOMETWIN_S3_PUBLIC_ENDPOINT_URL: http://localhost:${S3_PORT:-8333}
+      HOMETWIN_S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?run make setup}
+      HOMETWIN_S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?run make setup}
+      # Only the Vite/Caddy proxy talks to the API, on the private compose network.
+      FORWARDED_ALLOW_IPS: '*'
+      # File events do not cross Docker Desktop bind mounts: poll for --reload.
+      WATCHFILES_FORCE_POLLING: 'true'
+    command:
+      [
+        'uvicorn',
+        'hometwin_api.main:create_app',
+        '--factory',
+        '--host',
+        '0.0.0.0',
+        '--port',
+        '8000',
+        '--reload',
+        '--reload-dir',
+        '/app/apps/api/src',
+        '--proxy-headers',
+      ]
+    volumes:
+      - ./apps/api/src:/app/apps/api/src:ro
+    ports:
+      - '127.0.0.1:${API_PORT:-8000}:8000'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      valkey:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/readyz', timeout=2).status == 200 else 1)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  worker:
+    build: { context: ., dockerfile: infra/docker/python.Dockerfile, target: worker-dev }
+    image: hometwin-worker-dev
+    environment: *python-env
+    volumes:
+      - ./apps/worker/src:/app/apps/worker/src:ro
+    depends_on:
+      valkey:
+        condition: service_healthy
+
+  web:
+    image: node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+    working_dir: /repo
+    # Dev-only container (bind mounts + node_modules volumes): runs as root to own the volumes.
+    # Production images (compose.prod.yaml) run as non-root.
+    environment:
+      API_PROXY_TARGET: http://api:8000
+      VITE_USE_POLLING: '1'
+      # Non-interactive pnpm (allows purging node_modules volumes when the store moves).
+      CI: 'true'
+      # Keep the pnpm store in its volume, never inside the bind-mounted repo.
+      npm_config_store_dir: /root/.local/share/pnpm/store
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+    command:
+      [
+        'sh',
+        '-c',
+        'corepack pnpm install --frozen-lockfile && corepack pnpm --filter @hometwin/web exec vite --host 0.0.0.0',
+      ]
+    volumes:
+      - ./:/repo
+      # Linux node_modules live in volumes, never mixed with the host's.
+      - web-node-modules:/repo/node_modules
+      - web-app-node-modules:/repo/apps/web/node_modules
+      - web-client-node-modules:/repo/packages/api-client/node_modules
+      - web-schema-node-modules:/repo/packages/scene-schema/node_modules
+      - web-eslint-node-modules:/repo/packages/eslint-config/node_modules
+      - corepack-cache:/root/.cache
+      - pnpm-store:/root/.local/share/pnpm
+    ports:
+      - '127.0.0.1:${WEB_PORT:-5173}:5173'
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  seaweedfs-data:
+  web-node-modules:
+  web-app-node-modules:
+  web-client-node-modules:
+  web-schema-node-modules:
+  web-eslint-node-modules:
+  corepack-cache:
+  pnpm-store:

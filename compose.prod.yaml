@@ -1,0 +1,55 @@
+# Production-like overlay: `make up-prod`. Builds the hardened images (non-root, read-only root
+# filesystem, all capabilities dropped) and serves the built web app through Caddy on :8088.
+# Keycloak stays in dev mode here; a production Keycloak setup is documented separately.
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  tmpfs: ['/tmp']
+
+services:
+  migrate:
+    build: { context: ., dockerfile: infra/docker/python.Dockerfile, target: api }
+    image: hometwin-api
+    working_dir: /app
+    <<: *hardening
+
+  api:
+    image: hometwin-api
+    command:
+      [
+        'uvicorn',
+        'hometwin_api.main:create_app',
+        '--factory',
+        '--host',
+        '0.0.0.0',
+        '--port',
+        '8000',
+        '--proxy-headers',
+        '--no-server-header',
+      ]
+    volumes: !reset []
+    environment:
+      HOMETWIN_ENVIRONMENT: production
+      HOMETWIN_PUBLIC_WEB_ORIGIN: http://localhost:8088
+    ports: !reset []
+    <<: *hardening
+
+  worker:
+    build: { context: ., dockerfile: infra/docker/python.Dockerfile, target: worker }
+    image: hometwin-worker
+    volumes: !reset []
+    <<: *hardening
+
+  web:
+    build: { context: ., dockerfile: infra/docker/web.Dockerfile, target: web }
+    image: hometwin-web
+    command: !reset null
+    working_dir: !reset null
+    environment:
+      S3_PUBLIC_ORIGIN: http://localhost:8333
+      API_UPSTREAM: api:8000
+    volumes: !reset []
+    ports: !override ['127.0.0.1:8088:8080']
+    <<: *hardening

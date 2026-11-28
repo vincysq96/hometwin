@@ -1,0 +1,12 @@
+pnpm-lock.yaml
+**/generated/**
+packages/api-client/openapi.json
+CODE_OF_CONDUCT.md
+LICENSE
+*.md
+.venv
+apps/api
+apps/worker
+packages/scene-schema/python
+coverage
+dist

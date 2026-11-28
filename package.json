@@ -1,0 +1,20 @@
+{
+  "name": "hometwin",
+  "private": true,
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "lint": "pnpm -r --parallel run lint && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "build": "pnpm -r run build",
+    "codegen": "pnpm --filter @hometwin/scene-schema run codegen && pnpm --filter @hometwin/api-client run codegen"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  }
+}

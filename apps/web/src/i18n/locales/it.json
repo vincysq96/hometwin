@@ -1,0 +1,34 @@
+{
+  "app": { "name": "HomeTwin", "skipToContent": "Vai al contenuto", "language": "Lingua" },
+  "auth": {
+    "signIn": "Accedi",
+    "signOut": "Esci",
+    "signedInAs": "Accesso effettuato come {{name}}",
+    "landingTitle": "La tua casa, come gemello 3D",
+    "landingBody": "Modella le stanze, posiziona i mobili e prova stili diversi prima di spostare qualsiasi cosa.",
+    "error": "Accesso non riuscito o annullato. Riprova."
+  },
+  "homes": {
+    "title": "Le tue case",
+    "empty": "Non hai ancora nessuna casa.",
+    "create": "Nuova casa",
+    "createTitle": "Crea una casa",
+    "name": "Nome",
+    "save": "Crea",
+    "cancel": "Annulla",
+    "created": "Creata il {{date}}",
+    "loadError": "Impossibile caricare le tue case."
+  },
+  "demo": {
+    "title": "Casa di esempio",
+    "link": "Guarda una casa di esempio in 3D",
+    "viewerLabel": "Vista 3D di una casa di esempio con soggiorno, cucina e camera da letto",
+    "invalid": "La scena di esempio non è valida.",
+    "loading": "Caricamento della vista 3D…"
+  },
+  "errors": {
+    "notFound": "Pagina non trovata",
+    "generic": "Si è verificato un errore.",
+    "reference": "Riferimento: {{id}}"
+  }
+}

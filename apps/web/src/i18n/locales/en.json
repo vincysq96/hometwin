@@ -1,0 +1,34 @@
+{
+  "app": { "name": "HomeTwin", "skipToContent": "Skip to content", "language": "Language" },
+  "auth": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as {{name}}",
+    "landingTitle": "Your home, as a 3D twin",
+    "landingBody": "Model your rooms, place your furniture and try different styles before you move anything.",
+    "error": "Sign-in failed or was cancelled. Please try again."
+  },
+  "homes": {
+    "title": "Your homes",
+    "empty": "You have no homes yet.",
+    "create": "New home",
+    "createTitle": "Create a home",
+    "name": "Name",
+    "save": "Create",
+    "cancel": "Cancel",
+    "created": "Created {{date}}",
+    "loadError": "Could not load your homes."
+  },
+  "demo": {
+    "title": "Sample home",
+    "link": "View a sample home in 3D",
+    "viewerLabel": "3D view of a sample home with a living room, a kitchen and a bedroom",
+    "invalid": "The sample scene is invalid.",
+    "loading": "Loading 3D view…"
+  },
+  "errors": {
+    "notFound": "Page not found",
+    "generic": "Something went wrong.",
+    "reference": "Reference: {{id}}"
+  }
+}

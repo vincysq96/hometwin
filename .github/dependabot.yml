@@ -1,0 +1,3 @@
+# Renovate handles version updates; Dependabot is kept only for GitHub security alerts.
+version: 2
+updates: []

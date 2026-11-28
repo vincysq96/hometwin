@@ -1,0 +1,28 @@
+{
+  "name": "@hometwin/scene-schema",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema/v1": "./schema/scene.v1.schema.json",
+    "./fixtures/*": "./fixtures/*"
+  },
+  "scripts": {
+    "codegen": "node scripts/codegen.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@hometwin/eslint-config": "workspace:*",
+    "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "json-schema-to-typescript": "^16.0.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2",
+    "ajv": "^8.20.0"
+  }
+}
