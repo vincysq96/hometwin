@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -51,11 +52,20 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with: { python-version-file: .python-version, enable-cache: true }
       - run: uv sync --all-packages --all-groups
+      # Real model, so the depth smoke test runs instead of skipping (verified against the lock).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/worker/.models
+          key: models-${{ hashFiles('apps/worker/src/hometwin_worker/reconstruction/models.lock.json') }}
+      - run: make models
       - run: make test-py
 
   catalog:
     name: Catalogue (checksums, size check, glTF-Validator)
     runs-on: ubuntu-24.04
+    # Private repos have 2,000 free minutes a month: heavy jobs skip pull requests there (they
+    # still run on main and on demand). Public repos run everything everywhere.
+    if: github.event_name != 'pull_request' || !github.event.repository.private
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -72,6 +82,9 @@ jobs:
     runs-on: ubuntu-24.04
     needs: [static]
     timeout-minutes: 40
+    # Private repos have 2,000 free minutes a month: heavy jobs skip pull requests there (they
+    # still run on main and on demand). Public repos run everything everywhere.
+    if: github.event_name != 'pull_request' || !github.event.repository.private
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -90,6 +103,8 @@ jobs:
       - run: make e2e
       - run: make up-prod
       - run: make e2e-prod
+      - name: OWASP ZAP baseline + API scan (fails on any unignored warning)
+        run: make zap
       - name: Stack logs on failure
         if: failure()
         run: docker compose logs --no-color > compose-logs.txt
@@ -101,4 +116,5 @@ jobs:
             apps/web/playwright-report
             apps/web/test-results
             compose-logs.txt
+            .zap/*.html
           retention-days: 7

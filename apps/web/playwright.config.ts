@@ -34,7 +34,20 @@ export default defineConfig({
     { name: 'setup', testMatch: /auth\.setup\.ts/ },
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], storageState: 'test-results/.auth/demo.json' },
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: 'test-results/.auth/demo.json',
+        // PERF_GPU=1: new headless Chromium rendering on the real GPU (ANGLE) instead of
+        // SwiftShader, for the frame-rate probe on reference hardware.
+        ...(process.env['PERF_GPU']
+          ? {
+              channel: process.env['PERF_CHANNEL'] ?? 'chromium',
+              launchOptions: {
+                args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=default'],
+              },
+            }
+          : {}),
+      },
       dependencies: ['setup'],
     },
   ],

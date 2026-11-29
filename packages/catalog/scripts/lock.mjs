@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { assets } = JSON.parse(readFileSync(join(root, 'catalog.sources.json'), 'utf8'));
+const { materials } = JSON.parse(readFileSync(join(root, 'materials.sources.json'), 'utf8'));
 const API = 'https://api.polyhaven.com';
 const UA = { 'User-Agent': 'hometwin-catalog-lock' };
 
@@ -25,8 +26,12 @@ async function sha256(url) {
     .digest('hex');
 }
 
-const out = { version: 1, resolution: '1k', assets: {} };
-for (const a of assets) {
+// --materials: refresh only the surface materials and keep the furniture entries as they are.
+const materialsOnly = process.argv.includes('--materials');
+const out = materialsOnly
+  ? { ...JSON.parse(readFileSync(join(root, 'catalog.lock.json'), 'utf8')), materials: {} }
+  : { version: 1, resolution: '1k', assets: {}, materials: {} };
+for (const a of materialsOnly ? [] : assets) {
   const [info, files] = await Promise.all([
     json(`${API}/info/${a.sourceId}`),
     json(`${API}/files/${a.sourceId}`),
@@ -45,5 +50,23 @@ for (const a of assets) {
     files: entries,
   };
   console.log(`locked ${a.id} (${entries.length} files)`);
+}
+// Surface textures (M4): the 1k diffuse map only; paints need nothing.
+for (const m of materials.filter((x) => x.source === 'polyhaven')) {
+  const [info, files] = await Promise.all([
+    json(`${API}/info/${m.sourceId}`),
+    json(`${API}/files/${m.sourceId}`),
+  ]);
+  const url = files.Diffuse['1k'].jpg.url;
+  out.materials[m.id] = {
+    sourceId: m.sourceId,
+    license: 'CC0-1.0',
+    authors: Object.keys(info.authors ?? {}),
+    sourceUrl: `https://polyhaven.com/a/${m.sourceId}`,
+    // Real size of the texture in millimetres (Poly Haven "dimensions").
+    tileSizeMm: info.dimensions?.[0] ?? null,
+    file: { path: url.split('/').pop(), url, sha256: await sha256(url) },
+  };
+  console.log(`locked material ${m.id}`);
 }
 writeFileSync(join(root, 'catalog.lock.json'), JSON.stringify(out, null, 2) + '\n');

@@ -17,3 +17,8 @@
 *.key
 docs
 **/.pnpm-store
+# Local ML artefacts: images download and verify their own models (models.lock.json);
+# generated evaluation datasets never belong in an image.
+apps/worker/.models
+apps/worker/datasets/synthetic/out
+apps/worker/datasets/synthetic/out-furniture

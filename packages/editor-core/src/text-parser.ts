@@ -207,3 +207,61 @@ export function parseRoomsText(input: string): ParseResult {
   }
   return { rooms, warnings };
 }
+
+/** Partial room description for photo reconstruction: every measurement is optional. */
+export interface RoomHint {
+  name: string;
+  type: RoomType;
+  width?: number;
+  depth?: number;
+  height?: number;
+}
+
+/**
+ * Reads a room name and whatever measurements are given ("soggiorno, altezza 2,70",
+ * "camera larghezza 3,2"). Out-of-range numbers are dropped, never clamped.
+ */
+export function parseRoomHint(input: string): RoomHint {
+  const text = input.slice(0, 300).toLowerCase();
+  const room = ROOM_WORDS.find(([re]) => re.test(text));
+  const hint: RoomHint = {
+    name: room ? capitalise(room[0].exec(text)?.[1] ?? room[2]) : 'Room',
+    type: room?.[1] ?? 'other',
+  };
+  const read = (re: RegExp, lo: number, hi: number): number | undefined => {
+    const m = re.exec(text);
+    if (!m?.[1]) return undefined;
+    const v = toMetres(m[1], m[2] === 'metri' || m[2]?.startsWith('meter') ? 'm' : m[2]);
+    return inRange(v, lo, hi) ? round(v) : undefined;
+  };
+  const dims = new RegExp(String.raw`${NUM}${UNIT}\s*[x×*]\s*${NUM}${UNIT}`).exec(text);
+  const width = dims?.[1]
+    ? read(new RegExp(String.raw`${NUM}${UNIT}`), MIN_SIDE, MAX_SIDE)
+    : read(
+        new RegExp(
+          String.raw`\b(?:larghezza|largo|larga|width|wide)\s*(?:di\s*|:\s*)?${NUM}${UNIT}`,
+        ),
+        MIN_SIDE,
+        MAX_SIDE,
+      );
+  const depth = dims?.[3]
+    ? read(new RegExp(String.raw`[x×*]\s*${NUM}${UNIT}`), MIN_SIDE, MAX_SIDE)
+    : read(
+        new RegExp(
+          String.raw`\b(?:profondit[aà]|profondo|profonda|lunghezza|lungo|lunga|depth|deep|length|long)\s*(?:di\s*|:\s*)?${NUM}${UNIT}`,
+        ),
+        MIN_SIDE,
+        MAX_SIDE,
+      );
+  const height = read(
+    new RegExp(
+      String.raw`\b(?:altezza|alto|alta|h|height|ceiling|soffitto)\s*(?:di\s*|:\s*)?${NUM}${UNIT}`,
+    ),
+    MIN_HEIGHT,
+    MAX_HEIGHT,
+  );
+  if (width !== undefined) hint.width = width;
+  if (depth !== undefined) hint.depth = depth;
+  if (height !== undefined) hint.height = height;
+  return hint;
+}

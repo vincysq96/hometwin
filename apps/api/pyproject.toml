@@ -22,6 +22,9 @@ dependencies = [
   "opentelemetry-sdk>=1.45",
   "opentelemetry-exporter-otlp-proto-http>=1.45",
   "opentelemetry-instrumentation-fastapi>=0.60b0",
+  "pillow>=13.0",
+  "python-multipart>=0.0.34",
+  "celery[redis]>=5.7",
 ]
 
 [dependency-groups]

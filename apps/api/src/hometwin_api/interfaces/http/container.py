@@ -8,10 +8,14 @@ import httpx
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from hometwin_api.application.ports import Clock
+from hometwin_api.application.photos import ImageProcessor, Scanner
+from hometwin_api.application.ports import Clock, JobQueue
 from hometwin_api.infrastructure.db import SystemClock, make_engine, make_session_factory
+from hometwin_api.infrastructure.images import PillowImageProcessor
 from hometwin_api.infrastructure.oidc import OidcClient
+from hometwin_api.infrastructure.queue import CeleryJobQueue
 from hometwin_api.infrastructure.ratelimit import RateLimiter
+from hometwin_api.infrastructure.scanner import ClamdScanner, NoopScanner
 from hometwin_api.infrastructure.sessions import SessionStore
 from hometwin_api.infrastructure.storage import ObjectStorage
 from hometwin_api.settings import Settings
@@ -29,6 +33,9 @@ class Container:
     storage: ObjectStorage
     http: httpx.AsyncClient
     clock: Clock
+    image_processor: ImageProcessor
+    scanner: Scanner
+    queue: JobQueue
 
     async def aclose(self) -> None:
         await self.http.aclose()
@@ -70,4 +77,9 @@ def build_container(settings: Settings, *, http: httpx.AsyncClient | None = None
         ),
         http=client,
         clock=SystemClock(),
+        image_processor=PillowImageProcessor(),
+        queue=CeleryJobQueue(settings.redis_url.get_secret_value()),
+        scanner=ClamdScanner(settings.clamav_host, settings.clamav_port)
+        if settings.clamav_host
+        else NoopScanner(),
     )

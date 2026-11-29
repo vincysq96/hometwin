@@ -9,7 +9,7 @@ from __future__ import annotations
 import unicodedata
 from dataclasses import dataclass, replace
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from .errors import InvalidInputError
@@ -110,3 +110,43 @@ class Variant:
             version=self.version + 1,
             updated_at=now,
         )
+
+
+MAX_PHOTOS_PER_HOME = 60
+
+
+@dataclass(frozen=True, slots=True)
+class Photo:
+    """A stored, re-encoded photo of a home. Only derived data is kept (no EXIF, no original)."""
+
+    id: UUID
+    home_id: UUID
+    storage_key: str
+    width: int
+    height: int
+    size_bytes: int
+    focal_35mm: float | None
+    quality: JsonDoc
+    room_id: str | None
+    created_at: datetime
+
+
+JobStatus = Literal["queued", "running", "succeeded", "failed"]
+TERMINAL_STATUSES: frozenset[str] = frozenset({"succeeded", "failed"})
+
+
+@dataclass(frozen=True, slots=True)
+class ReconstructionJob:
+    """Asynchronous photo + text → room proposal job (state machine owned by the worker)."""
+
+    id: UUID
+    home_id: UUID
+    status: JobStatus
+    stage: str
+    progress: int
+    request: JsonDoc
+    result: JsonDoc | None
+    error: str | None
+    attempts: int
+    created_at: datetime
+    updated_at: datetime

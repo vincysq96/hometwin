@@ -3,50 +3,21 @@ import { roomShapePoints } from '../viewer/walls';
 import { updateFurniture } from '@hometwin/editor-core';
 import type { FurnitureItem } from '@hometwin/scene-schema';
 import {
-  Clone,
-  Detailed,
   KeyboardControls,
   OrbitControls,
   PointerLockControls,
   TransformControls,
-  useGLTF,
   useKeyboardControls,
 } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Component, Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Shape, Vector2, Vector3, type Group } from 'three';
-import { assetUrl } from './catalog';
-import { useCatalogIndex, useEditor, useEditorStore } from './context';
-import { EYE_HEIGHT, itemBox, LOD_DISTANCE, modelScale, wallBoxes } from './scene3d-math';
-
-class AssetBoundary extends Component<
-  { fallback: ReactNode; children: ReactNode },
-  { failed: boolean }
-> {
-  override state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  override render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
-
-function Placeholder({ item, colour }: { item: FurnitureItem; colour: string }) {
-  const { size, y } = itemBox(item);
-  return (
-    <mesh position-y={y}>
-      <boxGeometry args={size} />
-      <meshStandardMaterial color={colour} transparent opacity={0.75} />
-    </mesh>
-  );
-}
-
-function Model({ url }: { url: string }) {
-  const { scene } = useGLTF(url, false, true);
-  return <Clone object={scene} />;
-}
+import { FurnitureModel } from '../viewer/FurnitureModel';
+import { resolveSurfaces } from '../viewer/surfaces';
+import { FloorMesh, StyleLights, WallMesh } from '../viewer/SurfaceMeshes';
+import { useCatalogIndex, useEditor, useEditorStore, useSurfaceCatalog } from './context';
+import { EYE_HEIGHT, itemBox, wallBoxes } from './scene3d-math';
 
 function FurnitureObject({
   item,
@@ -63,7 +34,6 @@ function FurnitureObject({
 }) {
   const store = useEditorStore();
   const colour = colliding ? '#d64545' : selected ? '#4a7fd6' : '#b9a98f';
-  const placeholder = <Placeholder item={item} colour={colour} />;
   return (
     <group
       ref={(g) => {
@@ -76,20 +46,7 @@ function FurnitureObject({
         store.getState().select({ kind: 'furniture', id: item.id });
       }}
     >
-      {asset ? (
-        <AssetBoundary fallback={placeholder}>
-          <Suspense fallback={placeholder}>
-            <group scale={modelScale(item, asset)}>
-              <Detailed distances={[0, LOD_DISTANCE]}>
-                <Model url={assetUrl(asset.files.lod0)} />
-                <Model url={assetUrl(asset.files.lod1)} />
-              </Detailed>
-            </group>
-          </Suspense>
-        </AssetBoundary>
-      ) : (
-        placeholder
-      )}
+      <FurnitureModel item={item} asset={asset} colour={colour} />
       {(selected || colliding) && asset && (
         <mesh position-y={itemBox(item).y}>
           <boxGeometry args={itemBox(item).size} />
@@ -140,6 +97,11 @@ export default function Scene3D() {
   const collisions = useEditor((s) => s.collisions);
   const camera = useEditor((s) => s.camera);
   const catalog = useCatalogIndex();
+  const surfaceCatalog = useSurfaceCatalog();
+  const surfaces = useMemo(
+    () => resolveSurfaces(scene.variant, surfaceCatalog),
+    [scene.variant, surfaceCatalog],
+  );
   const floor = scene.geometry.floors[0];
   const groups = useRef(new Map<string, Group>());
   const [selectedGroup, setSelectedGroup] = useState<Group | null>(null);
@@ -213,29 +175,29 @@ export default function Scene3D() {
         store.getState().select(null);
       }}
     >
-      <color attach="background" args={['#f4efe6']} />
-      <hemisphereLight args={['#ffffff', '#b9a98f', 1.1]} />
-      <directionalLight position={[8, 14, 6]} intensity={1.6} />
+      <StyleLights lighting={surfaces.lighting} />
       {rooms.map((r) => (
-        <mesh key={r.id} rotation-x={-Math.PI / 2} position-y={floor.elevation}>
-          <shapeGeometry args={[r.shape]} />
-          <meshStandardMaterial color="#d8c8ae" />
-        </mesh>
+        <FloorMesh
+          key={r.id}
+          shape={r.shape}
+          elevation={floor.elevation}
+          material={surfaces.floor(r.id)}
+        />
       ))}
       {floor.walls.flatMap((w) =>
         wallBoxes(w, floor.openings, floor.elevation).map((b) => (
-          <mesh
+          <WallMesh
             key={b.key}
             position={b.position}
-            rotation-y={b.rotationY}
+            rotationY={b.rotationY}
+            size={b.size}
+            material={surfaces.wall(w.id)}
+            highlight={selection?.id === w.id ? '#c9d8f5' : undefined}
             onClick={(e) => {
               e.stopPropagation();
               store.getState().select({ kind: 'wall', id: w.id });
             }}
-          >
-            <boxGeometry args={b.size} />
-            <meshStandardMaterial color={selection?.id === w.id ? '#c9d8f5' : '#fbfaf7'} />
-          </mesh>
+          />
         )),
       )}
       {scene.variant.furniture.map((item) => (

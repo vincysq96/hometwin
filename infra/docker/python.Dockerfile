@@ -37,10 +37,16 @@ RUN uv sync --frozen --package hometwin-api && chown -R app:app /app
 USER app
 CMD ["uvicorn", "hometwin_api.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/apps/api/src"]
 
+# ---- ML models: downloaded at build time from models.lock.json, SHA-256 verified (ADR 0013) --
+FROM source AS models
+RUN uv sync --frozen --no-dev --package hometwin-worker  && HOMETWIN_MODELS_DIR=/models python -m hometwin_worker.reconstruction.depth
+
 FROM source AS worker-dev
 RUN uv sync --frozen --package hometwin-worker && chown -R app:app /app
+COPY --from=models --chown=root:root /models /opt/hometwin/models
+ENV HOMETWIN_MODELS_DIR=/opt/hometwin/models
 USER app
-CMD ["celery", "-A", "hometwin_worker.app:celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+CMD ["celery", "-A", "hometwin_worker.app:celery_app", "worker", "--loglevel=INFO", "--concurrency=2", "--beat", "--schedule=/tmp/celerybeat-schedule"]
 
 # ---- production builds (non-editable, no dev dependencies) -------------------------------
 FROM source AS api-build
@@ -61,5 +67,8 @@ CMD ["uvicorn", "hometwin_api.main:create_app", "--factory", "--host", "0.0.0.0"
 
 FROM base AS worker
 COPY --from=worker-build /app/.venv /app/.venv
+# Read-only, root-owned model files: the worker never downloads anything at runtime.
+COPY --from=models --chown=root:root /models /opt/hometwin/models
+ENV HOMETWIN_MODELS_DIR=/opt/hometwin/models
 USER app
-CMD ["celery", "-A", "hometwin_worker.app:celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+CMD ["celery", "-A", "hometwin_worker.app:celery_app", "worker", "--loglevel=INFO", "--concurrency=2", "--beat", "--schedule=/tmp/celerybeat-schedule"]

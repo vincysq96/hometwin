@@ -178,5 +178,87 @@
     "mid-century": "Mid-century",
     "modern": "Moderno",
     "rustic": "Rustico"
+  },
+  "photos": {
+    "title": "Stanza da foto",
+    "guide": "Mettiti circa al centro della stanza, tieni il telefono in verticale e usa l'obiettivo grandangolare (0,5x). Scatta una foto per parete: inizia dalla parete in alto nella pianta, poi girati verso destra (senso orario) per le successive. Scrivere una misura (es. l'altezza del soffitto) rende il risultato metrico.",
+    "description": "Stanza e misure note",
+    "descriptionPlaceholder": "es. soggiorno, altezza 2,70",
+    "slot": "Foto {{n}}",
+    "estimate": "Stima la stanza",
+    "progress": "Avanzamento",
+    "stage": {
+      "queued": "In attesa…",
+      "photos": "Lettura delle foto…",
+      "layout": "Misura delle pareti…",
+      "done": "Fatto",
+      "furniture": "Ricerca dei mobili…"
+    },
+    "jobFailed": "La stima non è riuscita. Puoi riprovare o inserire la stanza a mano.",
+    "badResult": "Il risultato non è leggibile.",
+    "uploadFailed": "Caricamento non riuscito.",
+    "startFailed": "Impossibile avviare la stima.",
+    "proposalFor": "Proposta: {{name}}",
+    "confidence": "affidabilità {{value}}%",
+    "source": {
+      "text": "dal tuo testo",
+      "photos": "dalle foto",
+      "photos+text-scale": "dalle foto",
+      "photos+assumed-scale": "dalle foto (scala stimata)",
+      "default": "valore predefinito"
+    },
+    "photoFailed": "Foto {{n}} non utilizzabile",
+    "addToPlan": "Aggiungi alla pianta",
+    "added": "Aggiunto alla pianta. Puoi modificare tutto lì (anche annullare).",
+    "issue": {
+      "too_dark": "troppo scura",
+      "too_bright": "troppo chiara",
+      "blurry": "sfocata",
+      "low_resolution": "risoluzione bassa"
+    },
+    "detectFurniture": "Cerca anche i mobili (più lento, circa 6 s per foto)",
+    "furnitureFound_one": "{{count}} mobile trovato: seleziona quelli da aggiungere",
+    "furnitureFound_other": "{{count}} mobili trovati: seleziona quelli da aggiungere",
+    "furnitureModel": "Modello del catalogo per {{category}}",
+    "furnitureNoModel": "nessun modello di questa categoria: scegline uno"
+  },
+  "stylesPanel": {
+    "title": "Stili",
+    "current": "Stile attuale: {{name}}",
+    "none": "Nessuno stile applicato.",
+    "choose": "Stile",
+    "floor": "pavimento",
+    "walls": "pareti",
+    "swap": "Sostituisci anche i mobili con modelli di questo stile (stessa categoria, misura più vicina)",
+    "summary": "Cambierà {{floors}} pavimenti, {{walls}} pareti e {{swaps}} mobili.",
+    "apply": "Applica {{name}}",
+    "tip": "Suggerimento: duplica prima la variante, poi confronta le due affiancate."
+  },
+  "compare": {
+    "open": "Confronta ed esporta",
+    "title": "Confronto varianti",
+    "left": "Variante a sinistra",
+    "right": "Variante a destra",
+    "sync": "Le telecamere si muovono insieme",
+    "noStyle": "nessuno stile",
+    "screenshot": "Screenshot (PNG)",
+    "glb": "Esporta 3D (GLB)",
+    "exporting": "Esportazione…",
+    "exportFailed": "Esportazione non riuscita.",
+    "loadError": "Impossibile caricare le varianti.",
+    "back": "Torna all'editor",
+    "view": "Vista 3D di {{name}}"
+  },
+  "account": {
+    "title": "I tuoi dati",
+    "body": "Scarica tutto ciò che HomeTwin conserva su di te (case, varianti, foto, stime) in un file ZIP, oppure elimina l'account e tutti i suoi dati.",
+    "export": "Scarica i miei dati",
+    "delete": "Elimina il mio account",
+    "deleteTitle": "Eliminare l'account?",
+    "deleteBody": "Tutte le tue case, varianti, foto e stime saranno eliminate definitivamente. L'operazione non si può annullare. L'identità di accesso è gestita dal servizio di accesso.",
+    "confirmWord": "elimina",
+    "typeToConfirm": "Scrivi \"{{word}}\" per confermare",
+    "deleteForever": "Elimina tutto",
+    "deleteFailed": "Impossibile eliminare l'account. Non è stato rimosso nulla; riprova."
   }
 }

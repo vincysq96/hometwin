@@ -7,10 +7,17 @@ PNPM ?= corepack pnpm
 UV ?= uv
 COMPOSE ?= docker compose
 COMPOSE_PROD = $(COMPOSE) -f compose.yaml -f compose.prod.yaml
+SYFT_IMAGE ?= anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+ZAP_IMAGE ?= ghcr.io/zaproxy/zaproxy@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+# Linux: host networking reaches the stack on localhost. Docker Desktop: set
+# ZAP_NET="--add-host=host.docker.internal:host-gateway" ZAP_TARGET=http://host.docker.internal:8088
+ZAP_NET ?= --network host
+ZAP_TARGET ?= http://localhost:8088
 
 .DEFAULT_GOAL := help
 .PHONY: help setup dev dev-detached down logs seed test test-py test-js test-integration lint \
-        format typecheck codegen codegen-check build size e2e e2e-prod up-prod down-prod audit clean
+        format typecheck codegen codegen-check build size e2e e2e-prod up-prod down-prod audit clean \
+        models eval-synthetic eval-furniture zap sbom
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-18s %s\n", $$1, $$2}'
@@ -28,6 +35,19 @@ catalog: ## Download (SHA-256 pinned), optimise, measure and validate the CC0 fu
 
 catalog-thumbnails: ## Render catalogue thumbnails with the web renderer (needs make dev-detached)
 	$(PNPM) --filter @hometwin/catalog run thumbnails
+
+models: ## Download the pinned ML models (SHA-256 verified) into apps/worker/.models
+	uv run --package hometwin-worker python -m hometwin_worker.reconstruction.depth
+
+eval-synthetic: models ## Render the synthetic dataset (needs make dev-detached) and report room-dimension errors
+	uv run --package hometwin-worker python apps/worker/datasets/synthetic/generate.py --rooms 48
+	node apps/worker/datasets/synthetic/render.mjs
+	uv run --package hometwin-worker python apps/worker/datasets/synthetic/evaluate.py --split test
+
+eval-furniture: models ## Render the synthetic furniture dataset (needs make dev-detached) and report detection/placement
+	uv run --package hometwin-worker python apps/worker/datasets/synthetic/generate.py --profile furniture --rooms 48
+	node apps/worker/datasets/synthetic/render.mjs --out apps/worker/datasets/synthetic/out-furniture
+	uv run --package hometwin-worker python apps/worker/datasets/synthetic/evaluate_furniture.py --split test
 
 check-compose: ## Every workspace package must have a node_modules volume in compose.yaml
 	node scripts/check-compose-volumes.mjs
@@ -99,12 +119,27 @@ up-prod: ## Production-like stack (hardened images, Caddy + strict CSP) on http:
 e2e-prod: ## Playwright against the production-like stack
 	E2E_BASE_URL=http://localhost:8088 $(PNPM) --filter @hometwin/web run e2e
 
+zap: ## OWASP ZAP baseline + API scan of the production-like stack (run make up-prod first)
+	cp packages/api-client/openapi.json .zap/openapi.json
+	chmod a+w .zap # the ZAP image runs as an unprivileged user
+	docker run --rm $(ZAP_NET) -v "$(CURDIR)/.zap:/zap/wrk:rw" $(ZAP_IMAGE) 		zap-baseline.py -t $(ZAP_TARGET) -c rules.tsv -r baseline.html -J baseline.json -m 2
+	docker run --rm $(ZAP_NET) -v "$(CURDIR)/.zap:/zap/wrk:rw" $(ZAP_IMAGE) 		zap-api-scan.py -t /zap/wrk/openapi.json -f openapi -O $(ZAP_TARGET) -c rules.tsv 		-r api.html -J api.json
+
+sbom: ## CycloneDX SBOMs of the source tree and the production images (run make up-prod first) into dist/sbom
+	mkdir -p dist/sbom
+	docker run --rm -v "$(CURDIR):/src:ro" -v "$(CURDIR)/dist/sbom:/out" $(SYFT_IMAGE) scan dir:/src 		--exclude './**/node_modules/**' --exclude './.venv/**' --exclude './apps/worker/.models/**' 		--exclude './apps/worker/datasets/**' -o cyclonedx-json=/out/hometwin-source.cdx.json -q
+	for img in api worker web; do 		docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$(CURDIR)/dist/sbom:/out" 			$(SYFT_IMAGE) scan docker:hometwin-$$img:latest -o cyclonedx-json=/out/hometwin-$$img.cdx.json -q; 	done
+	$(PNPM) licenses list --prod --json > dist/sbom/npm-licenses.json
+
 down-prod: ## Stop the production-like stack
 	$(COMPOSE_PROD) down
 
 audit: ## Dependency vulnerability audit
 	$(PNPM) audit --prod
-	$(UV) run pip-audit --strict --progress-spinner off
+	mkdir -p dist
+	# Audit the locked third-party packages (workspace packages are not on PyPI).
+	$(UV) export --frozen --all-packages --all-groups --no-emit-workspace -q -o dist/audit-requirements.txt
+	$(UV) run pip-audit -r dist/audit-requirements.txt --require-hashes --disable-pip --strict --progress-spinner off
 
 clean: ## Remove containers, volumes and build outputs
 	$(COMPOSE) down -v

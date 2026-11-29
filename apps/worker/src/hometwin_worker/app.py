@@ -19,6 +19,8 @@ class WorkerSettings(BaseSettings):
     # Hard limit after which the child process is killed; soft limit raises inside the task.
     task_time_limit_seconds: int = Field(default=900, ge=10)
     task_soft_time_limit_seconds: int = Field(default=840, ge=5)
+    # Delete uploaded photos older than this many days (0 = keep until the user deletes them).
+    photo_retention_days: int = Field(default=0, ge=0, le=3650)
 
 
 def create_celery(settings: WorkerSettings) -> Celery:
@@ -42,7 +44,15 @@ def create_celery(settings: WorkerSettings) -> Celery:
         task_default_queue="hometwin.default",
         timezone="UTC",
         enable_utc=True,
+        # Embedded beat (`worker --beat`): the retention sweep every 6 hours. Run --beat on one
+        # worker only when scaling out (docs/operations.md).
+        beat_schedule=(
+            {"purge-expired-photos": {"task": "hometwin.purge_photos", "schedule": 6 * 3600.0}}
+            if settings.photo_retention_days > 0
+            else {}
+        ),
     )
+    app.conf.hometwin_photo_retention_days = settings.photo_retention_days
     return app
 
 

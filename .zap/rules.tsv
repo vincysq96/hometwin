@@ -1,0 +1,5 @@
+10027	IGNORE	(Suspicious comments: false positive, a reactrouter.com documentation URL inside the minified bundle)
+10049	IGNORE	(Cache policy is intentional: index.html no-store, hashed assets immutable for a year)
+10109	IGNORE	(Informational: single-page application detected)
+10106	IGNORE	(HTTP only: the CI/local production-like stack has no TLS; deployments terminate TLS in front and enable HSTS, docs/operations.md)
+100001	IGNORE	(API scan probes non-API paths: extensionless app routes return the SPA shell by design; API errors are problem+json, covered by the API test suite)

@@ -5,10 +5,13 @@ descriptions, rearrange the furniture and preview it in different interior style
 **The AI proposes, you correct**: every reconstructed element is editable, and your 2D plan is the
 source of truth.
 
-> Status: **M1 — manual modelling**. Describe rooms in text or draw walls, add doors and windows,
-> furnish from a CC0 catalogue of 28 real-scale models, edit in synchronised 2D plan and 3D views
-> with undo/redo, snapping and collision warnings, and keep several variants per home. Photo
-> reconstruction arrives in M2. Reports: [M0](docs/plan/m0-report.md), [M1](docs/plan/m1-report.md).
+> Status: **v0.1 release candidate (M5)**. Rooms from text, drawing or photos; furniture from
+> photos; a CC0 catalogue of 28 real-scale models and 15 materials; synchronised 2D/3D editing;
+> variants; 7 declarative styles; side-by-side comparison; PNG/GLB export; self-service data export
+> and account deletion. Security and accessibility reviewed (ASVS L2 self-assessment, OWASP ZAP,
+> axe WCAG 2.2 AA). Reports: [M0](docs/plan/m0-report.md) · [M1](docs/plan/m1-report.md) ·
+> [M2](docs/plan/m2-report.md) · [M3](docs/plan/m3-report.md) · [M4](docs/plan/m4-report.md) ·
+> [M5](docs/plan/m5-report.md).
 
 ## Quickstart
 
@@ -38,17 +41,22 @@ Sign in with user `demo` and the `KEYCLOAK_DEMO_PASSWORD` from your generated `.
 | `make test` | Python (incl. Testcontainers integration) and TypeScript tests with coverage gates |
 | `make lint` / `make typecheck` | ESLint, Prettier, Ruff / tsc strict, mypy strict |
 | `make codegen` | Regenerate schema types/validators/models and the API client |
-| `make catalog` / `make catalog-thumbnails` | Build the furniture catalogue / render its thumbnails (needs the dev stack) |
+| `make catalog` / `make catalog-thumbnails` | Build the catalogue (furniture, materials, styles) / render its thumbnails (needs the dev stack) |
 | `make dev-detached && make e2e` | Playwright end-to-end tests against the dev stack |
 | `make up-prod && make e2e-prod` | Hardened images + Caddy with strict CSP on http://localhost:8088 |
+| `make models` | Download the pinned ML models (SHA-256 verified) for local worker runs |
+| `make eval-synthetic` | Render the synthetic room dataset and print room-dimension errors (needs the dev stack) |
+| `make eval-furniture` | Render the synthetic furniture dataset and print detection/placement metrics (needs the dev stack) |
 | `make audit` | pnpm audit + pip-audit |
+| `make zap` | OWASP ZAP baseline + API scan of the production-like stack |
+| `make sbom` | CycloneDX SBOMs (source and images) and the npm licence report into `dist/sbom` |
 
 ## Repository layout
 
 ```
 apps/web        React + Vite + React Three Fiber
 apps/api        FastAPI (clean architecture), Alembic migrations
-apps/worker     Celery worker (reconstruction pipeline from M2)
+apps/worker     Celery worker: room and furniture from photos (depth + detection models, geometry)
 packages/scene-schema   JSON Schema source of truth → TS + Pydantic, migrations, fixtures
 packages/api-client     OpenAPI contract + generated TS client
 packages/editor-core    Framework-free editor logic: commands, undo/redo, geometry, collisions, text parser
@@ -59,8 +67,9 @@ docs/           architecture (C4), ADRs, threat model, plans and milestone repor
 
 ## Documentation
 
-[Architecture](docs/architecture.md) · [ADRs](docs/adr/) ·
-[Threat model](docs/security/threat-model.md) · [Contributing](CONTRIBUTING.md) ·
+[User guide](docs/user-guide.md) · [Operations (install, TLS, backups, upgrades)](docs/operations.md) ·
+[Architecture](docs/architecture.md) · [ADRs](docs/adr/) · [Threat model](docs/security/threat-model.md) ·
+[ASVS L2 self-assessment](docs/security/asvs-l2.md) · [Accessibility](docs/accessibility.md) · [Contributing](CONTRIBUTING.md) ·
 [Security policy](SECURITY.md) · [Third-party licences](THIRD_PARTY_LICENSES.md)
 
 ## Licence

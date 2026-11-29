@@ -7,9 +7,14 @@ import {
   parseCatalog,
   polyhavenDimensions,
   relativeSizeError,
+  validateMaterialSources,
   validateSources,
+  validateStyles,
   type CatalogAsset,
+  type CatalogMaterial,
+  type MaterialSource,
   type SourceEntry,
+  type Style,
 } from './catalog';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -126,8 +131,106 @@ describe('filterAssets', () => {
   });
 });
 
+const materialSources = (
+  JSON.parse(readFileSync(join(root, 'materials.sources.json'), 'utf8')) as {
+    materials: MaterialSource[];
+  }
+).materials;
+const styles = (JSON.parse(readFileSync(join(root, 'styles.json'), 'utf8')) as { styles: Style[] })
+  .styles;
+const material = (over: Partial<CatalogMaterial>): CatalogMaterial => ({
+  id: 'floor-a',
+  name: 'A',
+  kind: 'floor',
+  color: '#aabbcc',
+  license: 'CC0-1.0',
+  authors: ['x'],
+  ...over,
+});
+const MATS = [material({}), material({ id: 'wall-a', kind: 'wall' })];
+const style = (over: Partial<Style> = {}): Style => ({
+  id: 'minimal',
+  furniture: ['minimal'],
+  floor: { default: 'floor-a', wet: 'floor-a' },
+  walls: 'wall-a',
+  lighting: {
+    sky: '#ffffff',
+    ground: '#000000',
+    ambient: 1,
+    sun: '#ffffff',
+    sunIntensity: 1,
+    background: '#eeeeee',
+  },
+  ...over,
+});
+
+describe('materials and styles (M4)', () => {
+  it('the curated materials and the declarative styles are valid', () => {
+    expect(validateMaterialSources(materialSources)).toEqual([]);
+    const lockedMaterials = (lock as unknown as { materials: Record<string, unknown> }).materials;
+    for (const m of materialSources.filter((x) => x.source === 'polyhaven')) {
+      expect(lockedMaterials[m.id], `${m.id} must be locked`).toBeDefined();
+    }
+    const asCatalog = materialSources.map((m) => ({ id: m.id, kind: m.kind as 'floor' | 'wall' }));
+    expect(validateStyles(styles, asCatalog)).toEqual([]);
+    expect(styles.length).toBeGreaterThanOrEqual(5); // brief: at least 5 styles
+  });
+
+  it('reports bad material sources', () => {
+    const bad: MaterialSource[] = [
+      { id: 'X', name: '', kind: 'roof', source: 'polyhaven', color: 'red' },
+      { id: 'ok-one', name: 'a', kind: 'wall', source: 'paint', color: '#000000' },
+      { id: 'ok-one', name: 'b', kind: 'wall', source: 'magic', color: '#000000' },
+    ];
+    expect(validateMaterialSources(bad)).toEqual([
+      'X: invalid id',
+      'X: kind must be floor or wall',
+      'X: color must be #rrggbb',
+      'X: sourceId required',
+      'X: name required',
+      'ok-one: duplicate id',
+      'ok-one: unknown source',
+    ]);
+  });
+
+  it('reports styles that reference missing or wrong-kind materials and bad lighting', () => {
+    expect(validateStyles([style()], MATS)).toEqual([]);
+    const problems = validateStyles(
+      [
+        style({ floor: { default: 'wall-a', wet: 'nope' } }),
+        style({
+          id: 'gothic' as never,
+          furniture: [],
+          walls: 'floor-a',
+          lighting: { ...style().lighting, sky: 'white', ambient: 9 },
+        }),
+      ],
+      MATS,
+    );
+    expect(problems).toEqual([
+      'minimal: floor.default must be a floor material (got wall-a)',
+      'minimal: floor.wet must be a floor material (got nope)',
+      'gothic: id must be a catalogue style tag',
+      'gothic: furniture must list catalogue style tags',
+      'gothic: walls must be a wall material (got floor-a)',
+      'gothic: lighting.sky must be #rrggbb',
+      'gothic: lighting.ambient in [0, 5]',
+    ]);
+    expect(validateStyles([style(), style()], MATS)).toContain('minimal: duplicate style');
+  });
+});
+
 describe('parseCatalog', () => {
-  const good = { version: 1, generatedAt: 'now', assets: [asset({})] };
+  const good = {
+    version: 1,
+    generatedAt: 'now',
+    assets: [asset({})],
+    materials: [
+      ...MATS,
+      material({ id: 'floor-t', texture: 'materials/floor-t.webp', tileSize: 2 }),
+    ],
+    styles: [style()],
+  };
 
   it('accepts a well-formed catalog', () => {
     expect(parseCatalog(good).assets).toHaveLength(1);
@@ -144,6 +247,21 @@ describe('parseCatalog', () => {
       { ...good, assets: [asset({ files: { lod0: 'https://evil/x.glb', lod1: 'a.glb' } })] },
       /file paths/,
     ],
+    [{ ...good, styles: undefined }, /no materials or styles/],
+    [{ ...good, materials: [material({ id: 'floor-a', color: 'red' })] }, /color/],
+    [
+      { ...good, materials: [...MATS, material({ id: 'x-1', license: 'GPL' as never })] },
+      /licence/,
+    ],
+    [
+      { ...good, materials: [...MATS, material({ id: 'x-1', texture: '../../etc/passwd' })] },
+      /texture path/,
+    ],
+    [
+      { ...good, materials: [...MATS, material({ id: 'x-1', texture: 'materials/x-1.webp' })] },
+      /tileSize/,
+    ],
+    [{ ...good, styles: [style({ walls: 'missing' })] }, /walls must be a wall material/],
   ])('rejects %#', (data, msg) => {
     expect(() => parseCatalog(data)).toThrow(msg);
   });

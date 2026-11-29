@@ -6,6 +6,7 @@ on:
     branches: [main]
   schedule:
     - cron: '17 4 * * 1' # weekly, catches newly published CVEs
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -39,6 +40,8 @@ jobs:
   codeql:
     name: CodeQL (SAST)
     runs-on: ubuntu-24.04
+    # Code scanning needs GitHub Advanced Security on private repositories (paid): public only.
+    if: ${{ !github.event.repository.private }}
     permissions:
       security-events: write
     strategy:
@@ -55,6 +58,9 @@ jobs:
   images:
     name: Container images (Trivy)
     runs-on: ubuntu-24.04
+    # Private repos have 2,000 free minutes a month: heavy jobs skip pull requests there (they
+    # still run on main and on demand). Public repos run everything everywhere.
+    if: github.event_name != 'pull_request' || !github.event.repository.private
     strategy:
       matrix:
         target:

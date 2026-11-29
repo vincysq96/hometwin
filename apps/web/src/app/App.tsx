@@ -30,8 +30,10 @@ function RouteError() {
   );
 }
 
+const ComparePage = lazy(() => import('../features/viewer/ComparePage'));
 const EditorPage = lazy(() => import('../features/editor/EditorPage'));
 const ThumbnailPage = lazy(() => import('../features/viewer/ThumbnailPage'));
+const SyntheticPage = lazy(() => import('../features/viewer/SyntheticPage'));
 
 function NotFound() {
   const { t } = useTranslation();
@@ -39,6 +41,15 @@ function NotFound() {
 }
 
 export const routes: RouteObject[] = [
+  {
+    // Bare page used by the synthetic dataset renderer (apps/worker/datasets/synthetic).
+    path: '/synthetic',
+    element: (
+      <Suspense fallback={null}>
+        <SyntheticPage />
+      </Suspense>
+    ),
+  },
   {
     // Bare page (no layout) used by the catalogue thumbnail renderer.
     path: '/thumbnail',
@@ -66,6 +77,14 @@ export const routes: RouteObject[] = [
         element: (
           <Suspense fallback={<p aria-busy="true">…</p>}>
             <EditorPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'homes/:homeId/compare',
+        element: (
+          <Suspense fallback={<p aria-busy="true">…</p>}>
+            <ComparePage />
           </Suspense>
         ),
       },

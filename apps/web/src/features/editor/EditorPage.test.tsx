@@ -16,6 +16,8 @@ vi.mock('./Scene3D', () => ({
 const catalog: Catalog = {
   version: 1,
   generatedAt: 'now',
+  materials: [],
+  styles: [],
   assets: [
     {
       id: 'sofa-modern-2',

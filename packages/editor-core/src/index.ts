@@ -1,5 +1,6 @@
 export * from './collision';
 export * from './commands';
+export * from './furniture-proposals';
 export * from './geometry';
 export * from './history';
 export * from './ids';
@@ -7,5 +8,6 @@ export * from './layers';
 export * from './room-builder';
 export * from './scene';
 export * from './snap';
+export * from './styles';
 export * from './text-parser';
 export * from './walls';

@@ -9,6 +9,12 @@ dependencies = [
   "celery[redis]>=5.7",
   "pydantic-settings>=2.16",
   "structlog>=26.1",
+  "numpy>=2.5",
+  "onnxruntime>=1.32",
+  "pillow>=13.0",
+  "sqlalchemy>=2.1",
+  "psycopg[binary]>=3.3",
+  "boto3>=1.44",
 ]
 
 [tool.uv.sources]

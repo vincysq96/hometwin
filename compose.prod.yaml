@@ -1,6 +1,7 @@
 # Production-like overlay: `make up-prod`. Builds the hardened images (non-root, read-only root
 # filesystem, all capabilities dropped) and serves the built web app through Caddy on :8088.
-# Keycloak stays in dev mode here; a production Keycloak setup is documented separately.
+# Keycloak runs in production mode (`start`), behind the proxy on plain HTTP inside the network;
+# a real deployment terminates TLS in front of it (docs/operations.md).
 
 x-hardening: &hardening
   read_only: true
@@ -53,3 +54,11 @@ services:
     volumes: !reset []
     ports: !override ['127.0.0.1:8088:8080']
     <<: *hardening
+
+  keycloak:
+    # Production mode: no dev defaults (caches, theme reloading, relaxed hostname checks).
+    command: ['start', '--import-realm']
+    environment:
+      KC_HTTP_ENABLED: 'true' # TLS is terminated by the reverse proxy in front of Keycloak
+      KC_PROXY_HEADERS: xforwarded
+      KC_HOSTNAME_STRICT: 'true'

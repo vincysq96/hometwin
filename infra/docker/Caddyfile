@@ -19,13 +19,24 @@
 		Referrer-Policy "no-referrer"
 		X-Frame-Options "DENY"
 		Cross-Origin-Opener-Policy "same-origin"
+		# Cross-origin isolation without breaking presigned photo URLs on the storage origin: those
+		# are fetched without credentials (credentialless), and our own responses are same-origin only.
+		Cross-Origin-Embedder-Policy "credentialless"
+		Cross-Origin-Resource-Policy "same-origin"
 		Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=()"
 		# Enable when served over HTTPS (set HSTS_HEADER in the environment):
 		# Strict-Transport-Security "max-age=63072000; includeSubDomains"
 		-Server
 	}
 
-	handle /api/* {
+	# Hidden files (.env, .git/…) never exist here: answer 404 instead of the app shell.
+	@hidden path */.*
+	handle @hidden {
+		respond 404
+	}
+
+	@api path /api /api/*
+	handle @api {
 		reverse_proxy {$API_UPSTREAM:api:8000}
 	}
 
@@ -33,9 +44,15 @@
 		root * /srv
 		@immutable path /assets/*
 		header @immutable Cache-Control "public, max-age=31536000, immutable"
-		try_files {path} /index.html
+		# App routes (no file extension) fall back to index.html; missing files are real 404s.
+		@spa {
+			not path /assets/* /catalog/*
+			not path_regexp \.[A-Za-z0-9]+$
+			not file
+		}
+		rewrite @spa /index.html
 		# index.html carries the per-request CSP nonce: render it and never cache it.
-		# (`header` runs before the try_files rewrite, so match "not an asset" for it.)
+		# (`header` runs before the rewrite, so match "not an asset" for it.)
 		@html path /index.html
 		templates @html
 		@notasset not path /assets/*

@@ -5,8 +5,9 @@ import { demoPassword } from './helpers';
 /**
  * Performance probe for the brief's reference scene: 6 rooms and 80 furniture items.
  * Seeds the scene through the API, then measures editor load time and 3D frame rate in walk mode
- * (continuous rendering). Headless Chromium uses SwiftShader (CPU rendering), so the FPS is a
- * pessimistic lower bound, not the GPU laptop figure; numbers go to test-results/perf.json.
+ * (continuous rendering). Headless Chromium uses SwiftShader (CPU rendering), a pessimistic lower
+ * bound; run headed (`--headed`) for the GPU figure. The renderer string is recorded with the FPS
+ * (capped by the display refresh rate) in test-results/perf.json.
  */
 test('perf: 6 rooms and 80 items', async ({ page }) => {
   test.skip(!demoPassword, 'KEYCLOAK_DEMO_PASSWORD not set (run make setup)');
@@ -112,25 +113,39 @@ test('perf: 6 rooms and 80 items', async ({ page }) => {
   await expect(
     page.getByRole('img', { name: '3D view of the home' }).locator('canvas'),
   ).toBeVisible();
-  const fps = await page.evaluate(
-    () =>
-      new Promise<number>((resolve) => {
-        let frames = 0;
-        const start = performance.now();
-        const tick = () => {
-          frames++;
-          if (performance.now() - start < 3000) requestAnimationFrame(tick);
-          else resolve((frames * 1000) / (performance.now() - start));
-        };
-        requestAnimationFrame(tick);
-      }),
-  );
+  // Switching camera mode remounts the canvas (new WebGL context: textures re-uploaded, shaders
+  // compiled), so warm up before measuring steady-state frames.
+  const measure = (ms: number) =>
+    page.evaluate(
+      (duration) =>
+        new Promise<number>((resolve) => {
+          let frames = 0;
+          const start = performance.now();
+          const tick = () => {
+            frames++;
+            if (performance.now() - start < duration) requestAnimationFrame(tick);
+            else resolve((frames * 1000) / (performance.now() - start));
+          };
+          requestAnimationFrame(tick);
+        }),
+      ms,
+    );
+  const warmupFps = await measure(3000);
+  const fps = await measure(5000);
+  // Which rasteriser produced the frames: SwiftShader (CPU, headless CI) or a real GPU (headed).
+  const renderer = await page.evaluate(() => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+    return ext && gl ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : 'unknown';
+  });
   const result = {
     rooms: 6,
     items: 80,
     editorReadyMs,
     modelsLoadedMs,
-    fpsSwiftShader: Math.round(fps * 10) / 10,
+    warmupFps: Math.round(warmupFps * 10) / 10,
+    fps: Math.round(fps * 10) / 10,
+    renderer,
   };
   writeFileSync('test-results/perf.json', JSON.stringify(result, null, 2));
   test.info().annotations.push({ type: 'perf', description: JSON.stringify(result) });

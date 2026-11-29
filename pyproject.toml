@@ -52,6 +52,7 @@ known-first-party = ["hometwin_scene_schema", "hometwin_api", "hometwin_worker"]
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101", "S105", "S106", "PLR2004", "S311"]
 "**/migrations/**" = ["N999"]
+"**/datasets/**" = ["S311"]  # seeded RNG for reproducible datasets, not crypto
 
 [tool.mypy]
 strict = true
@@ -61,7 +62,7 @@ exclude = ["/generated/"]
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
-module = ["celery.*", "authlib.*", "boto3.*", "botocore.*", "testcontainers.*", "kombu.*"]
+module = ["celery.*", "authlib.*", "boto3.*", "botocore.*", "testcontainers.*", "kombu.*", "onnxruntime.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

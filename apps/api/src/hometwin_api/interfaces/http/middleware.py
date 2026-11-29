@@ -107,17 +107,25 @@ class BodySizeLimitMiddleware:
     """Rejects request bodies above `max_bytes` with 413, checking Content-Length up front and
     counting streamed chunks (chunked encoding cannot bypass the limit)."""
 
-    def __init__(self, app: ASGIApp, max_bytes: int) -> None:
+    UPLOAD_PATH = re.compile(r"^/api/v1/homes/[^/]+/photos$")
+
+    def __init__(self, app: ASGIApp, max_bytes: int, max_upload_bytes: int | None = None) -> None:
         self.app = app
         self.max_bytes = max_bytes
+        self.max_upload_bytes = max_upload_bytes or max_bytes
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
+        limit = (
+            self.max_upload_bytes
+            if scope.get("method") == "POST" and self.UPLOAD_PATH.match(scope.get("path", ""))
+            else self.max_bytes
+        )
         declared = dict(scope.get("headers", [])).get(b"content-length")
-        if declared is not None and declared.isdigit() and int(declared) > self.max_bytes:
-            await self._reject(scope, send)
+        if declared is not None and declared.isdigit() and int(declared) > limit:
+            await self._reject(scope, send, limit)
             return
         received = 0
         too_large = False
@@ -130,7 +138,7 @@ class BodySizeLimitMiddleware:
             message = await receive()
             if message["type"] == "http.request":
                 received += len(message.get("body", b""))
-                if received > self.max_bytes:
+                if received > limit:
                     # Frameworks turn exceptions raised here into 400s, so truncate the body
                     # instead and replace whatever response the app produces with 413.
                     too_large = True
@@ -143,17 +151,17 @@ class BodySizeLimitMiddleware:
                 await send(message)
             elif not rejected:
                 rejected = True
-                await self._reject(scope, send)
+                await self._reject(scope, send, limit)
 
         await self.app(scope, counting_receive, guarded_send)
 
-    async def _reject(self, scope: Scope, send: Send) -> None:
+    async def _reject(self, scope: Scope, send: Send, limit: int) -> None:
         body = json.dumps(
             {
                 "type": "urn:hometwin:problem:payload-too-large",
                 "title": "Content Too Large",
                 "status": 413,
-                "detail": f"Request body exceeds {self.max_bytes} bytes",
+                "detail": f"Request body exceeds {limit} bytes",
                 "instance": scope.get("path"),
             }
         ).encode()

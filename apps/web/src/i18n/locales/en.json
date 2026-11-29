@@ -178,5 +178,87 @@
     "mid-century": "Mid-century",
     "modern": "Modern",
     "rustic": "Rustic"
+  },
+  "photos": {
+    "title": "Room from photos",
+    "guide": "Stand near the middle of the room, hold the phone upright and use the wide (0.5x) lens. Take one photo of each wall: start with the wall at the top of your plan, then turn to your right (clockwise) for the next ones. Typing one measurement (e.g. the ceiling height) makes the result metric.",
+    "description": "Room and known measurements",
+    "descriptionPlaceholder": "e.g. soggiorno, altezza 2,70",
+    "slot": "Photo {{n}}",
+    "estimate": "Estimate room",
+    "progress": "Progress",
+    "stage": {
+      "queued": "Waiting…",
+      "photos": "Reading photos…",
+      "layout": "Measuring walls…",
+      "done": "Done",
+      "furniture": "Looking for furniture…"
+    },
+    "jobFailed": "The estimate failed. You can retry or enter the room by hand.",
+    "badResult": "The result could not be read.",
+    "uploadFailed": "Upload failed.",
+    "startFailed": "Could not start the estimate.",
+    "proposalFor": "Proposal: {{name}}",
+    "confidence": "confidence {{value}}%",
+    "source": {
+      "text": "from your text",
+      "photos": "from photos",
+      "photos+text-scale": "from photos",
+      "photos+assumed-scale": "from photos (scale assumed)",
+      "default": "default value"
+    },
+    "photoFailed": "Photo {{n}} not usable",
+    "addToPlan": "Add to plan",
+    "added": "Added to the plan. You can adjust everything there (undo works too).",
+    "issue": {
+      "too_dark": "too dark",
+      "too_bright": "too bright",
+      "blurry": "blurry",
+      "low_resolution": "low resolution"
+    },
+    "detectFurniture": "Also look for furniture (slower, about 6 s per photo)",
+    "furnitureFound_one": "{{count}} piece of furniture found: tick the ones to add",
+    "furnitureFound_other": "{{count}} pieces of furniture found: tick the ones to add",
+    "furnitureModel": "Catalogue model for {{category}}",
+    "furnitureNoModel": "no model in this category: choose one"
+  },
+  "stylesPanel": {
+    "title": "Styles",
+    "current": "Current style: {{name}}",
+    "none": "No style applied yet.",
+    "choose": "Style",
+    "floor": "floor",
+    "walls": "walls",
+    "swap": "Also swap furniture for models in this style (same category, closest size)",
+    "summary": "Will change {{floors}} floors, {{walls}} walls and {{swaps}} pieces of furniture.",
+    "apply": "Apply {{name}}",
+    "tip": "Tip: duplicate the variant first, then compare the two side by side."
+  },
+  "compare": {
+    "open": "Compare and export",
+    "title": "Compare variants",
+    "left": "Left variant",
+    "right": "Right variant",
+    "sync": "Cameras move together",
+    "noStyle": "no style",
+    "screenshot": "Screenshot (PNG)",
+    "glb": "Export 3D (GLB)",
+    "exporting": "Exporting…",
+    "exportFailed": "Export failed.",
+    "loadError": "The variants could not be loaded.",
+    "back": "Back to the editor",
+    "view": "3D view of {{name}}"
+  },
+  "account": {
+    "title": "Your data",
+    "body": "Download everything HomeTwin stores about you (homes, variants, photos, estimates) as a ZIP, or delete your account and all its data.",
+    "export": "Download my data",
+    "delete": "Delete my account",
+    "deleteTitle": "Delete your account?",
+    "deleteBody": "All your homes, variants, photos and estimates will be deleted permanently. This cannot be undone. Your sign-in identity is managed by the sign-in service.",
+    "confirmWord": "delete",
+    "typeToConfirm": "Type \"{{word}}\" to confirm",
+    "deleteForever": "Delete everything",
+    "deleteFailed": "The account could not be deleted. Nothing was removed; try again."
   }
 }

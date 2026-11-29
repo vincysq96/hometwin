@@ -2,6 +2,9 @@
 // generate LOD1, measure real dimensions, check them against the published ones, validate every GLB
 // with the Khronos glTF-Validator, and write catalog.json. Fails loudly on any problem.
 //
+// Also (M4, ADR 0015): surface materials (CC0 textures → 512 px WebP, or paint colours) and the
+// declarative styles, validated and written into catalog.json.
+//
 // Usage: node scripts/build.mjs [--out DIR] [--only id1,id2]
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -23,6 +26,7 @@ import {
 import validator from 'gltf-validator';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
+import { validateMaterialSources, validateStyles } from '../src/catalog.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -39,6 +43,11 @@ const SIZE_TOLERANCE = 0.03;
 
 const sources = JSON.parse(readFileSync(join(root, 'catalog.sources.json'), 'utf8')).assets;
 const lock = JSON.parse(readFileSync(join(root, 'catalog.lock.json'), 'utf8'));
+const materialSources = JSON.parse(
+  readFileSync(join(root, 'materials.sources.json'), 'utf8'),
+).materials;
+const styles = JSON.parse(readFileSync(join(root, 'styles.json'), 'utf8')).styles;
+const TEXTURE_PX = 512;
 
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
@@ -175,9 +184,55 @@ for (const src of sources) {
   );
 }
 
-const catalog = { version: 1, generatedAt: new Date().toISOString(), assets };
+const materialProblems = validateMaterialSources(materialSources);
+if (materialProblems.length)
+  throw new Error(`materials.sources.json: ${materialProblems.join('; ')}`);
+const materials = [];
+mkdirSync(join(outDir, 'materials'), { recursive: true });
+for (const m of materialSources) {
+  const base = { id: m.id, name: m.name, kind: m.kind, color: m.color, license: 'CC0-1.0' };
+  if (m.source === 'paint') {
+    materials.push({ ...base, authors: ['HomeTwin contributors'] });
+    continue;
+  }
+  const locked = lock.materials?.[m.id];
+  if (!locked) throw new Error(`material ${m.id} is not in catalog.lock.json: run "pnpm lock"`);
+  if (locked.license !== 'CC0-1.0') throw new Error(`material ${m.id}: licence not allowed`);
+  const src = join(cacheDir, 'materials', m.id, locked.file.path);
+  await fetchVerified(locked.file, src);
+  const webp = await sharp(src)
+    .resize(TEXTURE_PX, TEXTURE_PX, { fit: 'cover' })
+    .webp({ quality: 80 })
+    .toBuffer();
+  writeFileSync(join(outDir, 'materials', `${m.id}.webp`), webp);
+  // Measured average colour: shown in the 2D plan and before the texture loads.
+  const { channels } = await sharp(webp).stats();
+  const hex = channels
+    .slice(0, 3)
+    .map((c) => Math.round(c.mean).toString(16).padStart(2, '0'))
+    .join('');
+  materials.push({
+    ...base,
+    color: `#${hex}`,
+    texture: `materials/${m.id}.webp`,
+    tileSize: round((locked.tileSizeMm ?? 2000) / 1000),
+    authors: locked.authors,
+    sourceUrl: locked.sourceUrl,
+  });
+  console.log(`material ${m.id.padEnd(24)} ${(webp.byteLength / 1024).toFixed(0)} KiB`);
+}
+const styleProblems = validateStyles(styles, materials);
+if (styleProblems.length) throw new Error(`styles.json: ${styleProblems.join('; ')}`);
+
+const catalog = {
+  version: 1,
+  generatedAt: new Date().toISOString(),
+  assets,
+  materials,
+  styles,
+};
 writeFileSync(join(outDir, 'catalog.json'), JSON.stringify(catalog, null, 2) + '\n');
 const total = assets.reduce((s, a) => s + a.bytes.lod0 + a.bytes.lod1, 0);
 console.log(
-  `catalog: ${assets.length} assets, ${(total / 1024 / 1024).toFixed(1)} MiB, ${warnings} validator warnings -> ${outDir}`,
+  `catalog: ${materials.length} materials, ${styles.length} styles, ${assets.length} assets, ${(total / 1024 / 1024).toFixed(1)} MiB, ${warnings} validator warnings -> ${outDir}`,
 );

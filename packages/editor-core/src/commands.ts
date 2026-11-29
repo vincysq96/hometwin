@@ -80,7 +80,9 @@ export interface RoomRectSpec {
   depth: number;
   height: number;
   wallThickness?: number;
-  source?: 'manual' | 'text';
+  /** 'ai' = proposed by the photo pipeline and confirmed by the user (with its confidence). */
+  source?: 'manual' | 'text' | 'ai';
+  confidence?: number;
 }
 
 /** Adds a rectangular room with its four walls; returns the ids it created via `created`. */
@@ -97,7 +99,16 @@ export function addRectRoom(
       const outline = rectangle(roundP(spec.origin), mm(spec.width), mm(spec.depth)).map(
         roundP,
       ) as Room['outline'];
-      const provenance = { source: spec.source ?? 'manual' } as const;
+      const provenance: Room['provenance'] =
+        spec.source === 'ai'
+          ? {
+              source: 'ai',
+              reviewed: true,
+              ...(spec.confidence !== undefined
+                ? { confidence: Math.min(1, Math.max(0, spec.confidence)) }
+                : {}),
+            }
+          : { source: spec.source ?? 'manual' };
       const room: Room = {
         id: ids(),
         name: spec.name,
@@ -302,6 +313,7 @@ export interface FurnitureSpec {
   position: { x: number; y: number; z: number };
   rotationY?: number;
   dimensions: { x: number; y: number; z: number };
+  provenance?: FurnitureItem['provenance'];
 }
 
 export function addFurniture(spec: FurnitureSpec, created?: (id: string) => void): Command {
@@ -323,7 +335,7 @@ export function addFurniture(spec: FurnitureSpec, created?: (id: string) => void
         rotationY: normalizeAngle(spec.rotationY ?? 0),
         scale: { x: 1, y: 1, z: 1 },
         dimensions: spec.dimensions,
-        provenance: manual,
+        provenance: spec.provenance ?? manual,
       };
       return {
         ...scene,

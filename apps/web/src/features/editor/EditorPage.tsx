@@ -4,7 +4,8 @@ import type { FurnitureItem } from '@hometwin/scene-schema';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { surfaceCatalog } from '../viewer/surfaces';
 import { useCatalog } from './catalog';
 import { CatalogPanel } from './CatalogPanel';
 import { EditorProvider, useEditor, useEditorStore } from './context';
@@ -17,6 +18,8 @@ import {
   startAutosave,
   type SceneApi,
 } from './persistence';
+import { PhotosPanel } from './PhotosPanel';
+import { StylesPanel } from './StylesPanel';
 import { PlanView } from './PlanView';
 import { PropertiesPanel } from './PropertiesPanel';
 import { RoomsPanel } from './RoomsPanel';
@@ -91,12 +94,14 @@ function Workspace({
   variants,
   onSwitchVariant,
   onDuplicateVariant,
+  onCompare,
   assets,
 }: {
   api: SceneApi;
   variants: { id: string; name: string }[];
   onSwitchVariant: (id: string) => void;
   onDuplicateVariant: () => void;
+  onCompare?: () => void;
   assets: readonly CatalogAsset[];
 }) {
   const { t } = useTranslation();
@@ -137,11 +142,14 @@ function Workspace({
         onSwitchVariant={onSwitchVariant}
         onDuplicateVariant={onDuplicateVariant}
         onSaveNow={() => void saveNow(store, api)}
+        {...(onCompare ? { onCompare } : {})}
       />
       <ConflictBanner api={api} />
       <div className="editor-body">
         <div className="editor-left">
           <RoomsPanel />
+          <PhotosPanel homeId={store.getState().persisted.homeId} />
+          <StylesPanel assets={assets} />
           <CatalogPanel assets={assets} />
         </div>
         <div className={`editor-center view-${view}`}>
@@ -166,6 +174,7 @@ type Loaded = Awaited<ReturnType<typeof loadScene>>;
 function LoadedEditor({ api, homeId, data }: { api: SceneApi; homeId: string; data: Loaded }) {
   const { t } = useTranslation();
   const [, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const catalog = useCatalog();
   const [store] = useState<EditorStore>(() =>
@@ -194,9 +203,10 @@ function LoadedEditor({ api, homeId, data }: { api: SceneApi; homeId: string; da
     () => new Map((catalog.data?.assets ?? []).map((a) => [a.id, a])),
     [catalog.data],
   );
+  const surfaces = useMemo(() => surfaceCatalog(catalog.data), [catalog.data]);
 
   return (
-    <EditorProvider store={store} catalog={catalogIndex}>
+    <EditorProvider store={store} catalog={catalogIndex} surfaces={surfaces}>
       <p>
         <Link to="/">← {t('editor.back')}</Link>
       </p>
@@ -210,6 +220,11 @@ function LoadedEditor({ api, homeId, data }: { api: SceneApi; homeId: string; da
         variants={data.variants}
         onSwitchVariant={(id) => void switchVariant(id)}
         onDuplicateVariant={() => void duplicateVariant()}
+        onCompare={() =>
+          void saveNow(store, api).then(() =>
+            navigate(`/homes/${homeId}/compare?a=${store.getState().persisted.variantId}`),
+          )
+        }
         assets={catalog.data?.assets ?? []}
       />
     </EditorProvider>

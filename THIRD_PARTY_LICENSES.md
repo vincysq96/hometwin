@@ -66,6 +66,11 @@ except where used (bundle budgets in `apps/web/package.json` are enforced in CI)
 | opentelemetry-* | Apache-2.0 | Tracing |
 | jsonschema | MIT | Structural validation (same schema as Ajv) |
 | celery, kombu | BSD-3-Clause | Background jobs |
+| pillow | MIT-CMU (HPND) | Image decoding/re-encoding (API), image loading (worker) |
+| python-multipart | Apache-2.0 | Multipart upload parsing |
+| numpy | BSD-3-Clause (bundled parts: 0BSD, MIT, Zlib, CC0-1.0) | Geometry (worker) |
+| onnxruntime | MIT | Model inference on CPU (worker); deps flatbuffers (Apache-2.0), protobuf (BSD-3-Clause) |
+| psycopg, psycopg-binary | **LGPL-3.0-only** | Synchronous PostgreSQL driver for the worker. Used unmodified as a separately installed, replaceable library (imported dynamically, not copied into our code): compatible with distributing HomeTwin under Apache-2.0. Images that ship it must keep its licence text and allow replacing it (it is an ordinary pip package). The binary wheel bundles libpq (PostgreSQL Licence) and OpenSSL (Apache-2.0). |
 | datamodel-code-generator (dev) | MIT | Pydantic generation |
 | pytest, testcontainers, ruff, mypy, pip-audit (dev) | MIT / Apache-2.0 | Tooling (not shipped) |
 
@@ -79,10 +84,35 @@ except where used (bundle budgets in `apps/web/package.json` are enforced in CI)
 | Keycloak 26 | Apache-2.0 | Replaceable by any OIDC provider |
 | Caddy 2 | Apache-2.0 | Production web server |
 
+## Surface textures (M4)
+
+CC0-1.0 textures from Poly Haven, pinned with SHA-256 in `packages/catalog/catalog.lock.json`
+and re-encoded to WebP by the catalogue build (ADR 0015). Paint colours are defined by HomeTwin.
+Exported GLB files list the textures and models they contain, with authors and source, in their
+metadata.
+
+| Id | Name | Authors | Source |
+|---|---|---|---|
+| `floor-oak-light` | Light laminate | Dario Barresi, Charlotte Baglioni | [Poly Haven](https://polyhaven.com/a/laminate_floor_02) |
+| `floor-oak` | Oak boards | Dimitrios Savva | [Poly Haven](https://polyhaven.com/a/wood_floor) |
+| `floor-parquet` | Herringbone parquet | Jenelle van Heerden, Sergej Majboroda | [Poly Haven](https://polyhaven.com/a/herringbone_parquet) |
+| `floor-planks-dark` | Dark wooden planks | Amal Kumar | [Poly Haven](https://polyhaven.com/a/dark_wooden_planks) |
+| `floor-concrete` | Worn concrete | Dimitrios Savva, Rico Cilliers | [Poly Haven](https://polyhaven.com/a/concrete_floor_worn_001) |
+| `floor-granite` | Large grey tiles | Charlotte Baglioni | [Poly Haven](https://polyhaven.com/a/granite_tile) |
+| `floor-tiles` | Floor tiles | Rob Tuytel | [Poly Haven](https://polyhaven.com/a/floor_tiles_06) |
+| `floor-stone` | Stone tiles | Rob Tuytel | [Poly Haven](https://polyhaven.com/a/marble_01) |
+| `wall-brick` | Red brick | Rob Tuytel | [Poly Haven](https://polyhaven.com/a/red_brick) |
+| `wall-plaster` | White plaster | Rob Tuytel | [Poly Haven](https://polyhaven.com/a/white_plaster_02) |
+
 ## ML models and weights
 
-None yet. ADR 0013 (before M2) compares candidates; every adopted model will be listed here with
-the licence of **code and weights separately**, training-data restrictions and territorial limits.
+Model files are not stored in the repository: they are downloaded at build time from the URLs
+pinned with SHA-256 in `apps/worker/src/hometwin_worker/reconstruction/models.lock.json` (ADR 0013).
+
+| Model | Used for | Code licence | Weights licence | Source | Notes |
+|---|---|---|---|---|---|
+| Depth Anything V2 **Small** (ONNX fp32 export by onnx-community) | Relative depth for room layout (M2) | Apache-2.0 | Apache-2.0 | [model card](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf), [ONNX](https://huggingface.co/onnx-community/depth-anything-v2-small) | No territorial or field-of-use limits. Trained on synthetic data plus pseudo-labelled public images (per the paper); residual risk on training-data terms, as for every large model. Base/Large variants are CC-BY-NC-4.0 and **not** used. |
+| Grounding DINO **tiny** (ONNX int8 export by onnx-community, pinned to commit `ff690b0`) + its BERT `vocab.txt` | Open-vocabulary furniture detection (M3) | Apache-2.0 | Apache-2.0 | [model card](https://huggingface.co/IDEA-Research/grounding-dino-tiny), [ONNX](https://huggingface.co/onnx-community/grounding-dino-tiny-ONNX) | No territorial or field-of-use limits on the card. Trained on public detection/grounding datasets (Objects365, GoldG, COCO and others per the paper); residual risk on training-data terms as above. The text encoder vocabulary is BERT-base-uncased (Apache-2.0); prompts are tokenised by our own WordPiece code (no extra dependency), tested against the reference tokenizer. |
 
 ## 3D assets (furniture catalogue)
 

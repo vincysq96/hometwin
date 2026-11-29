@@ -5,6 +5,34 @@ export type ClientOptions = {
 };
 
 /**
+ * AccountDeletion
+ *
+ * The exact phrase guards against accidental calls (the UI asks the user to type it).
+ */
+export type AccountDeletion = {
+  /**
+   * Confirm
+   */
+  confirm: 'delete my account';
+};
+
+/**
+ * Body_upload_photo
+ */
+export type BodyUploadPhoto = {
+  /**
+   * File
+   *
+   * JPEG, PNG or WebP, max 15 MB
+   */
+  file: Blob | File;
+  /**
+   * Roomid
+   */
+  roomId?: string | null;
+};
+
+/**
  * GeometryOut
  */
 export type GeometryOut = {
@@ -93,6 +121,54 @@ export type LogoutResult = {
 };
 
 /**
+ * PhotoOut
+ */
+export type PhotoOut = {
+  /**
+   * Createdat
+   */
+  createdAt: string;
+  /**
+   * Focal35Mm
+   */
+  focal35mm: number | null;
+  /**
+   * Height
+   */
+  height: number;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Quality
+   *
+   * meanLuminance, sharpness, issues[]
+   */
+  quality: {
+    [key: string]: unknown;
+  };
+  /**
+   * Roomid
+   */
+  roomId: string | null;
+  /**
+   * Sizebytes
+   */
+  sizeBytes: number;
+  /**
+   * Url
+   *
+   * Presigned GET URL, valid for a few minutes
+   */
+  url: string;
+  /**
+   * Width
+   */
+  width: number;
+};
+
+/**
  * Problem
  *
  * RFC 9457 problem document (also used to document error responses in OpenAPI).
@@ -144,6 +220,113 @@ export type Readiness = {
    * Status
    */
   status: string;
+};
+
+/**
+ * ReconstructionIn
+ */
+export type ReconstructionIn = {
+  /**
+   * Rooms
+   */
+  rooms: Array<RoomRequest>;
+};
+
+/**
+ * ReconstructionOut
+ */
+export type ReconstructionOut = {
+  /**
+   * Createdat
+   */
+  createdAt: string;
+  /**
+   * Error
+   */
+  error: string | null;
+  /**
+   * Homeid
+   */
+  homeId: string;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Progress
+   */
+  progress: number;
+  /**
+   * Result
+   */
+  result: {
+    [key: string]: unknown;
+  } | null;
+  /**
+   * Stage
+   */
+  stage: string;
+  /**
+   * Status
+   */
+  status: 'queued' | 'running' | 'succeeded' | 'failed';
+  /**
+   * Updatedat
+   */
+  updatedAt: string;
+};
+
+/**
+ * RoomRequest
+ *
+ * One room: the user's text (already parsed client-side, validated here) and its photos.
+ */
+export type RoomRequest = {
+  /**
+   * Depth
+   */
+  depth?: number | null;
+  /**
+   * Detectfurniture
+   *
+   * Also detect furniture in the photos and propose where it stands (M3).
+   */
+  detectFurniture?: boolean;
+  /**
+   * Height
+   */
+  height?: number | null;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Photoids
+   */
+  photoIds?: Array<string>;
+  /**
+   * Ref
+   */
+  ref: string;
+  /**
+   * Type
+   */
+  type?:
+    | 'living'
+    | 'kitchen'
+    | 'dining'
+    | 'bedroom'
+    | 'bathroom'
+    | 'office'
+    | 'hallway'
+    | 'storage'
+    | 'laundry'
+    | 'balcony'
+    | 'other';
+  /**
+   * Width
+   */
+  width?: number | null;
 };
 
 /**
@@ -428,6 +611,92 @@ export type ReadyzResponses = {
 };
 
 export type ReadyzResponse = ReadyzResponses[keyof ReadyzResponses];
+
+export type DeleteAccountData = {
+  body: AccountDeletion;
+  path?: never;
+  query?: never;
+  url: '/api/v1/account';
+};
+
+export type DeleteAccountErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Precondition Failed
+   */
+  412: Problem;
+  /**
+   * Unprocessable Entity
+   */
+  422: Problem;
+  /**
+   * Precondition Required
+   */
+  428: Problem;
+};
+
+export type DeleteAccountError = DeleteAccountErrors[keyof DeleteAccountErrors];
+
+export type DeleteAccountResponses = {
+  /**
+   * Successful Response
+   */
+  204: void;
+};
+
+export type DeleteAccountResponse = DeleteAccountResponses[keyof DeleteAccountResponses];
+
+export type ExportAccountData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/v1/account/export';
+};
+
+export type ExportAccountErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Entity
+   */
+  422: Problem;
+};
+
+export type ExportAccountError = ExportAccountErrors[keyof ExportAccountErrors];
+
+export type ExportAccountResponses = {
+  /**
+   * Successful Response
+   */
+  200: Blob | File;
+};
+
+export type ExportAccountResponse = ExportAccountResponses[keyof ExportAccountResponses];
 
 export type ListHomesData = {
   body?: never;
@@ -758,6 +1027,163 @@ export type SaveGeometryResponses = {
 
 export type SaveGeometryResponse = SaveGeometryResponses[keyof SaveGeometryResponses];
 
+export type ListPhotosData = {
+  body?: never;
+  path: {
+    /**
+     * Home Id
+     */
+    home_id: string;
+  };
+  query?: never;
+  url: '/api/v1/homes/{home_id}/photos';
+};
+
+export type ListPhotosErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Entity
+   */
+  422: Problem;
+};
+
+export type ListPhotosError = ListPhotosErrors[keyof ListPhotosErrors];
+
+export type ListPhotosResponses = {
+  /**
+   * Response List Photos
+   *
+   * Successful Response
+   */
+  200: Array<PhotoOut>;
+};
+
+export type ListPhotosResponse = ListPhotosResponses[keyof ListPhotosResponses];
+
+export type UploadPhotoData = {
+  body: BodyUploadPhoto;
+  path: {
+    /**
+     * Home Id
+     */
+    home_id: string;
+  };
+  query?: never;
+  url: '/api/v1/homes/{home_id}/photos';
+};
+
+export type UploadPhotoErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Precondition Failed
+   */
+  412: Problem;
+  /**
+   * Request Entity Too Large
+   */
+  413: unknown;
+  /**
+   * Unprocessable Entity
+   */
+  422: Problem;
+  /**
+   * Precondition Required
+   */
+  428: Problem;
+};
+
+export type UploadPhotoError = UploadPhotoErrors[keyof UploadPhotoErrors];
+
+export type UploadPhotoResponses = {
+  /**
+   * Successful Response
+   */
+  201: PhotoOut;
+};
+
+export type UploadPhotoResponse = UploadPhotoResponses[keyof UploadPhotoResponses];
+
+export type StartReconstructionData = {
+  body: ReconstructionIn;
+  path: {
+    /**
+     * Home Id
+     */
+    home_id: string;
+  };
+  query?: never;
+  url: '/api/v1/homes/{home_id}/reconstructions';
+};
+
+export type StartReconstructionErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Precondition Failed
+   */
+  412: Problem;
+  /**
+   * Unprocessable Entity
+   */
+  422: Problem;
+  /**
+   * Precondition Required
+   */
+  428: Problem;
+};
+
+export type StartReconstructionError = StartReconstructionErrors[keyof StartReconstructionErrors];
+
+export type StartReconstructionResponses = {
+  /**
+   * Successful Response
+   */
+  202: ReconstructionOut;
+};
+
+export type StartReconstructionResponse =
+  StartReconstructionResponses[keyof StartReconstructionResponses];
+
 export type ListVariantsData = {
   body?: never;
   path: {
@@ -855,6 +1281,132 @@ export type CreateVariantResponses = {
 };
 
 export type CreateVariantResponse = CreateVariantResponses[keyof CreateVariantResponses];
+
+export type DeletePhotoData = {
+  body?: never;
+  path: {
+    /**
+     * Photo Id
+     */
+    photo_id: string;
+  };
+  query?: never;
+  url: '/api/v1/photos/{photo_id}';
+};
+
+export type DeletePhotoErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Entity
+   */
+  422: Problem;
+};
+
+export type DeletePhotoError = DeletePhotoErrors[keyof DeletePhotoErrors];
+
+export type DeletePhotoResponses = {
+  /**
+   * Successful Response
+   */
+  204: void;
+};
+
+export type DeletePhotoResponse = DeletePhotoResponses[keyof DeletePhotoResponses];
+
+export type GetReconstructionData = {
+  body?: never;
+  path: {
+    /**
+     * Job Id
+     */
+    job_id: string;
+  };
+  query?: never;
+  url: '/api/v1/reconstructions/{job_id}';
+};
+
+export type GetReconstructionErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Entity
+   */
+  422: Problem;
+};
+
+export type GetReconstructionError = GetReconstructionErrors[keyof GetReconstructionErrors];
+
+export type GetReconstructionResponses = {
+  /**
+   * Successful Response
+   */
+  200: ReconstructionOut;
+};
+
+export type GetReconstructionResponse =
+  GetReconstructionResponses[keyof GetReconstructionResponses];
+
+export type ReconstructionEventsData = {
+  body?: never;
+  path: {
+    /**
+     * Job Id
+     */
+    job_id: string;
+  };
+  query?: never;
+  url: '/api/v1/reconstructions/{job_id}/events';
+};
+
+export type ReconstructionEventsErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Entity
+   */
+  422: Problem;
+};
+
+export type ReconstructionEventsError =
+  ReconstructionEventsErrors[keyof ReconstructionEventsErrors];
+
+export type ReconstructionEventsResponses = {
+  /**
+   * Successful Response
+   */
+  200: unknown;
+};
 
 export type DeleteVariantData = {
   body?: never;

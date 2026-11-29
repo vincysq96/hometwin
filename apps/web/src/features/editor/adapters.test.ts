@@ -54,7 +54,11 @@ describe('catalogue helpers', () => {
 
   it('fetches and validates catalog.json', async () => {
     const ok = vi.fn(() =>
-      Promise.resolve(new Response(JSON.stringify({ version: 1, generatedAt: 'x', assets: [] }))),
+      Promise.resolve(
+        new Response(
+          JSON.stringify({ version: 1, generatedAt: 'x', assets: [], materials: [], styles: [] }),
+        ),
+      ),
     );
     await expect(fetchCatalog(ok as unknown as typeof fetch)).resolves.toMatchObject({
       version: 1,

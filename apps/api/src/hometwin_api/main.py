@@ -14,7 +14,15 @@ from hometwin_api.interfaces.http.container import Container, build_container
 from hometwin_api.interfaces.http.deps import CSRF_HEADER
 from hometwin_api.interfaces.http.middleware import BodySizeLimitMiddleware, install_middleware
 from hometwin_api.interfaces.http.problems import install_problem_handlers
-from hometwin_api.interfaces.http.routers import auth, health, homes, variants
+from hometwin_api.interfaces.http.routers import (
+    account,
+    auth,
+    health,
+    homes,
+    photos,
+    reconstructions,
+    variants,
+)
 from hometwin_api.settings import Settings, get_settings
 
 API_VERSION = "0.1.0"
@@ -52,7 +60,11 @@ def create_app(
         generate_unique_id_function=_operation_id,
     )
     install_problem_handlers(app)
-    app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_body_bytes)
+    app.add_middleware(
+        BodySizeLimitMiddleware,
+        max_bytes=settings.max_body_bytes,
+        max_upload_bytes=settings.max_upload_bytes,
+    )
     install_middleware(app, hsts=settings.hsts_enabled, docs_enabled=docs)
     if settings.cors_allowed_origins:
         # Same-origin deployments (web + API behind one proxy) need no CORS at all.
@@ -69,6 +81,9 @@ def create_app(
     app.include_router(auth.router)
     app.include_router(homes.router)
     app.include_router(variants.router)
+    app.include_router(photos.router)
+    app.include_router(reconstructions.router)
+    app.include_router(account.router)
 
     if settings.otel_enabled:
         from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor

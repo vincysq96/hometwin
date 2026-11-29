@@ -15,7 +15,7 @@ CI.
 |---|---|---|---|
 | **Poly Haven** | CC0 | Public JSON API, stable file URLs | Photoscanned, real-world scale and dimensions |
 | Kenney | CC0 | No API; site returns 403 to scripts | Low-poly, stylised |
-| ambientCG | CC0 | API | Materials (used from M4 for floors/walls) |
+| ambientCG | CC0 | API | Considered for materials; M4 used Poly Haven textures instead (ADR 0015) |
 
 ## Decision
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 import boto3
@@ -46,6 +47,31 @@ class ObjectStorage:
         except (BotoCoreError, ClientError):
             return False
         return True
+
+    async def put(self, key: str, data: bytes, content_type: str) -> None:
+        await asyncio.to_thread(
+            self._client.put_object,
+            Bucket=self._bucket,
+            Key=key,
+            Body=data,
+            ContentType=content_type,
+            CacheControl="private, max-age=300",
+        )
+
+    async def delete_many(self, keys: Sequence[str]) -> None:
+        for i in range(0, len(keys), 1000):  # S3 DeleteObjects limit
+            batch = [{"Key": k} for k in keys[i : i + 1000]]
+            if batch:
+                await asyncio.to_thread(
+                    self._client.delete_objects,
+                    Bucket=self._bucket,
+                    Delete={"Objects": batch, "Quiet": True},  # type: ignore[typeddict-item]
+                )
+
+    async def get(self, key: str) -> bytes:
+        resp = await asyncio.to_thread(self._client.get_object, Bucket=self._bucket, Key=key)
+        body: bytes = await asyncio.to_thread(resp["Body"].read)
+        return body
 
     def presign_get(self, key: str) -> str:
         return self._public.generate_presigned_url(

@@ -29,6 +29,8 @@ API_ROOT = Path(__file__).resolve().parents[2]
 WEB = "https://web.test"
 POSTGRES_IMAGE = os.environ.get("TEST_POSTGRES_IMAGE", "postgres:17.6-alpine")
 VALKEY_IMAGE = os.environ.get("TEST_VALKEY_IMAGE", "valkey/valkey:8.1-alpine")
+SEAWEEDFS_IMAGE = os.environ.get("TEST_SEAWEEDFS_IMAGE", "chrislusf/seaweedfs:4.55")
+BUCKET = "hometwin-test"
 
 
 @pytest.fixture(scope="session")
@@ -46,6 +48,41 @@ def redis_url() -> Iterator[str]:
     )
     with container as valkey:
         yield f"redis://{valkey.get_container_host_ip()}:{valkey.get_exposed_port(6379)}/0"
+
+
+@pytest.fixture(scope="session")
+def s3_url() -> Iterator[str]:
+    """A real S3 endpoint (SeaweedFS, no auth configured inside the test container)."""
+    import time
+
+    import boto3
+    from botocore.config import Config as BotoConfig
+
+    container = (
+        DockerContainer(SEAWEEDFS_IMAGE)
+        .with_command("server -s3 -dir=/data -ip.bind=0.0.0.0 -master.volumeSizeLimitMB=64")
+        .with_exposed_ports(8333)
+    )
+    with container as weed:
+        url = f"http://{weed.get_container_host_ip()}:{weed.get_exposed_port(8333)}"
+        client = boto3.client(
+            "s3",
+            endpoint_url=url,
+            region_name="us-east-1",
+            aws_access_key_id="test",
+            aws_secret_access_key="test",
+            config=BotoConfig(s3={"addressing_style": "path"}, retries={"max_attempts": 1}),
+        )
+        deadline = time.monotonic() + 90
+        while True:
+            try:
+                client.create_bucket(Bucket=BUCKET)
+                break
+            except Exception:
+                if time.monotonic() > deadline:
+                    raise
+                time.sleep(1)
+        yield url
 
 
 def alembic_config(url: str) -> Config:
@@ -74,28 +111,38 @@ def make_settings(db: str, redis: str, **overrides: object) -> Settings:
         "oidc_client_secret": SecretStr(CLIENT_SECRET),
         "s3_endpoint_url": "http://127.0.0.1:9",
         "s3_public_endpoint_url": "http://127.0.0.1:9",
+        "s3_bucket": BUCKET,
+        "s3_access_key_id": SecretStr("test"),
+        "s3_secret_access_key": SecretStr("test"),
     }
     values.update(overrides)
     return Settings.model_validate(values)
 
 
-class FakeStorage:
+class RecordingQueue:
+    """Stands in for Celery: records enqueued job ids (the worker is tested separately)."""
+
+    def __init__(self) -> None:
+        self.jobs: list[str] = []
+
+    def enqueue_reconstruction(self, job_id: object) -> None:
+        self.jobs.append(str(job_id))
+
+
+class StorageSwitch:
+    """Lets a test simulate an object-storage outage for the readiness probe."""
+
     def __init__(self) -> None:
         self.up = True
-
-    async def ping(self) -> bool:
-        return self.up
-
-    def presign_get(self, key: str) -> str:
-        return f"https://storage.test/{key}?sig=x"
 
 
 @dataclass
 class Harness:
     app: FastAPI
     provider: FakeOidcProvider
-    storage: FakeStorage
+    storage: StorageSwitch
     container: Container
+    queue: RecordingQueue
 
     def client(self) -> httpx.AsyncClient:
         return httpx.AsyncClient(
@@ -129,21 +176,30 @@ def settings_overrides() -> dict[str, object]:
 
 @pytest.fixture
 async def harness(
-    migrated: str, redis_url: str, settings_overrides: dict[str, object]
+    migrated: str, redis_url: str, s3_url: str, settings_overrides: dict[str, object]
 ) -> AsyncIterator[Harness]:
-    provider, storage = FakeOidcProvider(), FakeStorage()
+    provider, storage, queue = FakeOidcProvider(), StorageSwitch(), RecordingQueue()
     holder: dict[str, Container] = {}
 
     def factory(settings: Settings) -> Container:
         container = build_container(settings, http=provider.http_client())
-        container.storage = storage  # type: ignore[assignment]
+        real_ping = container.storage.ping
+
+        async def ping() -> bool:
+            return storage.up and await real_ping()
+
+        container.storage.ping = ping  # type: ignore[method-assign]
+        container.queue = queue
         holder["c"] = container
         return container
 
-    app = create_app(make_settings(migrated, redis_url, **settings_overrides), factory)
+    overrides = {"s3_endpoint_url": s3_url, "s3_public_endpoint_url": s3_url, **settings_overrides}
+    app = create_app(make_settings(migrated, redis_url, **overrides), factory)
     async with LifespanManager(app):
         container = holder["c"]
         await container.redis.flushdb()
         async with container.engine.begin() as conn:
-            await conn.execute(text("TRUNCATE variants, homes, users CASCADE"))
-        yield Harness(app=app, provider=provider, storage=storage, container=container)
+            await conn.execute(
+                text("TRUNCATE reconstruction_jobs, photos, variants, homes, users CASCADE")
+            )
+        yield Harness(app=app, provider=provider, storage=storage, container=container, queue=queue)

@@ -8,9 +8,17 @@ interface Props {
   onSwitchVariant: (id: string) => void;
   onDuplicateVariant: () => void;
   onSaveNow: () => void;
+  /** Opens the side-by-side comparison and export page (M4). */
+  onCompare?: () => void;
 }
 
-export function Toolbar({ variants, onSwitchVariant, onDuplicateVariant, onSaveNow }: Props) {
+export function Toolbar({
+  variants,
+  onSwitchVariant,
+  onDuplicateVariant,
+  onSaveNow,
+  onCompare,
+}: Props) {
   const { t } = useTranslation();
   const canUndo = useEditor(selectCanUndo);
   const canRedo = useEditor(selectCanRedo);
@@ -132,6 +140,11 @@ export function Toolbar({ variants, onSwitchVariant, onDuplicateVariant, onSaveN
       <button type="button" className="button secondary" onClick={onDuplicateVariant}>
         {t('editor.newVariant')}
       </button>
+      {onCompare && (
+        <button type="button" className="button secondary" onClick={onCompare}>
+          {t('compare.open')}
+        </button>
+      )}
       <span className={`save-state ${saveState}`} role="status" aria-live="polite">
         {t(`editor.save.${saveState}`)}
       </span>

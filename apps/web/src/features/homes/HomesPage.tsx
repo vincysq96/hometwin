@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { ApiError } from '../../lib/api';
 import { loginUrl, useSession } from '../auth/session';
+import { AccountData } from './AccountData';
 import { useCreateHome, useHomes } from './homes';
 
 function ErrorNote({ error }: { error: unknown }) {
@@ -127,6 +128,7 @@ export function HomesPage() {
       <p>
         <Link to="/demo">{t('demo.link')}</Link>
       </p>
+      <AccountData />
     </section>
   );
 }

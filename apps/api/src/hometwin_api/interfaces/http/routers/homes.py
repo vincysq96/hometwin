@@ -9,6 +9,7 @@ from uuid import UUID
 from fastapi import APIRouter, Body, Response, status
 from pydantic import BaseModel, ConfigDict, Field
 
+from hometwin_api.application import photos as photo_cases
 from hometwin_api.application import use_cases
 from hometwin_api.domain.model import HOME_NAME_MAX, Home
 
@@ -100,8 +101,11 @@ async def rename_home(
 
 
 @router.delete("/{home_id}", status_code=status.HTTP_204_NO_CONTENT, responses=ERRORS)
-async def delete_home(home_id: UUID, actor: ActorDep, uow: UowDep) -> Response:
-    await use_cases.delete_home(uow, actor.user_id, home_id)
+async def delete_home(
+    home_id: UUID, actor: ActorDep, uow: UowDep, container: ContainerDep
+) -> Response:
+    """Deletes the home, its variants, photos and every stored object."""
+    await photo_cases.delete_home_everywhere(uow, container.storage, actor.user_id, home_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

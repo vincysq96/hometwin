@@ -171,11 +171,20 @@ services:
   worker:
     build: { context: ., dockerfile: infra/docker/python.Dockerfile, target: worker-dev }
     image: hometwin-worker-dev
-    environment: *python-env
+    environment:
+      <<: *python-env
+      HOMETWIN_S3_ENDPOINT_URL: http://seaweedfs:8333
+      HOMETWIN_S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?run make setup}
+      HOMETWIN_S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?run make setup}
+      HOMETWIN_PHOTO_RETENTION_DAYS: ${PHOTO_RETENTION_DAYS:-0}
     volumes:
       - ./apps/worker/src:/app/apps/worker/src:ro
     depends_on:
       valkey:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      seaweedfs:
         condition: service_healthy
 
   web:

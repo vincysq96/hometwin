@@ -1,0 +1,120 @@
+{
+  "$comment": "Surface materials for styles (M4, ADR 0015). Textured entries come from Poly Haven (CC0) and are pinned in catalog.lock.json (`pnpm --filter @hometwin/catalog lock`); paint entries are plain colours defined here. `color` is the paint colour; for textures the build replaces it with the measured average colour (this value is only a fallback).",
+  "materials": [
+    {
+      "id": "floor-oak-light",
+      "name": "Light laminate",
+      "kind": "floor",
+      "source": "polyhaven",
+      "sourceId": "laminate_floor_02",
+      "color": "#cdb592"
+    },
+    {
+      "id": "floor-oak",
+      "name": "Oak boards",
+      "kind": "floor",
+      "source": "polyhaven",
+      "sourceId": "wood_floor",
+      "color": "#a77b50"
+    },
+    {
+      "id": "floor-parquet",
+      "name": "Herringbone parquet",
+      "kind": "floor",
+      "source": "polyhaven",
+      "sourceId": "herringbone_parquet",
+      "color": "#9c6b42"
+    },
+    {
+      "id": "floor-planks-dark",
+      "name": "Dark wooden planks",
+      "kind": "floor",
+      "source": "polyhaven",
+      "sourceId": "dark_wooden_planks",
+      "color": "#5a4232"
+    },
+    {
+      "id": "floor-concrete",
+      "name": "Worn concrete",
+      "kind": "floor",
+      "source": "polyhaven",
+      "sourceId": "concrete_floor_worn_001",
+      "color": "#8f8a84"
+    },
+    {
+      "id": "floor-granite",
+      "name": "Large grey tiles",
+      "kind": "floor",
+      "source": "polyhaven",
+      "sourceId": "granite_tile",
+      "color": "#5d5f60"
+    },
+    {
+      "id": "floor-tiles",
+      "name": "Floor tiles",
+      "kind": "floor",
+      "source": "polyhaven",
+      "sourceId": "floor_tiles_06",
+      "color": "#c9c4bc"
+    },
+    {
+      "id": "floor-stone",
+      "name": "Stone tiles",
+      "kind": "floor",
+      "source": "polyhaven",
+      "sourceId": "marble_01",
+      "color": "#e3e0da"
+    },
+    {
+      "id": "wall-brick",
+      "name": "Red brick",
+      "kind": "wall",
+      "source": "polyhaven",
+      "sourceId": "red_brick",
+      "color": "#8e4f3d"
+    },
+    {
+      "id": "wall-plaster",
+      "name": "White plaster",
+      "kind": "wall",
+      "source": "polyhaven",
+      "sourceId": "white_plaster_02",
+      "color": "#e9e5dd"
+    },
+    {
+      "id": "paint-white",
+      "name": "Warm white paint",
+      "kind": "wall",
+      "source": "paint",
+      "color": "#f4f1ea"
+    },
+    {
+      "id": "paint-cream",
+      "name": "Cream paint",
+      "kind": "wall",
+      "source": "paint",
+      "color": "#eee3cc"
+    },
+    {
+      "id": "paint-greige",
+      "name": "Greige paint",
+      "kind": "wall",
+      "source": "paint",
+      "color": "#d3c9ba"
+    },
+    {
+      "id": "paint-sage",
+      "name": "Sage paint",
+      "kind": "wall",
+      "source": "paint",
+      "color": "#c3cbb2"
+    },
+    {
+      "id": "paint-terracotta",
+      "name": "Terracotta paint",
+      "kind": "wall",
+      "source": "paint",
+      "color": "#c98f70"
+    }
+  ]
+}

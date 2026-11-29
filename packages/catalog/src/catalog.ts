@@ -1,4 +1,5 @@
-/** Furniture catalogue types and pure helpers shared by the build pipeline and the web app. */
+/** Catalogue types (furniture, surface materials, styles) and pure helpers shared by the build
+ *  pipeline and the web app. */
 
 export const CATEGORIES = [
   'sofa',
@@ -47,10 +48,55 @@ export interface CatalogAsset {
   bytes: { lod0: number; lod1: number };
 }
 
+/** A floor or wall finish (ADR 0015): a paint colour, or a CC0 texture tinted by nothing. */
+export interface CatalogMaterial {
+  id: string;
+  name: string;
+  kind: 'floor' | 'wall';
+  /** Paint colour, or the texture's average tint (2D plan, before the texture loads). */
+  color: string;
+  /** Path relative to the catalogue root, e.g. materials/floor-oak.webp. */
+  texture?: string;
+  /** Real size of one texture tile in metres. */
+  tileSize?: number;
+  license: (typeof ALLOWED_LICENSES)[number];
+  authors: string[];
+  sourceUrl?: string;
+}
+
+/** A declarative interior style (ADR 0015). */
+export interface Style {
+  id: StyleTag;
+  /** Catalogue style tags for furniture, most typical first. */
+  furniture: StyleTag[];
+  floor: { default: string; wet: string };
+  walls: string;
+  lighting: {
+    sky: string;
+    ground: string;
+    ambient: number;
+    sun: string;
+    sunIntensity: number;
+    background: string;
+  };
+}
+
 export interface Catalog {
   version: 1;
   generatedAt: string;
   assets: CatalogAsset[];
+  materials: CatalogMaterial[];
+  styles: Style[];
+}
+
+export interface MaterialSource {
+  id: string;
+  name: string;
+  kind: string;
+  /** 'polyhaven' or 'paint' (validated). */
+  source: string;
+  sourceId?: string;
+  color: string;
 }
 
 export interface SourceEntry {
@@ -68,6 +114,8 @@ export interface SourceEntry {
 }
 
 const ID = /^[a-z0-9][a-z0-9-]{1,63}$/;
+const COLOR = /^#[0-9a-f]{6}$/;
+const isTag = (s: unknown): s is StyleTag => (STYLES as readonly unknown[]).includes(s);
 
 /** Validates the curated source list; returns human-readable problems (empty = valid). */
 export function validateSources(entries: readonly SourceEntry[]): string[] {
@@ -91,6 +139,65 @@ export function validateSources(entries: readonly SourceEntry[]): string[] {
     }
     if (e.scaleFactor !== undefined && !(e.scaleFactor > 0 && e.scaleFactor <= 100)) {
       problems.push(`${e.id}: scaleFactor must be in (0, 100]`);
+    }
+  }
+  return problems;
+}
+
+/** Validates materials.sources.json; returns problems (empty = valid). */
+export function validateMaterialSources(entries: readonly MaterialSource[]): string[] {
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  for (const m of entries) {
+    if (!ID.test(m.id)) problems.push(`${m.id}: invalid id`);
+    if (seen.has(m.id)) problems.push(`${m.id}: duplicate id`);
+    seen.add(m.id);
+    if (m.kind !== 'floor' && m.kind !== 'wall')
+      problems.push(`${m.id}: kind must be floor or wall`);
+    if (!COLOR.test(m.color)) problems.push(`${m.id}: color must be #rrggbb`);
+    if (m.source === 'polyhaven' && !m.sourceId) problems.push(`${m.id}: sourceId required`);
+    if (m.source !== 'polyhaven' && m.source !== 'paint') problems.push(`${m.id}: unknown source`);
+    if (!m.name.trim()) problems.push(`${m.id}: name required`);
+  }
+  return problems;
+}
+
+/**
+ * Validates styles against the materials and style tags: every referenced material must exist and
+ * be of the right kind, colours well formed, intensities in a sane range. Returns problems.
+ */
+export function validateStyles(
+  styles: readonly Style[],
+  materials: readonly Pick<CatalogMaterial, 'id' | 'kind'>[],
+): string[] {
+  const problems: string[] = [];
+  const kinds = new Map(materials.map((m) => [m.id, m.kind]));
+  const seen = new Set<string>();
+  const need = (styleId: string, ref: unknown, kind: 'floor' | 'wall', what: string) => {
+    if (typeof ref !== 'string' || kinds.get(ref) !== kind) {
+      problems.push(`${styleId}: ${what} must be a ${kind} material (got ${String(ref)})`);
+    }
+  };
+  for (const st of styles) {
+    const id = String((st as { id?: unknown }).id);
+    if (!isTag(st.id)) problems.push(`${id}: id must be a catalogue style tag`);
+    if (seen.has(id)) problems.push(`${id}: duplicate style`);
+    seen.add(id);
+    if (!Array.isArray(st.furniture) || st.furniture.length === 0 || !st.furniture.every(isTag)) {
+      problems.push(`${id}: furniture must list catalogue style tags`);
+    }
+    const floor = st.floor as Partial<Style['floor']> | undefined; // untrusted input
+    need(id, floor?.default, 'floor', 'floor.default');
+    need(id, floor?.wet, 'floor', 'floor.wet');
+    need(id, st.walls, 'wall', 'walls');
+    const l = st.lighting as Partial<Style['lighting']> | undefined;
+    for (const c of ['sky', 'ground', 'sun', 'background'] as const) {
+      if (!COLOR.test(String(l?.[c]))) problems.push(`${id}: lighting.${c} must be #rrggbb`);
+    }
+    for (const n of ['ambient', 'sunIntensity'] as const) {
+      const v = l?.[n];
+      if (typeof v !== 'number' || !(v >= 0 && v <= 5))
+        problems.push(`${id}: lighting.${n} in [0, 5]`);
     }
   }
   return problems;
@@ -151,5 +258,24 @@ export function parseCatalog(data: unknown): Catalog {
       fail(`${a.id}: file paths`);
     }
   }
+  if (!Array.isArray(c.materials) || !Array.isArray(c.styles))
+    return fail('no materials or styles');
+  for (const m of c.materials) {
+    const kind: string = m.kind; // untrusted network data
+    if (!ID.test(m.id) || (kind !== 'floor' && kind !== 'wall')) fail(`material ${m.id}`);
+    if (!COLOR.test(m.color)) fail(`material ${m.id}: color`);
+    if (!(ALLOWED_LICENSES as readonly string[]).includes(m.license)) fail(`${m.id}: licence`);
+    if (m.texture !== undefined && !/^materials\/[a-z0-9-]+\.webp$/.test(m.texture)) {
+      fail(`material ${m.id}: texture path`);
+    }
+    if (
+      m.texture !== undefined &&
+      !(typeof m.tileSize === 'number' && m.tileSize > 0.05 && m.tileSize < 50)
+    ) {
+      fail(`material ${m.id}: tileSize`);
+    }
+  }
+  const problems = validateStyles(c.styles, c.materials);
+  if (problems.length) fail(problems.join('; '));
   return c as Catalog;
 }

@@ -11,11 +11,13 @@ from uuid import UUID
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
+    Float,
     ForeignKey,
     Integer,
     String,
     UniqueConstraint,
     delete,
+    func,
     select,
     update,
 )
@@ -29,7 +31,7 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from hometwin_api.domain.model import Home, User, Variant
+from hometwin_api.domain.model import Home, Photo, ReconstructionJob, User, Variant
 
 
 class Base(DeclarativeBase):
@@ -76,6 +78,78 @@ class VariantRow(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class PhotoRow(Base):
+    __tablename__ = "photos"
+
+    id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True)
+    home_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("homes.id", ondelete="CASCADE"), index=True
+    )
+    storage_key: Mapped[str] = mapped_column(String(200), unique=True)
+    width: Mapped[int] = mapped_column(Integer)
+    height: Mapped[int] = mapped_column(Integer)
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    focal_35mm: Mapped[float | None] = mapped_column(Float, nullable=True)
+    quality: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    room_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class JobRow(Base):
+    __tablename__ = "reconstruction_jobs"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('queued', 'running', 'succeeded', 'failed')", name="ck_jobs_status"
+        ),
+        CheckConstraint("progress BETWEEN 0 AND 100", name="ck_jobs_progress"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True)
+    home_id: Mapped[UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("homes.id", ondelete="CASCADE"), index=True
+    )
+    status: Mapped[str] = mapped_column(String(16))
+    stage: Mapped[str] = mapped_column(String(32))
+    progress: Mapped[int] = mapped_column(Integer)
+    request: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    error: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    attempts: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+def _job(row: JobRow) -> ReconstructionJob:
+    return ReconstructionJob(
+        id=row.id,
+        home_id=row.home_id,
+        status=row.status,  # type: ignore[arg-type]
+        stage=row.stage,
+        progress=row.progress,
+        request=row.request,
+        result=row.result,
+        error=row.error,
+        attempts=row.attempts,
+        created_at=row.created_at,
+        updated_at=row.updated_at,
+    )
+
+
+def _photo(row: PhotoRow) -> Photo:
+    return Photo(
+        id=row.id,
+        home_id=row.home_id,
+        storage_key=row.storage_key,
+        width=row.width,
+        height=row.height,
+        size_bytes=row.size_bytes,
+        focal_35mm=row.focal_35mm,
+        quality=row.quality,
+        room_id=row.room_id,
+        created_at=row.created_at,
+    )
+
+
 def _home(row: HomeRow) -> Home:
     return Home(
         id=row.id,
@@ -111,6 +185,16 @@ class SqlUserRepository:
         if row is None:
             return None
         return User(id=row.id, issuer=row.issuer, subject=row.subject, created_at=row.created_at)
+
+    async def get(self, user_id: UUID) -> User | None:
+        row = await self._s.get(UserRow, user_id)
+        if row is None:
+            return None
+        return User(id=row.id, issuer=row.issuer, subject=row.subject, created_at=row.created_at)
+
+    async def delete(self, user_id: UUID) -> bool:
+        result = await self._s.execute(delete(UserRow).where(UserRow.id == user_id))
+        return bool(result.rowcount)  # type: ignore[attr-defined]
 
     async def add(self, user: User) -> None:
         self._s.add(
@@ -226,12 +310,111 @@ class SqlVariantRepository:
         await self._s.execute(delete(VariantRow).where(VariantRow.id == variant_id))
 
 
+class SqlPhotoRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._s = session
+
+    async def list_for_home(self, home_id: UUID) -> Sequence[Photo]:
+        rows = await self._s.scalars(
+            select(PhotoRow).where(PhotoRow.home_id == home_id).order_by(PhotoRow.created_at)
+        )
+        return [_photo(r) for r in rows]
+
+    async def count_for_home(self, home_id: UUID) -> int:
+        n = await self._s.scalar(
+            select(func.count()).select_from(PhotoRow).where(PhotoRow.home_id == home_id)
+        )
+        return int(n or 0)
+
+    async def get_for_owner(self, photo_id: UUID, owner_id: UUID) -> Photo | None:
+        row = await self._s.scalar(
+            select(PhotoRow)
+            .join(HomeRow, HomeRow.id == PhotoRow.home_id)
+            .where(PhotoRow.id == photo_id, HomeRow.owner_id == owner_id)
+        )
+        return None if row is None else _photo(row)
+
+    async def add(self, photo: Photo) -> None:
+        self._s.add(
+            PhotoRow(
+                id=photo.id,
+                home_id=photo.home_id,
+                storage_key=photo.storage_key,
+                width=photo.width,
+                height=photo.height,
+                size_bytes=photo.size_bytes,
+                focal_35mm=photo.focal_35mm,
+                quality=photo.quality,
+                room_id=photo.room_id,
+                created_at=photo.created_at,
+            )
+        )
+        await self._s.flush()
+
+    async def delete(self, photo_id: UUID) -> None:
+        await self._s.execute(delete(PhotoRow).where(PhotoRow.id == photo_id))
+
+    async def keys_for_home(self, home_id: UUID) -> Sequence[str]:
+        rows = await self._s.scalars(
+            select(PhotoRow.storage_key).where(PhotoRow.home_id == home_id)
+        )
+        return list(rows)
+
+
+class SqlJobRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self._s = session
+
+    async def add(self, job: ReconstructionJob) -> None:
+        self._s.add(
+            JobRow(
+                id=job.id,
+                home_id=job.home_id,
+                status=job.status,
+                stage=job.stage,
+                progress=job.progress,
+                request=job.request,
+                result=job.result,
+                error=job.error,
+                attempts=job.attempts,
+                created_at=job.created_at,
+                updated_at=job.updated_at,
+            )
+        )
+        await self._s.flush()
+
+    async def get_for_owner(self, job_id: UUID, owner_id: UUID) -> ReconstructionJob | None:
+        row = await self._s.scalar(
+            select(JobRow)
+            .join(HomeRow, HomeRow.id == JobRow.home_id)
+            .where(JobRow.id == job_id, HomeRow.owner_id == owner_id)
+            .execution_options(populate_existing=True)
+        )
+        return None if row is None else _job(row)
+
+    async def count_active_for_home(self, home_id: UUID) -> int:
+        n = await self._s.scalar(
+            select(func.count())
+            .select_from(JobRow)
+            .where(JobRow.home_id == home_id, JobRow.status.in_(("queued", "running")))
+        )
+        return int(n or 0)
+
+    async def list_for_home(self, home_id: UUID) -> Sequence[ReconstructionJob]:
+        rows = await self._s.scalars(
+            select(JobRow).where(JobRow.home_id == home_id).order_by(JobRow.created_at)
+        )
+        return [_job(r) for r in rows]
+
+
 class SqlUnitOfWork:
     """One transaction per request. Rolled back on exit unless committed."""
 
     users: SqlUserRepository
     homes: SqlHomeRepository
     variants: SqlVariantRepository
+    photos: SqlPhotoRepository
+    jobs: SqlJobRepository
 
     def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
         self._factory = session_factory
@@ -241,6 +424,8 @@ class SqlUnitOfWork:
         self.users = SqlUserRepository(self._session)
         self.homes = SqlHomeRepository(self._session)
         self.variants = SqlVariantRepository(self._session)
+        self.photos = SqlPhotoRepository(self._session)
+        self.jobs = SqlJobRepository(self._session)
         return self
 
     async def __aexit__(
