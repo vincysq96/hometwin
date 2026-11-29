@@ -205,6 +205,9 @@ services:
       - web-client-node-modules:/repo/packages/api-client/node_modules
       - web-schema-node-modules:/repo/packages/scene-schema/node_modules
       - web-eslint-node-modules:/repo/packages/eslint-config/node_modules
+      - web-editor-core-node-modules:/repo/packages/editor-core/node_modules
+      - web-catalog-node-modules:/repo/packages/catalog/node_modules
+      # Every workspace package needs a volume here (checked by scripts/check-compose-volumes.mjs).
       - corepack-cache:/root/.cache
       - pnpm-store:/root/.local/share/pnpm
     ports:
@@ -221,5 +224,7 @@ volumes:
   web-client-node-modules:
   web-schema-node-modules:
   web-eslint-node-modules:
+  web-editor-core-node-modules:
+  web-catalog-node-modules:
   corepack-cache:
   pnpm-store:

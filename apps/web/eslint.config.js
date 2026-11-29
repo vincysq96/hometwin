@@ -16,8 +16,9 @@ export default [
     },
   },
   {
-    // React Three Fiber uses custom JSX intrinsic props (args, position, ...).
-    files: ['src/features/viewer/**/*.tsx'],
-    rules: { 'react/no-unknown-property': 'off' },
+    // React Three Fiber: mutating three.js objects inside useFrame is the idiomatic, per-frame
+    // escape hatch from React rendering; the compiler's immutability rule cannot model it.
+    files: ['src/features/viewer/**/*.tsx', 'src/features/editor/Scene3D.tsx'],
+    rules: { 'react-hooks/immutability': 'off' },
   },
 ];

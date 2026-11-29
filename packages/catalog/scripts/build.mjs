@@ -1,0 +1,183 @@
+// Catalogue build (ADR 0012): download pinned sources, verify SHA-256, optimise with glTF-Transform,
+// generate LOD1, measure real dimensions, check them against the published ones, validate every GLB
+// with the Khronos glTF-Validator, and write catalog.json. Fails loudly on any problem.
+//
+// Usage: node scripts/build.mjs [--out DIR] [--only id1,id2]
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Logger, NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import {
+  center,
+  cloneDocument,
+  dedup,
+  getBounds,
+  meshopt,
+  prune,
+  simplify,
+  textureCompress,
+  weld,
+} from '@gltf-transform/functions';
+import validator from 'gltf-validator';
+import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
+import sharp from 'sharp';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+const argValue = (name) => {
+  const i = args.indexOf(name);
+  return i >= 0 ? args[i + 1] : undefined;
+};
+const outDir = resolve(
+  argValue('--out') ?? join(root, '..', '..', 'apps', 'web', 'public', 'catalog'),
+);
+const only = argValue('--only')?.split(',');
+const cacheDir = join(root, '.cache', 'src');
+const SIZE_TOLERANCE = 0.03;
+
+const sources = JSON.parse(readFileSync(join(root, 'catalog.sources.json'), 'utf8')).assets;
+const lock = JSON.parse(readFileSync(join(root, 'catalog.lock.json'), 'utf8'));
+
+const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+
+async function fetchVerified(file, dest) {
+  if (existsSync(dest) && sha256(readFileSync(dest)) === file.sha256) return;
+  const res = await fetch(file.url, { headers: { 'User-Agent': 'hometwin-catalog-build' } });
+  if (!res.ok) throw new Error(`${file.url}: HTTP ${res.status}`);
+  const buf = Buffer.from(await res.arrayBuffer());
+  const actual = sha256(buf);
+  if (actual !== file.sha256) {
+    throw new Error(`Checksum mismatch for ${file.url}: expected ${file.sha256}, got ${actual}`);
+  }
+  mkdirSync(dirname(dest), { recursive: true });
+  writeFileSync(dest, buf);
+}
+
+async function validate(bytes, label) {
+  const report = await validator.validateBytes(new Uint8Array(bytes), { maxIssues: 20 });
+  if (report.issues.numErrors > 0) {
+    const msgs = report.issues.messages.filter((m) => m.severity === 0).map((m) => m.message);
+    throw new Error(`${label}: glTF-Validator errors: ${msgs.join('; ')}`);
+  }
+  return report.issues.numWarnings;
+}
+
+const io = new NodeIO()
+  .setLogger(new Logger(Logger.Verbosity.WARN))
+  .registerExtensions(ALL_EXTENSIONS)
+  .registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
+await MeshoptEncoder.ready;
+await MeshoptSimplifier.ready;
+
+const round = (v) => Math.round(v * 1000) / 1000;
+const assets = [];
+let warnings = 0;
+
+for (const src of sources) {
+  if (only && !only.includes(src.id)) continue;
+  const locked = lock.assets[src.id];
+  if (!locked) throw new Error(`${src.id} is not in catalog.lock.json: run "pnpm lock"`);
+  if (locked.license !== 'CC0-1.0')
+    throw new Error(`${src.id}: licence ${locked.license} not allowed`);
+
+  const srcDir = join(cacheDir, src.id);
+  for (const f of locked.files) await fetchVerified(f, join(srcDir, f.path));
+
+  const doc = await io.read(join(srcDir, locked.files[0].path));
+  if (src.yawDegrees || src.scaleFactor) {
+    // Correct facing (front = +Z, ADR 0003) and unit errors with a root node. Both corrections
+    // are verified below against the published real-world dimensions.
+    const scene = doc.getRoot().listScenes()[0];
+    const pivot = doc.createNode('correction');
+    const a = ((src.yawDegrees ?? 0) * Math.PI) / 180;
+    pivot.setRotation([0, Math.sin(a / 2), 0, Math.cos(a / 2)]);
+    const k = src.scaleFactor ?? 1;
+    pivot.setScale([k, k, k]);
+    for (const child of scene.listChildren()) {
+      scene.removeChild(child);
+      pivot.addChild(child);
+    }
+    scene.addChild(pivot);
+  }
+  await doc.transform(
+    dedup(),
+    prune(),
+    weld(),
+    center({ pivot: 'below' }), // bottom centre of the bounding box at the origin
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024] }),
+  );
+  const [min, max] = (() => {
+    const b = getBounds(doc.getRoot().listScenes()[0]);
+    return [b.min, b.max];
+  })();
+  const dimensions = {
+    x: round(max[0] - min[0]),
+    y: round(max[1] - min[1]),
+    z: round(max[2] - min[2]),
+  };
+  const published = locked.publishedDimensionsMm;
+  if (published) {
+    const ref = { x: published[0] / 1000, y: published[2] / 1000, z: published[1] / 1000 };
+    const err = Math.max(...['x', 'y', 'z'].map((k) => Math.abs(dimensions[k] - ref[k]) / ref[k]));
+    if (err > SIZE_TOLERANCE) {
+      const swapped = Math.max(
+        Math.abs(dimensions.x - ref.z) / ref.z,
+        Math.abs(dimensions.z - ref.x) / ref.x,
+      );
+      const hint = swapped <= SIZE_TOLERANCE ? ' (X/Z swapped: set "yawDegrees": 90 or -90)' : '';
+      throw new Error(
+        `${src.id}: measured ${JSON.stringify(dimensions)} differs from published ${JSON.stringify(ref)} by ${(err * 100).toFixed(1)}%${hint}`,
+      );
+    }
+  }
+
+  const lod1Doc = cloneDocument(doc);
+  await lod1Doc.transform(
+    weld(),
+    simplify({ simplifier: MeshoptSimplifier, ratio: 0.25, error: 0.005 }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [256, 256] }),
+    prune(),
+    meshopt({ encoder: MeshoptEncoder, level: 'medium' }),
+  );
+  await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
+
+  const assetOut = join(outDir, src.id);
+  mkdirSync(assetOut, { recursive: true });
+  const lod0 = await io.writeBinary(doc);
+  const lod1 = await io.writeBinary(lod1Doc);
+  warnings += await validate(lod0, `${src.id}/lod0`);
+  warnings += await validate(lod1, `${src.id}/lod1`);
+  writeFileSync(join(assetOut, 'lod0.glb'), lod0);
+  writeFileSync(join(assetOut, 'lod1.glb'), lod1);
+  const thumb = join(assetOut, 'thumbnail.webp');
+
+  assets.push({
+    id: src.id,
+    name: src.name,
+    category: src.category,
+    styles: src.styles,
+    placement: src.placement ?? 'floor',
+    dimensions,
+    license: locked.license,
+    authors: locked.authors,
+    sourceUrl: locked.sourceUrl,
+    files: {
+      lod0: `${src.id}/lod0.glb`,
+      lod1: `${src.id}/lod1.glb`,
+      ...(existsSync(thumb) ? { thumbnail: `${src.id}/thumbnail.webp` } : {}),
+    },
+    bytes: { lod0: lod0.byteLength, lod1: lod1.byteLength },
+  });
+  console.log(
+    `${src.id.padEnd(24)} ${JSON.stringify(dimensions)}  lod0 ${(lod0.byteLength / 1024).toFixed(0)} KiB  lod1 ${(lod1.byteLength / 1024).toFixed(0)} KiB`,
+  );
+}
+
+const catalog = { version: 1, generatedAt: new Date().toISOString(), assets };
+writeFileSync(join(outDir, 'catalog.json'), JSON.stringify(catalog, null, 2) + '\n');
+const total = assets.reduce((s, a) => s + a.bytes.lod0 + a.bytes.lod1, 0);
+console.log(
+  `catalog: ${assets.length} assets, ${(total / 1024 / 1024).toFixed(1)} MiB, ${warnings} validator warnings -> ${outDir}`,
+);

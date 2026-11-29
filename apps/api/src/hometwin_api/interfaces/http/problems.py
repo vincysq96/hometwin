@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from hometwin_api.domain.errors import (
+    ConflictError,
     DomainError,
     InvalidInputError,
     NotFoundError,
@@ -84,6 +85,7 @@ _DOMAIN_STATUS: dict[type[DomainError], tuple[int, str]] = {
     NotFoundError: (404, "Not Found"),
     VersionConflictError: (412, "Precondition Failed"),
     InvalidInputError: (422, "Unprocessable Content"),
+    ConflictError: (409, "Conflict"),
 }
 
 
@@ -100,7 +102,10 @@ def install_problem_handlers(app: FastAPI) -> None:
         headers = None
         if isinstance(exc, VersionConflictError):
             headers = {"ETag": f'"{exc.current_version}"'}
-        return problem_response(request, status, exc.code, title, exc.detail, headers=headers)
+        errors = exc.issues if isinstance(exc, InvalidInputError) and exc.issues else None
+        return problem_response(
+            request, status, exc.code, title, exc.detail, headers=headers, errors=errors
+        )
 
     @app.exception_handler(RequestValidationError)
     async def _validation(request: Request, exc: RequestValidationError) -> JSONResponse:

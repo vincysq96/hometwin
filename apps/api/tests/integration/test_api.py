@@ -205,6 +205,15 @@ async def test_rate_limit_on_auth_endpoints(harness: Harness) -> None:
     assert codes[3:] == [429, 429]
 
 
+@pytest.mark.parametrize("settings_overrides", [{"rate_limit_auth_per_minute": 2}])
+async def test_session_probe_is_not_in_the_strict_auth_bucket(harness: Harness) -> None:
+    """Regression: every page load calls /api/auth/session; it must not exhaust the login limit."""
+    async with harness.client() as c:
+        codes = [(await c.get("/api/auth/session")).status_code for _ in range(6)]
+        assert codes == [200] * 6
+        assert (await c.get("/api/auth/login")).status_code == 302
+
+
 async def test_unknown_route_is_problem_json(harness: Harness) -> None:
     async with harness.client() as c:
         r = await c.get("/api/nope")

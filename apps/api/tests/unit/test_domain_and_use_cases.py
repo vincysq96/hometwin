@@ -1,80 +1,16 @@
 """Domain rules and use cases, tested with in-memory adapters (no database)."""
 
 import uuid
-from collections.abc import Sequence
-from dataclasses import replace
-from datetime import UTC, datetime
-from uuid import UUID
 
 import pytest
 
 from hometwin_api.application import use_cases
 from hometwin_api.domain.errors import InvalidInputError, NotFoundError, VersionConflictError
-from hometwin_api.domain.model import Home, User, normalise_home_name
+from hometwin_api.domain.model import normalise_home_name
 from hometwin_api.interfaces.http.problems import ApiProblem
 from hometwin_api.interfaces.http.routers.auth import safe_return_to
 from hometwin_api.interfaces.http.routers.homes import parse_if_match
-
-
-class FixedClock:
-    def now(self) -> datetime:
-        return datetime(2026, 1, 1, tzinfo=UTC)
-
-
-class MemUsers:
-    def __init__(self) -> None:
-        self.items: list[User] = []
-
-    async def get_by_identity(self, issuer: str, subject: str) -> User | None:
-        return next((u for u in self.items if (u.issuer, u.subject) == (issuer, subject)), None)
-
-    async def add(self, user: User) -> None:
-        self.items.append(user)
-
-
-class MemHomes:
-    def __init__(self) -> None:
-        self.items: dict[UUID, Home] = {}
-        self.fail_next_update = False
-
-    async def list_for_owner(self, owner_id: UUID) -> Sequence[Home]:
-        return [h for h in self.items.values() if h.owner_id == owner_id]
-
-    async def get_for_owner(self, home_id: UUID, owner_id: UUID) -> Home | None:
-        home = self.items.get(home_id)
-        return home if home and home.owner_id == owner_id else None
-
-    async def add(self, home: Home) -> None:
-        self.items[home.id] = home
-
-    async def update(self, home: Home, expected_version: int) -> bool:
-        if self.fail_next_update:  # simulate a concurrent writer winning the race
-            self.fail_next_update = False
-            current = self.items[home.id]
-            self.items[home.id] = replace(current, version=current.version + 1)
-            return False
-        self.items[home.id] = home
-        return True
-
-    async def delete_for_owner(self, home_id: UUID, owner_id: UUID) -> bool:
-        if await self.get_for_owner(home_id, owner_id) is None:
-            return False
-        del self.items[home_id]
-        return True
-
-
-class MemUow:
-    def __init__(self) -> None:
-        self.users = MemUsers()
-        self.homes = MemHomes()
-        self.commits = 0
-        self.rollbacks = 0
-
-    async def commit(self) -> None:
-        self.commits += 1
-
-    async def rollback(self) -> None:
-        self.rollbacks += 1
+from tests.fakes import FixedClock, MemUow
 
 
 @pytest.mark.parametrize(

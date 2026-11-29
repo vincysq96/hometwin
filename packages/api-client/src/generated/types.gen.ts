@@ -5,6 +5,28 @@ export type ClientOptions = {
 };
 
 /**
+ * GeometryOut
+ */
+export type GeometryOut = {
+  /**
+   * Geometry
+   *
+   * HomeGeometry document (packages/scene-schema, schema version 1)
+   */
+  geometry: {
+    [key: string]: unknown;
+  };
+  /**
+   * Repairedvariants
+   */
+  repairedVariants?: number;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
  * HTTPValidationError
  */
 export type HttpValidationError = {
@@ -179,6 +201,96 @@ export type ValidationError = {
    * Error Type
    */
   type: string;
+};
+
+/**
+ * VariantCreate
+ */
+export type VariantCreate = {
+  /**
+   * Copyfrom
+   */
+  copyFrom?: string | null;
+  /**
+   * Name
+   */
+  name: string;
+};
+
+/**
+ * VariantOut
+ */
+export type VariantOut = {
+  /**
+   * Homeid
+   */
+  homeId: string;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Layout
+   *
+   * VariantLayout document (scene schema v1)
+   */
+  layout: {
+    [key: string]: unknown;
+  };
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Updatedat
+   */
+  updatedAt: string;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
+ * VariantSummary
+ */
+export type VariantSummary = {
+  /**
+   * Furniturecount
+   */
+  furnitureCount: number;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Updatedat
+   */
+  updatedAt: string;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
+ * VariantUpdate
+ */
+export type VariantUpdate = {
+  /**
+   * Layout
+   */
+  layout?: {
+    [key: string]: unknown;
+  } | null;
+  /**
+   * Name
+   */
+  name?: string | null;
 };
 
 export type CallbackData = {
@@ -509,6 +621,10 @@ export type RenameHomeErrors = {
    */
   404: Problem;
   /**
+   * Conflict
+   */
+  409: Problem;
+  /**
    * Precondition Failed
    */
   412: Problem;
@@ -532,3 +648,366 @@ export type RenameHomeResponses = {
 };
 
 export type RenameHomeResponse = RenameHomeResponses[keyof RenameHomeResponses];
+
+export type GetGeometryData = {
+  body?: never;
+  path: {
+    /**
+     * Home Id
+     */
+    home_id: string;
+  };
+  query?: never;
+  url: '/api/v1/homes/{home_id}/geometry';
+};
+
+export type GetGeometryErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Entity
+   */
+  422: Problem;
+};
+
+export type GetGeometryError = GetGeometryErrors[keyof GetGeometryErrors];
+
+export type GetGeometryResponses = {
+  /**
+   * Successful Response
+   */
+  200: GeometryOut;
+};
+
+export type GetGeometryResponse = GetGeometryResponses[keyof GetGeometryResponses];
+
+export type SaveGeometryData = {
+  /**
+   * Document
+   *
+   * HomeGeometry document; validated against the shared scene schema
+   */
+  body: {
+    [key: string]: unknown;
+  };
+  headers?: {
+    /**
+     * If-Match
+     */
+    'If-Match'?: string | null;
+  };
+  path: {
+    /**
+     * Home Id
+     */
+    home_id: string;
+  };
+  query?: never;
+  url: '/api/v1/homes/{home_id}/geometry';
+};
+
+export type SaveGeometryErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Precondition Failed
+   */
+  412: Problem;
+  /**
+   * Unprocessable Entity
+   */
+  422: Problem;
+  /**
+   * Precondition Required
+   */
+  428: Problem;
+};
+
+export type SaveGeometryError = SaveGeometryErrors[keyof SaveGeometryErrors];
+
+export type SaveGeometryResponses = {
+  /**
+   * Successful Response
+   */
+  200: GeometryOut;
+};
+
+export type SaveGeometryResponse = SaveGeometryResponses[keyof SaveGeometryResponses];
+
+export type ListVariantsData = {
+  body?: never;
+  path: {
+    /**
+     * Home Id
+     */
+    home_id: string;
+  };
+  query?: never;
+  url: '/api/v1/homes/{home_id}/variants';
+};
+
+export type ListVariantsErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Entity
+   */
+  422: Problem;
+};
+
+export type ListVariantsError = ListVariantsErrors[keyof ListVariantsErrors];
+
+export type ListVariantsResponses = {
+  /**
+   * Response List Variants
+   *
+   * Successful Response
+   */
+  200: Array<VariantSummary>;
+};
+
+export type ListVariantsResponse = ListVariantsResponses[keyof ListVariantsResponses];
+
+export type CreateVariantData = {
+  body: VariantCreate;
+  path: {
+    /**
+     * Home Id
+     */
+    home_id: string;
+  };
+  query?: never;
+  url: '/api/v1/homes/{home_id}/variants';
+};
+
+export type CreateVariantErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Precondition Failed
+   */
+  412: Problem;
+  /**
+   * Unprocessable Entity
+   */
+  422: Problem;
+  /**
+   * Precondition Required
+   */
+  428: Problem;
+};
+
+export type CreateVariantError = CreateVariantErrors[keyof CreateVariantErrors];
+
+export type CreateVariantResponses = {
+  /**
+   * Successful Response
+   */
+  201: VariantOut;
+};
+
+export type CreateVariantResponse = CreateVariantResponses[keyof CreateVariantResponses];
+
+export type DeleteVariantData = {
+  body?: never;
+  path: {
+    /**
+     * Variant Id
+     */
+    variant_id: string;
+  };
+  query?: never;
+  url: '/api/v1/variants/{variant_id}';
+};
+
+export type DeleteVariantErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Precondition Failed
+   */
+  412: Problem;
+  /**
+   * Unprocessable Entity
+   */
+  422: Problem;
+  /**
+   * Precondition Required
+   */
+  428: Problem;
+};
+
+export type DeleteVariantError = DeleteVariantErrors[keyof DeleteVariantErrors];
+
+export type DeleteVariantResponses = {
+  /**
+   * Successful Response
+   */
+  204: void;
+};
+
+export type DeleteVariantResponse = DeleteVariantResponses[keyof DeleteVariantResponses];
+
+export type GetVariantData = {
+  body?: never;
+  path: {
+    /**
+     * Variant Id
+     */
+    variant_id: string;
+  };
+  query?: never;
+  url: '/api/v1/variants/{variant_id}';
+};
+
+export type GetVariantErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Entity
+   */
+  422: Problem;
+};
+
+export type GetVariantError = GetVariantErrors[keyof GetVariantErrors];
+
+export type GetVariantResponses = {
+  /**
+   * Successful Response
+   */
+  200: VariantOut;
+};
+
+export type GetVariantResponse = GetVariantResponses[keyof GetVariantResponses];
+
+export type UpdateVariantData = {
+  body: VariantUpdate;
+  headers?: {
+    /**
+     * If-Match
+     */
+    'If-Match'?: string | null;
+  };
+  path: {
+    /**
+     * Variant Id
+     */
+    variant_id: string;
+  };
+  query?: never;
+  url: '/api/v1/variants/{variant_id}';
+};
+
+export type UpdateVariantErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Precondition Failed
+   */
+  412: Problem;
+  /**
+   * Unprocessable Entity
+   */
+  422: Problem;
+  /**
+   * Precondition Required
+   */
+  428: Problem;
+};
+
+export type UpdateVariantError = UpdateVariantErrors[keyof UpdateVariantErrors];
+
+export type UpdateVariantResponses = {
+  /**
+   * Successful Response
+   */
+  200: VariantOut;
+};
+
+export type UpdateVariantResponse = UpdateVariantResponses[keyof UpdateVariantResponses];

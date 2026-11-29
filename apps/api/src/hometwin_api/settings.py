@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     s3_bucket: str = "hometwin"
     s3_presign_ttl_seconds: int = Field(default=300, ge=30, le=3600)
 
+    # Largest accepted request body (scene documents are the biggest payloads).
+    max_body_bytes: int = Field(default=2 * 1024 * 1024, ge=1024)
+
     # Send HSTS only when served over HTTPS.
     hsts_enabled: bool = False
 

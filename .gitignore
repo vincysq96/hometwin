@@ -27,3 +27,7 @@ Thumbs.db
 # local data
 .data/
 .pnpm-store/
+
+# Catalogue build outputs (rebuilt from packages/catalog/catalog.lock.json)
+apps/web/public/catalog/
+packages/catalog/.cache/

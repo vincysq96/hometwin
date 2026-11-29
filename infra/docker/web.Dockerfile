@@ -14,9 +14,14 @@ COPY apps/web/package.json apps/web/package.json
 COPY packages/api-client/package.json packages/api-client/package.json
 COPY packages/scene-schema/package.json packages/scene-schema/package.json
 COPY packages/eslint-config/package.json packages/eslint-config/package.json
+COPY packages/editor-core/package.json packages/editor-core/package.json
+COPY packages/catalog/package.json packages/catalog/package.json
 RUN pnpm install --frozen-lockfile
 COPY apps/web apps/web
 COPY packages packages
+# Catalogue: reuse a locally built one (with thumbnails) if present in the context, else build it
+# from the SHA-256 pinned lockfile (network access needed once).
+RUN test -f apps/web/public/catalog/catalog.json || pnpm --filter @hometwin/catalog run build
 RUN pnpm --filter @hometwin/web run build
 
 FROM ${CADDY_IMAGE} AS web

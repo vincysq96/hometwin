@@ -145,5 +145,5 @@ async def harness(
         container = holder["c"]
         await container.redis.flushdb()
         async with container.engine.begin() as conn:
-            await conn.execute(text("TRUNCATE homes, users CASCADE"))
+            await conn.execute(text("TRUNCATE variants, homes, users CASCADE"))
         yield Harness(app=app, provider=provider, storage=storage, container=container)

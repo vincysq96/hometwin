@@ -1,0 +1,234 @@
+{
+  "$comment": "Curated CC0 furniture from Poly Haven (https://polyhaven.com). Edit this list, then run `pnpm --filter @hometwin/catalog lock` to refresh catalog.lock.json. Styles feed the M4 style engine.",
+  "assets": [
+    {
+      "id": "sofa-modern-2",
+      "source": "polyhaven",
+      "sourceId": "sofa_02",
+      "name": "Leather sofa",
+      "category": "sofa",
+      "styles": ["modern", "mid-century"]
+    },
+    {
+      "id": "sofa-modern-3",
+      "source": "polyhaven",
+      "sourceId": "sofa_03",
+      "name": "Large fabric sofa",
+      "category": "sofa",
+      "styles": ["modern", "minimal"]
+    },
+    {
+      "id": "sofa-classic",
+      "source": "polyhaven",
+      "sourceId": "Sofa_01",
+      "name": "Classic sofa",
+      "category": "sofa",
+      "styles": ["classic"]
+    },
+    {
+      "id": "sofa-painted-wood",
+      "source": "polyhaven",
+      "sourceId": "painted_wooden_sofa",
+      "name": "Painted wooden sofa",
+      "category": "sofa",
+      "styles": ["rustic", "scandinavian"]
+    },
+    {
+      "id": "armchair-classic",
+      "source": "polyhaven",
+      "sourceId": "ArmChair_01",
+      "name": "Classic armchair",
+      "category": "armchair",
+      "styles": ["classic"]
+    },
+    {
+      "id": "armchair-lounge",
+      "source": "polyhaven",
+      "sourceId": "mid_century_lounge_chair",
+      "name": "Lounge chair",
+      "category": "armchair",
+      "styles": ["mid-century"]
+    },
+    {
+      "id": "armchair-modern",
+      "source": "polyhaven",
+      "sourceId": "modern_arm_chair_01",
+      "name": "Modern armchair",
+      "category": "armchair",
+      "styles": ["modern", "minimal"]
+    },
+    {
+      "id": "chair-dining",
+      "source": "polyhaven",
+      "sourceId": "dining_chair_02",
+      "name": "Dining chair",
+      "category": "chair",
+      "styles": ["scandinavian", "modern"]
+    },
+    {
+      "id": "chair-painted-wood",
+      "source": "polyhaven",
+      "sourceId": "painted_wooden_chair_01",
+      "name": "Painted wooden chair",
+      "category": "chair",
+      "styles": ["rustic"]
+    },
+    {
+      "id": "chair-gallinera",
+      "source": "polyhaven",
+      "sourceId": "gallinera_chair",
+      "name": "Rush seat chair",
+      "category": "chair",
+      "styles": ["japandi", "rustic"]
+    },
+    {
+      "id": "stool-metal",
+      "source": "polyhaven",
+      "sourceId": "metal_stool_02",
+      "name": "Metal stool",
+      "category": "stool",
+      "styles": ["industrial"]
+    },
+    {
+      "id": "table-dining-large",
+      "source": "polyhaven",
+      "sourceId": "dining_table",
+      "name": "Large dining table",
+      "category": "dining-table",
+      "styles": ["classic"]
+    },
+    {
+      "id": "table-round-wood",
+      "source": "polyhaven",
+      "sourceId": "round_wooden_table_02",
+      "name": "Round wooden table",
+      "category": "dining-table",
+      "styles": ["scandinavian", "japandi"]
+    },
+    {
+      "id": "table-painted-wood",
+      "source": "polyhaven",
+      "sourceId": "painted_wooden_table",
+      "name": "Farmhouse table",
+      "category": "dining-table",
+      "styles": ["rustic"]
+    },
+    {
+      "id": "coffee-table-modern",
+      "source": "polyhaven",
+      "sourceId": "modern_coffee_table_01",
+      "name": "Modern coffee table",
+      "category": "coffee-table",
+      "styles": ["modern", "minimal"],
+      "yawDegrees": 90
+    },
+    {
+      "id": "coffee-table-industrial",
+      "source": "polyhaven",
+      "sourceId": "industrial_coffee_table",
+      "name": "Industrial coffee table",
+      "category": "coffee-table",
+      "styles": ["industrial"]
+    },
+    {
+      "id": "coffee-table-round",
+      "source": "polyhaven",
+      "sourceId": "coffee_table_round_01",
+      "name": "Round coffee table",
+      "category": "coffee-table",
+      "styles": ["mid-century"]
+    },
+    {
+      "id": "side-table",
+      "source": "polyhaven",
+      "sourceId": "side_table_01",
+      "name": "Side table",
+      "category": "side-table",
+      "styles": ["modern", "minimal"]
+    },
+    {
+      "id": "desk-metal",
+      "source": "polyhaven",
+      "sourceId": "metal_office_desk",
+      "name": "Metal desk",
+      "category": "desk",
+      "styles": ["industrial"]
+    },
+    {
+      "id": "bed-single-frame",
+      "source": "polyhaven",
+      "sourceId": "old_bed_frame",
+      "name": "Single bed frame",
+      "category": "bed",
+      "styles": ["industrial", "classic"]
+    },
+    {
+      "id": "bed-double-gothic",
+      "source": "polyhaven",
+      "sourceId": "GothicBed_01",
+      "name": "Carved double bed",
+      "category": "bed",
+      "styles": ["classic"]
+    },
+    {
+      "id": "nightstand-painted",
+      "source": "polyhaven",
+      "sourceId": "painted_wooden_nightstand",
+      "name": "Painted nightstand",
+      "category": "nightstand",
+      "styles": ["rustic", "scandinavian"]
+    },
+    {
+      "id": "nightstand-classic",
+      "source": "polyhaven",
+      "sourceId": "ClassicNightstand_01",
+      "name": "Classic nightstand",
+      "category": "nightstand",
+      "styles": ["classic"]
+    },
+    {
+      "id": "sideboard-modern",
+      "source": "polyhaven",
+      "sourceId": "modern_wooden_cabinet",
+      "name": "Wooden sideboard",
+      "category": "cabinet",
+      "styles": ["modern", "mid-century", "japandi"]
+    },
+    {
+      "id": "shelves-display",
+      "source": "polyhaven",
+      "sourceId": "wooden_display_shelves_01",
+      "name": "Display shelves",
+      "category": "shelf",
+      "styles": ["scandinavian", "japandi"],
+      "yawDegrees": 90
+    },
+    {
+      "id": "shelves-steel",
+      "source": "polyhaven",
+      "sourceId": "steel_frame_shelves_01",
+      "name": "Steel shelving",
+      "category": "shelf",
+      "styles": ["industrial"],
+      "scaleFactor": 0.1
+    },
+    {
+      "id": "bookshelf-worn",
+      "source": "polyhaven",
+      "sourceId": "wooden_bookshelf_worn",
+      "name": "Worn bookshelf",
+      "category": "shelf",
+      "styles": ["rustic"]
+    },
+    {
+      "id": "mirror-ornate",
+      "source": "polyhaven",
+      "sourceId": "ornate_mirror_01",
+      "name": "Ornate mirror",
+      "category": "wall-decor",
+      "styles": ["classic"],
+      "placement": "wall",
+      "yawDegrees": 180
+    }
+  ]
+}

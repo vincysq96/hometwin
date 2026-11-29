@@ -5,8 +5,10 @@ descriptions, rearrange the furniture and preview it in different interior style
 **The AI proposes, you correct**: every reconstructed element is editable, and your 2D plan is the
 source of truth.
 
-> Status: **M0 — foundations**. Login, homes list, sample 3D viewer, full toolchain. Manual
-> modelling arrives in M1, photo reconstruction in M2. See [the plan](docs/plan/m0-m1-plan.md).
+> Status: **M1 — manual modelling**. Describe rooms in text or draw walls, add doors and windows,
+> furnish from a CC0 catalogue of 28 real-scale models, edit in synchronised 2D plan and 3D views
+> with undo/redo, snapping and collision warnings, and keep several variants per home. Photo
+> reconstruction arrives in M2. Reports: [M0](docs/plan/m0-report.md), [M1](docs/plan/m1-report.md).
 
 ## Quickstart
 
@@ -15,7 +17,7 @@ GNU make (Linux/macOS; on Windows use the devcontainer or WSL).
 
 ```sh
 git clone <this repo> hometwin && cd hometwin
-make setup      # installs deps, generates .env with random secrets, builds images
+make setup      # deps, .env with random secrets, CC0 furniture catalogue, images
 make dev        # starts everything; open http://localhost:5173
 ```
 
@@ -36,6 +38,7 @@ Sign in with user `demo` and the `KEYCLOAK_DEMO_PASSWORD` from your generated `.
 | `make test` | Python (incl. Testcontainers integration) and TypeScript tests with coverage gates |
 | `make lint` / `make typecheck` | ESLint, Prettier, Ruff / tsc strict, mypy strict |
 | `make codegen` | Regenerate schema types/validators/models and the API client |
+| `make catalog` / `make catalog-thumbnails` | Build the furniture catalogue / render its thumbnails (needs the dev stack) |
 | `make dev-detached && make e2e` | Playwright end-to-end tests against the dev stack |
 | `make up-prod && make e2e-prod` | Hardened images + Caddy with strict CSP on http://localhost:8088 |
 | `make audit` | pnpm audit + pip-audit |
@@ -48,6 +51,8 @@ apps/api        FastAPI (clean architecture), Alembic migrations
 apps/worker     Celery worker (reconstruction pipeline from M2)
 packages/scene-schema   JSON Schema source of truth → TS + Pydantic, migrations, fixtures
 packages/api-client     OpenAPI contract + generated TS client
+packages/editor-core    Framework-free editor logic: commands, undo/redo, geometry, collisions, text parser
+packages/catalog        CC0 furniture catalogue: sources, lockfile, asset pipeline
 infra/          Dockerfiles, Caddy, Keycloak realm, storage init
 docs/           architecture (C4), ADRs, threat model, plans and milestone reports
 ```

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 
 class DomainError(Exception):
     """Base class for expected, user-facing failures."""
@@ -33,3 +35,13 @@ class InvalidInputError(DomainError):
     """Input is well-formed but violates a domain rule."""
 
     code = "invalid-input"
+
+    def __init__(self, detail: str, issues: list[dict[str, Any]] | None = None) -> None:
+        super().__init__(detail)
+        self.issues = issues or []
+
+
+class ConflictError(DomainError):
+    """The request conflicts with the current state (e.g. deleting the last variant)."""
+
+    code = "conflict"

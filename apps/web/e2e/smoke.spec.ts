@@ -3,6 +3,9 @@ import { expect, test, type Page } from '@playwright/test';
 
 const password = process.env['KEYCLOAK_DEMO_PASSWORD'];
 
+// These specs exercise the anonymous experience and the real login/logout flow.
+test.use({ storageState: { cookies: [], origins: [] } });
+
 function collectProblems(page: Page): string[] {
   const problems: string[] = [];
   page.on('console', (msg) => {

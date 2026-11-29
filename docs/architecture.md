@@ -26,7 +26,7 @@ C4Container
   System_Boundary(ht, "HomeTwin") {
     Container(proxy, "Web server", "Caddy", "Serves the SPA, strict CSP, proxies /api")
     Container(web, "Web app", "React, three.js (R3F)", "2D plan + 3D editor in the browser")
-    Container(api, "API", "Python, FastAPI", "Auth (BFF), homes, scenes, jobs; RFC 9457 errors")
+    Container(api, "API", "Python, FastAPI", "Auth (BFF), homes, geometry, variants, jobs; RFC 9457 errors")
     Container(worker, "Worker", "Python, Celery", "Reconstruction pipeline stages (M2+)")
     ContainerDb(db, "Database", "PostgreSQL", "Users, homes, scene documents, job state")
     ContainerDb(kv, "Valkey", "Redis protocol", "Sessions, rate limits, job queue")
@@ -73,6 +73,32 @@ flowchart TB
   R --> OIDC
   M --> RL
 ```
+
+## Web editor (M1)
+
+```mermaid
+flowchart LR
+  subgraph core["packages/editor-core (pure TS, no React/three)"]
+    CMD[Commands] --> HIST[History: snapshots, merge keys]
+    HIST --> VAL[Scene validation]
+    GEO[Geometry, wall pieces, OBB/SAT, snapping]
+    TXT[Text to rooms parser]
+  end
+  subgraph web["apps/web editor"]
+    STORE[Zustand store per session] --> HIST
+    PLAN[2D plan SVG] --> STORE
+    S3D[3D view R3F: LOD, gizmo, cameras] --> STORE
+    PROPS[Properties + object list] --> STORE
+    KEYS[Keyboard shortcuts] --> STORE
+    SAVE[Autosave + conflict handling] --> STORE
+  end
+  SAVE -- If-Match --> API[(API: geometry + variants)]
+  S3D -- GLB lod0/lod1 --> CAT[(/catalog: optimised CC0 assets)]
+```
+
+The furniture catalogue (`packages/catalog`) is built from a SHA-256 pinned lockfile into
+`apps/web/public/catalog` (GLB LOD0/LOD1, WebP thumbnails, `catalog.json`), see
+[ADR 0012](adr/0012-asset-pipeline-and-catalog.md).
 
 ## Shared contracts
 

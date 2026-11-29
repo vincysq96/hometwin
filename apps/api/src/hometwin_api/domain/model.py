@@ -1,27 +1,60 @@
-"""Core entities. Pure Python: no framework, ORM or I/O imports allowed in this package."""
+"""Core entities. Pure Python: no framework, ORM or I/O imports allowed in this package.
+
+Scene documents (geometry, variant layout) are carried as JSON-compatible dicts that have already
+been validated against the shared scene schema by the application layer.
+"""
 
 from __future__ import annotations
 
 import unicodedata
 from dataclasses import dataclass, replace
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from .errors import InvalidInputError
 
-HOME_NAME_MAX = 120
+NAME_MAX = 120
+HOME_NAME_MAX = NAME_MAX
+
+JsonDoc = dict[str, Any]
+
+
+def normalise_name(raw: str, what: str = "Name") -> str:
+    """Trim, NFC-normalise and validate a user-visible name."""
+    name = unicodedata.normalize("NFC", raw).strip()
+    if not name:
+        raise InvalidInputError(f"{what} must not be empty")
+    if len(name) > NAME_MAX:
+        raise InvalidInputError(f"{what} must be at most {NAME_MAX} characters")
+    if any(unicodedata.category(ch) in {"Cc", "Cf"} for ch in name):
+        raise InvalidInputError(f"{what} must not contain control characters")
+    return name
 
 
 def normalise_home_name(raw: str) -> str:
-    """Trim, NFC-normalise and validate a home name."""
-    name = unicodedata.normalize("NFC", raw).strip()
-    if not name:
-        raise InvalidInputError("Home name must not be empty")
-    if len(name) > HOME_NAME_MAX:
-        raise InvalidInputError(f"Home name must be at most {HOME_NAME_MAX} characters")
-    if any(unicodedata.category(ch) in {"Cc", "Cf"} for ch in name):
-        raise InvalidInputError("Home name must not contain control characters")
-    return name
+    return normalise_name(raw, "Home name")
+
+
+def empty_geometry() -> JsonDoc:
+    return {
+        "schemaVersion": 1,
+        "floors": [
+            {
+                "id": "floor-0",
+                "name": "Ground floor",
+                "level": 0,
+                "elevation": 0,
+                "rooms": [],
+                "walls": [],
+                "openings": [],
+            }
+        ],
+    }
+
+
+def empty_layout() -> JsonDoc:
+    return {"schemaVersion": 1, "furniture": [], "materials": []}
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,14 +69,44 @@ class User:
 
 @dataclass(frozen=True, slots=True)
 class Home:
+    """A home. `version` guards both its name and its geometry (optimistic concurrency)."""
+
     id: UUID
     owner_id: UUID
     name: str
     version: int
     created_at: datetime
     updated_at: datetime
+    geometry: JsonDoc
 
     def renamed(self, name: str, now: datetime) -> Home:
         return replace(
             self, name=normalise_home_name(name), version=self.version + 1, updated_at=now
+        )
+
+    def with_geometry(self, geometry: JsonDoc, now: datetime) -> Home:
+        return replace(self, geometry=geometry, version=self.version + 1, updated_at=now)
+
+
+@dataclass(frozen=True, slots=True)
+class Variant:
+    """A furnished version of a home: layout (furniture, materials, style) over shared geometry."""
+
+    id: UUID
+    home_id: UUID
+    name: str
+    layout: JsonDoc
+    version: int
+    created_at: datetime
+    updated_at: datetime
+
+    def updated(
+        self, now: datetime, *, name: str | None = None, layout: JsonDoc | None = None
+    ) -> Variant:
+        return replace(
+            self,
+            name=normalise_name(name, "Variant name") if name is not None else self.name,
+            layout=layout if layout is not None else self.layout,
+            version=self.version + 1,
+            updated_at=now,
         )

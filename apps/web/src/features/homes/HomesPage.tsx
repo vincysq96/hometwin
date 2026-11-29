@@ -117,7 +117,9 @@ export function HomesPage() {
       <ul className="cards">
         {homes.data?.map((h) => (
           <li key={h.id} className="card">
-            <h2>{h.name}</h2>
+            <h2>
+              <Link to={`/homes/${h.id}`}>{h.name}</Link>
+            </h2>
             <p>{t('homes.created', { date: fmt.format(new Date(h.createdAt)) })}</p>
           </li>
         ))}

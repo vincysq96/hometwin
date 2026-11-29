@@ -10,9 +10,11 @@
 	encode zstd gzip
 
 	header {
-		# Strict CSP: no inline scripts or styles, no eval. Object storage origin is allowed for
-		# presigned asset/photo URLs.
-		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'nonce-{http.request.uuid}'; img-src 'self' data: blob: {$S3_PUBLIC_ORIGIN}; connect-src 'self' {$S3_PUBLIC_ORIGIN}; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		# Strict CSP: no inline scripts, no JS eval; styles only from 'self' or with the per-request
+		# nonce. 'wasm-unsafe-eval' allows compiling WebAssembly only (meshopt decoder), not eval();
+		# connect-src blob: lets the glTF loader read textures it unpacked into blob URLs.
+		# Object storage origin is allowed for presigned asset/photo URLs.
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'nonce-{http.request.uuid}'; img-src 'self' data: blob: {$S3_PUBLIC_ORIGIN}; connect-src 'self' blob: {$S3_PUBLIC_ORIGIN}; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "no-referrer"
 		X-Frame-Options "DENY"

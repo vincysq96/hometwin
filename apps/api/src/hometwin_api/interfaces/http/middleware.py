@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import time
 import uuid
@@ -9,6 +10,7 @@ from collections.abc import Awaitable, Callable
 
 import structlog
 from fastapi import FastAPI, Request, Response
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from hometwin_api.infrastructure.observability import correlation_id
 
@@ -34,7 +36,9 @@ def install_middleware(app: FastAPI, *, hsts: bool, docs_enabled: bool) -> None:
         container = request.app.state.container
         path = request.url.path
         if path.startswith("/api/") and path not in {"/api/healthz", "/api/readyz"}:
-            is_auth = path.startswith("/api/auth/")
+            # Strict bucket only for the login flow (brute force / state flooding); the session
+            # probe runs on every page load and uses the general bucket.
+            is_auth = path in {"/api/auth/login", "/api/auth/callback"}
             limit = (
                 container.settings.rate_limit_auth_per_minute
                 if is_auth
@@ -97,3 +101,70 @@ def install_middleware(app: FastAPI, *, hsts: bool, docs_enabled: bool) -> None:
         finally:
             correlation_id.reset(token)
         return response
+
+
+class BodySizeLimitMiddleware:
+    """Rejects request bodies above `max_bytes` with 413, checking Content-Length up front and
+    counting streamed chunks (chunked encoding cannot bypass the limit)."""
+
+    def __init__(self, app: ASGIApp, max_bytes: int) -> None:
+        self.app = app
+        self.max_bytes = max_bytes
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        declared = dict(scope.get("headers", [])).get(b"content-length")
+        if declared is not None and declared.isdigit() and int(declared) > self.max_bytes:
+            await self._reject(scope, send)
+            return
+        received = 0
+        too_large = False
+        rejected = False
+
+        async def counting_receive() -> Message:
+            nonlocal received, too_large
+            if too_large:
+                return {"type": "http.request", "body": b"", "more_body": False}
+            message = await receive()
+            if message["type"] == "http.request":
+                received += len(message.get("body", b""))
+                if received > self.max_bytes:
+                    # Frameworks turn exceptions raised here into 400s, so truncate the body
+                    # instead and replace whatever response the app produces with 413.
+                    too_large = True
+                    return {"type": "http.request", "body": b"", "more_body": False}
+            return message
+
+        async def guarded_send(message: Message) -> None:
+            nonlocal rejected
+            if not too_large:
+                await send(message)
+            elif not rejected:
+                rejected = True
+                await self._reject(scope, send)
+
+        await self.app(scope, counting_receive, guarded_send)
+
+    async def _reject(self, scope: Scope, send: Send) -> None:
+        body = json.dumps(
+            {
+                "type": "urn:hometwin:problem:payload-too-large",
+                "title": "Content Too Large",
+                "status": 413,
+                "detail": f"Request body exceeds {self.max_bytes} bytes",
+                "instance": scope.get("path"),
+            }
+        ).encode()
+        await send(
+            {
+                "type": "http.response.start",
+                "status": 413,
+                "headers": [
+                    (b"content-type", b"application/problem+json"),
+                    (b"content-length", str(len(body)).encode()),
+                ],
+            }
+        )
+        await send({"type": "http.response.body", "body": body})

@@ -8,17 +8,32 @@ import type {
   CreateHomeData,
   CreateHomeErrors,
   CreateHomeResponses,
+  CreateVariantData,
+  CreateVariantErrors,
+  CreateVariantResponses,
   DeleteHomeData,
   DeleteHomeErrors,
   DeleteHomeResponses,
+  DeleteVariantData,
+  DeleteVariantErrors,
+  DeleteVariantResponses,
+  GetGeometryData,
+  GetGeometryErrors,
+  GetGeometryResponses,
   GetHomeData,
   GetHomeErrors,
   GetHomeResponses,
+  GetVariantData,
+  GetVariantErrors,
+  GetVariantResponses,
   HealthzData,
   HealthzResponses,
   ListHomesData,
   ListHomesErrors,
   ListHomesResponses,
+  ListVariantsData,
+  ListVariantsErrors,
+  ListVariantsResponses,
   LoginData,
   LoginErrors,
   LogoutData,
@@ -30,8 +45,14 @@ import type {
   RenameHomeData,
   RenameHomeErrors,
   RenameHomeResponses,
+  SaveGeometryData,
+  SaveGeometryErrors,
+  SaveGeometryResponses,
   SessionData,
   SessionResponses,
+  UpdateVariantData,
+  UpdateVariantErrors,
+  UpdateVariantResponses,
 } from './types.gen';
 
 export type Options<
@@ -187,6 +208,98 @@ export const renameHome = <ThrowOnError extends boolean = false>(
 ): RequestResult<RenameHomeResponses, RenameHomeErrors, ThrowOnError> =>
   (options.client ?? client).patch<RenameHomeResponses, RenameHomeErrors, ThrowOnError>({
     url: '/api/v1/homes/{home_id}',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Get Geometry
+ */
+export const getGeometry = <ThrowOnError extends boolean = false>(
+  options: Options<GetGeometryData, ThrowOnError>,
+): RequestResult<GetGeometryResponses, GetGeometryErrors, ThrowOnError> =>
+  (options.client ?? client).get<GetGeometryResponses, GetGeometryErrors, ThrowOnError>({
+    url: '/api/v1/homes/{home_id}/geometry',
+    ...options,
+  });
+
+/**
+ * Save Geometry
+ *
+ * Replace the geometry (the plan is the source of truth). Variants that referenced removed
+ * rooms/walls are repaired; the response says how many.
+ */
+export const saveGeometry = <ThrowOnError extends boolean = false>(
+  options: Options<SaveGeometryData, ThrowOnError>,
+): RequestResult<SaveGeometryResponses, SaveGeometryErrors, ThrowOnError> =>
+  (options.client ?? client).put<SaveGeometryResponses, SaveGeometryErrors, ThrowOnError>({
+    url: '/api/v1/homes/{home_id}/geometry',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * List Variants
+ */
+export const listVariants = <ThrowOnError extends boolean = false>(
+  options: Options<ListVariantsData, ThrowOnError>,
+): RequestResult<ListVariantsResponses, ListVariantsErrors, ThrowOnError> =>
+  (options.client ?? client).get<ListVariantsResponses, ListVariantsErrors, ThrowOnError>({
+    url: '/api/v1/homes/{home_id}/variants',
+    ...options,
+  });
+
+/**
+ * Create Variant
+ */
+export const createVariant = <ThrowOnError extends boolean = false>(
+  options: Options<CreateVariantData, ThrowOnError>,
+): RequestResult<CreateVariantResponses, CreateVariantErrors, ThrowOnError> =>
+  (options.client ?? client).post<CreateVariantResponses, CreateVariantErrors, ThrowOnError>({
+    url: '/api/v1/homes/{home_id}/variants',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Delete Variant
+ */
+export const deleteVariant = <ThrowOnError extends boolean = false>(
+  options: Options<DeleteVariantData, ThrowOnError>,
+): RequestResult<DeleteVariantResponses, DeleteVariantErrors, ThrowOnError> =>
+  (options.client ?? client).delete<DeleteVariantResponses, DeleteVariantErrors, ThrowOnError>({
+    url: '/api/v1/variants/{variant_id}',
+    ...options,
+  });
+
+/**
+ * Get Variant
+ */
+export const getVariant = <ThrowOnError extends boolean = false>(
+  options: Options<GetVariantData, ThrowOnError>,
+): RequestResult<GetVariantResponses, GetVariantErrors, ThrowOnError> =>
+  (options.client ?? client).get<GetVariantResponses, GetVariantErrors, ThrowOnError>({
+    url: '/api/v1/variants/{variant_id}',
+    ...options,
+  });
+
+/**
+ * Update Variant
+ */
+export const updateVariant = <ThrowOnError extends boolean = false>(
+  options: Options<UpdateVariantData, ThrowOnError>,
+): RequestResult<UpdateVariantResponses, UpdateVariantErrors, ThrowOnError> =>
+  (options.client ?? client).patch<UpdateVariantResponses, UpdateVariantErrors, ThrowOnError>({
+    url: '/api/v1/variants/{variant_id}',
     ...options,
     headers: {
       'Content-Type': 'application/json',

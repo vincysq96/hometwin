@@ -19,8 +19,18 @@ setup: ## Install toolchains' dependencies, create .env with random secrets, bui
 	$(PNPM) install --frozen-lockfile
 	$(UV) sync --frozen --all-packages --all-groups
 	node scripts/init-env.mjs
+	$(MAKE) catalog
 	-$(UV) run pre-commit install --install-hooks
 	$(COMPOSE) build
+
+catalog: ## Download (SHA-256 pinned), optimise, measure and validate the CC0 furniture catalogue
+	$(PNPM) --filter @hometwin/catalog run build
+
+catalog-thumbnails: ## Render catalogue thumbnails with the web renderer (needs make dev-detached)
+	$(PNPM) --filter @hometwin/catalog run thumbnails
+
+check-compose: ## Every workspace package must have a node_modules volume in compose.yaml
+	node scripts/check-compose-volumes.mjs
 
 dev: ## Run the whole stack in the foreground (web on http://localhost:5173)
 	$(COMPOSE) up --build
@@ -48,7 +58,7 @@ test-py: ## Python tests (integration tests start Postgres/Valkey via Testcontai
 test-js: ## TypeScript tests (Vitest)
 	$(PNPM) -r run test
 
-lint: ## All linters and format checks
+lint: check-compose ## All linters and format checks
 	$(PNPM) -r run lint
 	$(PNPM) exec prettier --check .
 	$(UV) run ruff check .

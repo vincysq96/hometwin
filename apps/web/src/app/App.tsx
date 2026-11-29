@@ -30,12 +30,24 @@ function RouteError() {
   );
 }
 
+const EditorPage = lazy(() => import('../features/editor/EditorPage'));
+const ThumbnailPage = lazy(() => import('../features/viewer/ThumbnailPage'));
+
 function NotFound() {
   const { t } = useTranslation();
   return <h1>{t('errors.notFound')}</h1>;
 }
 
 export const routes: RouteObject[] = [
+  {
+    // Bare page (no layout) used by the catalogue thumbnail renderer.
+    path: '/thumbnail',
+    element: (
+      <Suspense fallback={null}>
+        <ThumbnailPage />
+      </Suspense>
+    ),
+  },
   {
     element: <Layout />,
     errorElement: <RouteError />,
@@ -46,6 +58,14 @@ export const routes: RouteObject[] = [
         element: (
           <Suspense fallback={<p aria-busy="true">…</p>}>
             <DemoPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'homes/:homeId',
+        element: (
+          <Suspense fallback={<p aria-busy="true">…</p>}>
+            <EditorPage />
           </Suspense>
         ),
       },
