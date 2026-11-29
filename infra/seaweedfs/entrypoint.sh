@@ -14,6 +14,9 @@ cat > /tmp/s3.json <<JSON
   ]
 }
 JSON
+# Explicit volume count and small volumes: with -volume.max=0 SeaweedFS derives the count from
+# free disk, which can leave no room for new volumes on a CI runner full of images. Volumes are
+# sparse (not preallocated), so 64 x 256 MB costs nothing until photos are written.
 exec weed server -dir=/data -ip=seaweedfs -ip.bind=0.0.0.0 \
-  -master.volumeSizeLimitMB=1024 -volume.max=0 \
+  -master.volumeSizeLimitMB=256 -volume.max=64 \
   -s3 -s3.port=8333 -s3.config=/tmp/s3.json

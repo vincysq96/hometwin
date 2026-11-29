@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
-import { collectProblems, demoPassword, expectNoA11yViolations } from './helpers';
+import { collectProblems, demoPassword, expectNoA11yViolations, uploadPhoto } from './helpers';
 
 const fixture = (i: number) =>
   fileURLToPath(new URL(`./fixtures/room-photos/wall-${i}.jpg`, import.meta.url));
@@ -23,8 +23,7 @@ test('M2: photos + one measurement → proposed room → corrected → added to 
   const panel = page.getByRole('region', { name: 'Room from photos' });
   await panel.getByLabel('Room and known measurements').fill('soggiorno, altezza 2,45');
   for (let i = 0; i < 4; i++) {
-    await panel.getByLabel(`Photo ${i + 1}`, { exact: true }).setInputFiles(fixture(i));
-    await expect(panel.getByRole('img', { name: `Photo ${i + 1}` })).toBeVisible();
+    await uploadPhoto(panel, i + 1, fixture(i));
   }
   await expectNoA11yViolations(page, ['.editor-center']);
   // Room size only (these fixtures were captured turning left, before the M3 capture guide).

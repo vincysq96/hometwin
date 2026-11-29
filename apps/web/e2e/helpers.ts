@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 export const demoPassword = process.env['KEYCLOAK_DEMO_PASSWORD'];
 /** Session of the demo user created by auth.setup.ts (git-ignored test output). */
@@ -32,4 +32,18 @@ export async function signIn(page: Page) {
   await page.locator('#password').fill(demoPassword ?? '');
   await page.locator('#kc-login').click();
   await expect(page.getByText('Signed in as Demo User')).toBeVisible();
+}
+
+/**
+ * Uploads one photo into a slot of the "Room from photos" panel and waits for its thumbnail. If the
+ * upload fails, fails with the message the page shows (much more useful in CI than a timeout).
+ */
+export async function uploadPhoto(panel: Locator, slot: number, file: string) {
+  await panel.getByLabel(`Photo ${slot}`, { exact: true }).setInputFiles(file);
+  const thumb = panel.getByRole('img', { name: `Photo ${slot}` });
+  const alert = panel.getByRole('alert');
+  await expect(thumb.or(alert).first()).toBeVisible({ timeout: 30_000 });
+  if (await alert.isVisible()) {
+    throw new Error(`Upload of photo ${slot} failed: ${await alert.innerText()}`);
+  }
 }

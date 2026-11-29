@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
-import { collectProblems, demoPassword, expectNoA11yViolations } from './helpers';
+import { collectProblems, demoPassword, expectNoA11yViolations, uploadPhoto } from './helpers';
 
 // Synthetic CC0 room from the M3 furniture dataset (held-out split), photos taken turning right
 // as the capture guide asks. Ground truth in fixtures/furnished-room/README.md.
@@ -24,8 +24,7 @@ test('M3: photos → room and furniture proposals → user picks pieces → adde
   const panel = page.getByRole('region', { name: 'Room from photos' });
   await panel.getByLabel('Room and known measurements').fill('soggiorno, altezza 3,04');
   for (let i = 0; i < 4; i++) {
-    await panel.getByLabel(`Photo ${i + 1}`, { exact: true }).setInputFiles(fixture(i));
-    await expect(panel.getByRole('img', { name: `Photo ${i + 1}` })).toBeVisible();
+    await uploadPhoto(panel, i + 1, fixture(i));
   }
   await expect(panel.getByLabel(/Also look for furniture/)).toBeChecked();
   await panel.getByRole('button', { name: 'Estimate room' }).click();
