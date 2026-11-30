@@ -1,6 +1,6 @@
 # M6 report — Attics, exposed beams, skylights, any room shape, floors and stairs
 
-Date: 2026-11-30 · Status: **done and verified locally, not committed**. Plan:
+Date: 2026-11-30 · Status: **done and verified locally, accepted 2026-11-30**. Plan:
 [m6-plan.md](m6-plan.md) (accepted 2026-11-30 with three decisions: multi-floor editor and stairs
 included; attic figures as information; no recognition from photos).
 
@@ -71,7 +71,7 @@ information, no photo recognition in M6.
 
 ## Next
 
-- Commit M6 (nothing is committed yet), push, let CI run.
-- Release PR for v0.1.0 is still waiting for your merge. M6 would then go out as v0.2.0.
+- M6 is on the `feat/m6-attics-floors-stairs` branch, up to date with `main`; merging its pull request lets CI run on it.
+- v0.1.0 is released (2026-11-30). After the merge, release-please proposes v0.2.0 with M6.
 - Proposal for M7: the debt above (opening clamp, draw-room snapping, slab and roof, stair
   climbing), then sloped ceilings from photos if wanted.
