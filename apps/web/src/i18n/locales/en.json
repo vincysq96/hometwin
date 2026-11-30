@@ -78,7 +78,12 @@
     "loading3d": "Loading 3D view…",
     "collisions_one": "{{count}} item overlaps something",
     "collisions_other": "{{count}} items overlap something",
-    "shortcuts": "Keyboard: arrows move (Shift = 1 cm), R / Shift+R rotate 15°, Ctrl+D duplicate, Delete removes, Ctrl+Z / Ctrl+Shift+Z undo / redo, Esc deselects."
+    "shortcuts": "Keyboard: arrows move (Shift = 1 cm), R / Shift+R rotate 15°, Ctrl+D duplicate, Delete removes, Ctrl+Z / Ctrl+Shift+Z undo / redo, Esc deselects.",
+    "roomTool": "Draw room",
+    "roomToolHelp": "Click the corners of the room; click the first corner or press Enter to close, Esc to cancel.",
+    "cornersHelp": "Drag a corner to move it (shared corners move together). Click + on a side to add a corner; double-click a corner to remove it.",
+    "newRoomName": "Room {{n}}",
+    "roomToolInvalid": "That shape is not valid (sides crossing, or too small). Keep clicking corners, or press Esc to start again."
   },
   "rooms": {
     "title": "Add rooms",

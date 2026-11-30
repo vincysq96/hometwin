@@ -17,6 +17,13 @@ import {
 import type { FurnitureItem, Opening, Room, RoomType, Wall } from '@hometwin/scene-schema';
 import { useTranslation } from 'react-i18next';
 import { useEditor, useEditorStore } from './context';
+import {
+  BeamsSection,
+  CeilingSection,
+  SkylightProps,
+  SkylightsSection,
+  StairProps,
+} from './StructurePanels';
 import { NumberField, TextField } from './fields';
 import { formatMetres, toDegrees, toRadians } from './viewport';
 
@@ -299,13 +306,9 @@ function RoomProps({ room }: { room: Room }) {
           ))}
         </select>
       </div>
-      <NumberField
-        label={t('props.ceiling')}
-        value={room.ceilingHeight}
-        min={1.8}
-        max={10}
-        onCommit={(ceilingHeight) => dispatch(updateRoom(room.id, { ceilingHeight }))}
-      />
+      <CeilingSection room={room} />
+      <BeamsSection room={room} />
+      <SkylightsSection room={room} />
       <button type="button" className="button danger" onClick={() => dispatch(deleteRoom(room.id))}>
         {t('props.delete')}
       </button>
@@ -318,7 +321,8 @@ export function PropertiesPanel({ labelFor }: { labelFor: (item: FurnitureItem) 
   const store = useEditorStore();
   const scene = useEditor((s) => s.history.present);
   const selection = useEditor((s) => s.selection);
-  const floor = scene.geometry.floors[0];
+  const floorId = useEditor((s) => s.floorId);
+  const floor = scene.geometry.floors.find((f) => f.id === floorId) ?? scene.geometry.floors[0];
   let body;
   if (selection?.kind === 'furniture') {
     const item = scene.variant.furniture.find((f) => f.id === selection.id);
@@ -332,6 +336,13 @@ export function PropertiesPanel({ labelFor }: { labelFor: (item: FurnitureItem) 
   } else if (selection?.kind === 'room') {
     const room = floor.rooms.find((r) => r.id === selection.id);
     if (room) body = <RoomProps room={room} />;
+  } else if (selection?.kind === 'stair') {
+    const stair = (floor.stairs ?? []).find((st) => st.id === selection.id);
+    if (stair) body = <StairProps stair={stair} floor={floor} />;
+  } else if (selection?.kind === 'skylight') {
+    const room = floor.rooms.find((r) => (r.skylights ?? []).some((k) => k.id === selection.id));
+    const sky = room?.skylights?.find((k) => k.id === selection.id);
+    if (room && sky) body = <SkylightProps skylight={sky} room={room} />;
   }
   const select = store.getState().select;
   return (
@@ -355,6 +366,20 @@ export function PropertiesPanel({ labelFor }: { labelFor: (item: FurnitureItem) 
                 }}
               >
                 {r.name}
+              </button>
+            </li>
+          ))}
+          {(floor.stairs ?? []).map((st, i) => (
+            <li key={st.id}>
+              <button
+                type="button"
+                className="link"
+                aria-pressed={selection?.id === st.id}
+                onClick={() => {
+                  select({ kind: 'stair', id: st.id });
+                }}
+              >
+                {t('stair.title')} {i + 1}
               </button>
             </li>
           ))}
@@ -386,20 +411,22 @@ export function PropertiesPanel({ labelFor }: { labelFor: (item: FurnitureItem) 
               </button>
             </li>
           ))}
-          {scene.variant.furniture.map((f) => (
-            <li key={f.id}>
-              <button
-                type="button"
-                className="link"
-                aria-pressed={selection?.id === f.id}
-                onClick={() => {
-                  select({ kind: 'furniture', id: f.id });
-                }}
-              >
-                {labelFor(f)}
-              </button>
-            </li>
-          ))}
+          {scene.variant.furniture
+            .filter((f) => f.floorId === floor.id)
+            .map((f) => (
+              <li key={f.id}>
+                <button
+                  type="button"
+                  className="link"
+                  aria-pressed={selection?.id === f.id}
+                  onClick={() => {
+                    select({ kind: 'furniture', id: f.id });
+                  }}
+                >
+                  {labelFor(f)}
+                </button>
+              </li>
+            ))}
         </ul>
       </details>
     </aside>

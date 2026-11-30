@@ -62,6 +62,8 @@ describe('partial validators', () => {
 
   it('parseScene migrates then validates', () => {
     expect(parseScene(scene).ok).toBe(true);
-    expect(() => parseScene({ schemaVersion: 99 })).toThrow(/newer/);
+    const future = parseScene({ schemaVersion: 99 });
+    expect(future.ok).toBe(false);
+    expect(!future.ok && future.issues[0]?.message).toMatch(/newer/);
   });
 });

@@ -1,5 +1,4 @@
 import type { CatalogAsset } from '@hometwin/catalog';
-import { roomShapePoints } from '../viewer/walls';
 import { updateFurniture } from '@hometwin/editor-core';
 import type { FurnitureItem } from '@hometwin/scene-schema';
 import {
@@ -12,21 +11,25 @@ import {
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Shape, Vector2, Vector3, type Group } from 'three';
+import { Vector3, type Group } from 'three';
 import { FurnitureModel } from '../viewer/FurnitureModel';
 import { resolveSurfaces } from '../viewer/surfaces';
-import { FloorMesh, StyleLights, WallMesh } from '../viewer/SurfaceMeshes';
+import { FloorStructure } from '../viewer/StructureMeshes';
+import { StyleLights } from '../viewer/SurfaceMeshes';
 import { useCatalogIndex, useEditor, useEditorStore, useSurfaceCatalog } from './context';
-import { EYE_HEIGHT, itemBox, wallBoxes } from './scene3d-math';
+import { EYE_HEIGHT, itemBox } from './scene3d-math';
 
 function FurnitureObject({
   item,
+  elevation,
   asset,
   selected,
   colliding,
   register,
 }: {
   item: FurnitureItem;
+  /** Level of the item's floor: furniture height is measured from it (schema v2). */
+  elevation: number;
   asset: CatalogAsset | undefined;
   selected: boolean;
   colliding: boolean;
@@ -39,7 +42,7 @@ function FurnitureObject({
       ref={(g) => {
         register(item.id, g);
       }}
-      position={[item.position.x, item.position.y, item.position.z]}
+      position={[item.position.x, elevation + item.position.y, item.position.z]}
       rotation-y={item.rotationY}
       onClick={(e) => {
         e.stopPropagation();
@@ -64,13 +67,13 @@ const WALK_KEYS = [
   { name: 'right', keys: ['KeyD', 'ArrowRight'] },
 ];
 
-function Walker({ start }: { start: [number, number] }) {
+function Walker({ start, floorY }: { start: [number, number]; floorY: number }) {
   const camera = useThree((s) => s.camera);
   const [, get] = useKeyboardControls();
   const initialised = useRef(false);
   useFrame((_, dt) => {
     if (!initialised.current) {
-      camera.position.set(start[0], EYE_HEIGHT, start[1]);
+      camera.position.set(start[0], floorY + EYE_HEIGHT, start[1]);
       initialised.current = true;
     }
     const k = get() as Record<string, boolean>;
@@ -84,7 +87,7 @@ function Walker({ start }: { start: [number, number] }) {
     if (k['back']) camera.position.addScaledVector(dir, -speed);
     if (k['right']) camera.position.addScaledVector(side, speed);
     if (k['left']) camera.position.addScaledVector(side, -speed);
-    camera.position.y = EYE_HEIGHT;
+    camera.position.y = floorY + EYE_HEIGHT;
   });
   return <PointerLockControls />;
 }
@@ -102,7 +105,12 @@ export default function Scene3D() {
     () => resolveSurfaces(scene.variant, surfaceCatalog),
     [scene.variant, surfaceCatalog],
   );
-  const floor = scene.geometry.floors[0];
+  const floorId = useEditor((s) => s.floorId);
+  const floor = scene.geometry.floors.find((f) => f.id === floorId) ?? scene.geometry.floors[0];
+  // The active floor and those below it (the floors above would hide it).
+  const shown = scene.geometry.floors.filter((f) => f.elevation <= floor.elevation + 1e-6);
+  const shownIds = new Set(shown.map((f) => f.id));
+  const elevationOf = new Map(scene.geometry.floors.map((f) => [f.id, f.elevation]));
   const groups = useRef(new Map<string, Group>());
   const [selectedGroup, setSelectedGroup] = useState<Group | null>(null);
   const gesture = useRef(0);
@@ -123,15 +131,6 @@ export default function Scene3D() {
       r: Math.max(Math.hypot(maxX - minX, maxZ - minZ) / 2, 2),
     };
   }, [floor.walls]);
-
-  const rooms = useMemo(
-    () =>
-      floor.rooms.map((r) => ({
-        id: r.id,
-        shape: new Shape(roomShapePoints(r.outline).map(([x, y]) => new Vector2(x, y))),
-      })),
-    [floor.rooms],
-  );
 
   const selectedId = selection?.kind === 'furniture' ? selection.id : undefined;
   const selectedItem = scene.variant.furniture.find((f) => f.id === selectedId);
@@ -162,8 +161,8 @@ export default function Scene3D() {
 
   const cameraPosition: [number, number, number] =
     camera === 'top'
-      ? [bounds.cx, bounds.r * 2.6, bounds.cz + 0.01]
-      : [bounds.cx + bounds.r, bounds.r * 1.4, bounds.cz + bounds.r * 1.6];
+      ? [bounds.cx, floor.elevation + bounds.r * 2.6, bounds.cz + 0.01]
+      : [bounds.cx + bounds.r, floor.elevation + bounds.r * 1.4, bounds.cz + bounds.r * 1.6];
 
   const canvas = (
     <Canvas
@@ -176,47 +175,43 @@ export default function Scene3D() {
       }}
     >
       <StyleLights lighting={surfaces.lighting} />
-      {rooms.map((r) => (
-        <FloorMesh
-          key={r.id}
-          shape={r.shape}
-          elevation={floor.elevation}
-          material={surfaces.floor(r.id)}
+      {shown.map((f) => (
+        <FloorStructure
+          key={f.id}
+          geometry={scene.geometry}
+          floor={f}
+          finishes={surfaces}
+          wallHighlight={(id) => (selection?.id === id ? '#c9d8f5' : undefined)}
+          onWallClick={
+            f.id === floor.id
+              ? (id, e) => {
+                  e.stopPropagation();
+                  store.getState().select({ kind: 'wall', id });
+                }
+              : undefined
+          }
         />
       ))}
-      {floor.walls.flatMap((w) =>
-        wallBoxes(w, floor.openings, floor.elevation).map((b) => (
-          <WallMesh
-            key={b.key}
-            position={b.position}
-            rotationY={b.rotationY}
-            size={b.size}
-            material={surfaces.wall(w.id)}
-            highlight={selection?.id === w.id ? '#c9d8f5' : undefined}
-            onClick={(e) => {
-              e.stopPropagation();
-              store.getState().select({ kind: 'wall', id: w.id });
-            }}
+      {scene.variant.furniture
+        .filter((item) => shownIds.has(item.floorId))
+        .map((item) => (
+          <FurnitureObject
+            key={item.id}
+            item={item}
+            elevation={elevationOf.get(item.floorId) ?? 0}
+            asset={catalog.get(item.assetId)}
+            selected={item.id === selectedId}
+            colliding={collisions.has(item.id)}
+            register={register}
           />
-        )),
-      )}
-      {scene.variant.furniture.map((item) => (
-        <FurnitureObject
-          key={item.id}
-          item={item}
-          asset={catalog.get(item.assetId)}
-          selected={item.id === selectedId}
-          colliding={collisions.has(item.id)}
-          register={register}
-        />
-      ))}
+        ))}
       <gridHelper args={[60, 60, '#9a8f7d', '#ddd4c4']} position-y={-0.002} />
       {camera === 'walk' ? (
-        <Walker start={[bounds.cx, bounds.cz]} />
+        <Walker start={[bounds.cx, bounds.cz]} floorY={floor.elevation} />
       ) : (
         <OrbitControls
           makeDefault
-          target={[bounds.cx, 0, bounds.cz]}
+          target={[bounds.cx, floor.elevation, bounds.cz]}
           enableRotate={camera === 'orbit'}
           maxPolarAngle={Math.PI / 2 - 0.05}
         />

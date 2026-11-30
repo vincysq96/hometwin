@@ -66,7 +66,7 @@ async def test_export_zip_layout() -> None:
         [home] = doc["homes"]  # Bob's home is not exported
         assert home["name"] == "Flat"
         assert home["variants"][0]["name"] == "Original"
-        assert home["geometry"]["schemaVersion"] == 1
+        assert home["geometry"]["schemaVersion"] == 2
         [photo] = home["photos"]
         assert photo["focal35mm"] == 13.0
         assert z.read(photo["file"]) == b"\xff\xd8jpeg1"

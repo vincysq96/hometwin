@@ -7,6 +7,7 @@ import type {
   RoomType,
   Wall,
 } from '@hometwin/scene-schema';
+import { applyPreset, flatCeiling } from './ceiling';
 import { mm, normalizeAngle, rectangle, roundP, type P2 } from './geometry';
 import type { IdGenerator } from './ids';
 
@@ -35,7 +36,8 @@ export class CommandError extends Error {
 
 // ---------------------------------------------------------------- helpers
 
-function mapFloor(scene: HomeScene, floorId: string, fn: (f: Floor) => Floor): HomeScene {
+/** Applies `fn` to one floor (throws on an unknown id). Shared by the geometry command modules. */
+export function mapFloor(scene: HomeScene, floorId: string, fn: (f: Floor) => Floor): HomeScene {
   if (!scene.geometry.floors.some((f) => f.id === floorId)) {
     throw new CommandError(`Unknown floor "${floorId}"`);
   }
@@ -114,7 +116,7 @@ export function addRectRoom(
         name: spec.name,
         type: spec.type,
         outline,
-        ceilingHeight: mm(spec.height),
+        ceiling: flatCeiling(mm(spec.height)),
         provenance,
       };
       const walls: Wall[] = outline.map((p, i) => ({
@@ -259,7 +261,7 @@ export function deleteOpening(openingId: string): Command {
 
 export function updateRoom(
   roomId: string,
-  patch: Partial<Pick<Room, 'name' | 'type' | 'ceilingHeight' | 'outline'>>,
+  patch: Partial<Pick<Room, 'name' | 'type' | 'ceiling' | 'outline'>>,
 ): Command {
   return {
     label: 'Edit room',
@@ -268,7 +270,15 @@ export function updateRoom(
       if (!floor) throw new CommandError(`Unknown room "${roomId}"`);
       return mapFloor(scene, floor.id, (f) => ({
         ...f,
-        rooms: f.rooms.map((r) => (r.id === roomId ? { ...r, ...patch } : r)),
+        rooms: f.rooms.map((r) => {
+          if (r.id !== roomId) return r;
+          const next = { ...r, ...patch };
+          // A new outline keeps a preset ceiling consistent (e.g. the gable ridge stays centred).
+          if (patch.outline && !patch.ceiling) {
+            next.ceiling = applyPreset(r.ceiling.preset, patch.outline, r.ceiling);
+          }
+          return next;
+        }),
       }));
     },
   };

@@ -1,4 +1,4 @@
-# HomeTwin user guide (v0.1)
+# HomeTwin user guide
 
 HomeTwin builds a 3D model of your home from a short description, a drawing or photos, lets you
 furnish and restyle it, and compare versions side by side. The rule everywhere: **the computer
@@ -14,6 +14,13 @@ the plan on the left of the centre area, the 3D view on the right, panels on bot
 
 - **Describe them** in the "Rooms" panel, in Italian or English, one room per line:
   `soggiorno 5x4 m, altezza 2,70, finestra a nord larga 1,2 m, porta a est`.
+- **Shapes from text**: L and U rooms, e.g. `soggiorno a L 6x5, rientro 2x2 a nord-est` or
+  `salone a U 8x6, rientro 3x2 a sud` (the cut-out's size and corner or side; without a size,
+  half the room is cut out and a warning says so).
+- **Draw a room of any shape** with **Draw room**: click its corners, then click the first corner
+  again or press Enter (Esc starts again). One wall is made for each side.
+- **Change a room's shape**: select the room, drag a corner (corners shared with other rooms move
+  together), click **+** on a side to add a corner, double-click a corner to remove it.
 - **Draw walls** with the wall tool (click the start and end points; Esc cancels).
 - **From photos** ("Room from photos"): stand near the middle of the room, phone upright, wide
   (0.5x) lens; one photo per wall, starting with the wall at the top of your plan, then turning to
@@ -21,7 +28,27 @@ the plan on the left of the centre area, the 3D view on the right, panels on bot
   width, depth and height (each shows where it came from and how sure it is), correct them, then
   **Add to plan**. Estimates from photos are typically within 10–15 %, sometimes more: always check.
 
-## 3. Furniture
+## 3. Attics, beams, skylights, floors and stairs
+
+- **Ceiling** (room properties): flat, single slope (lowest and highest height, which way it
+  rises) or gable (knee wall height, ridge height, ridge direction and offset). The walls follow
+  the ceiling: knee walls under the eaves, a peak on the gable ends. The figures below show the
+  floor area, the **area with height ≥ 1.50 m**, the average height and the volume. They are for
+  information only: local rules on habitable attics may define them differently.
+- **Exposed beams**: rafters along the slope (with a ridge beam on a gable) or beams east–west or
+  north–south, with spacing and section. **Replace beams** regenerates them after a change.
+- **Skylights**: pick a standard size (55×78 to 114×118 cm) and **Add skylight**; move, resize or
+  turn it in its properties. A warning appears if it sticks out of the room or crosses the ridge.
+- **Floors** (left panel): add a floor on top, duplicate one (its rooms, walls and openings), rename
+  it or change its height above ground. The plan and the 3D view show the selected floor (and the
+  floors below it in 3D). Deleting a floor also deletes the stairs to it and the furniture on it.
+- **Stairs**: on a floor with another floor above, **Add stair to …** places a straight stair inside
+  a room. Choose straight, L, U or spiral, the width, the length and the number of risers. The
+  properties show riser, tread and the comfort rule (2 risers + tread between 58 and 66 cm), with a
+  suggested number of risers. The stairwell is cut in the floor above automatically.
+- Furniture taller than the ceiling above it (under a slope) is outlined in red, like overlaps.
+
+## 4. Furniture
 
 - **Catalogue**: search, filter by category or style, **Add**. Select a room first and the piece
   lands in it. Move with the mouse or the arrow keys, rotate with `R`, snap to the nearest wall.
@@ -30,7 +57,7 @@ the plan on the left of the centre area, the 3D view on the right, panels on bot
   found with its confidence and the photo it came from; tick what to keep and pick the catalogue
   model (any model, if the guess is wrong). Room and pieces are added in one step.
 
-## 4. Variants and styles
+## 5. Variants and styles
 
 - **Duplicate variant** keeps the current version and lets you try another on a copy.
 - **Styles** panel: choose a style (Scandinavian, Industrial, Minimal, Classic, Japandi,
@@ -40,13 +67,13 @@ the plan on the left of the centre area, the 3D view on the right, panels on bot
   unlink them). Under each view: **Screenshot (PNG)** and **Export 3D (GLB)**, a file that opens in
   Blender, Windows 3D Viewer or online glTF viewers and lists the CC0 models and textures it uses.
 
-## 5. Saving, undo and keyboard
+## 6. Saving, undo and keyboard
 
 Changes save automatically (the toolbar shows "All changes saved"). Undo/redo: toolbar buttons
 or `Ctrl+Z` / `Ctrl+Shift+Z`. Everything in the panels works with the keyboard (`Tab` to move,
 `Enter`/`Space` to activate); walk through the home in 3D with `W A S D` in walk mode.
 
-## 6. Your data
+## 7. Your data
 
 On the home page, **Your data**:
 - **Download my data**: a ZIP with all your homes, variants, photos and estimates.
@@ -57,8 +84,10 @@ On the home page, **Your data**:
 Photos are stored without location or camera metadata. Your administrator may delete old photos
 automatically after a set period; rooms and furniture already in your plan are not affected.
 
-## 7. Limits worth knowing
+## 8. Limits worth knowing
 
-Rooms from photos are rectangular; doors and windows come from your description or editing.
+Rooms from photos are rectangular with a flat ceiling; doors, windows, sloped ceilings, beams and
+skylights come from your description or editing. Walls are straight (no curves). The slab between
+floors is not drawn.
 Furniture recognition knows the catalogue's 12 floor categories and can confuse look-alikes
 (armchair vs sofa). The catalogue has 28 models, so some styles cannot restyle every piece.

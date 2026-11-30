@@ -12,6 +12,8 @@ from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
+from hometwin_scene_schema.migrations import CURRENT_SCHEMA_VERSION
+
 from .errors import InvalidInputError
 
 NAME_MAX = 120
@@ -38,7 +40,7 @@ def normalise_home_name(raw: str) -> str:
 
 def empty_geometry() -> JsonDoc:
     return {
-        "schemaVersion": 1,
+        "schemaVersion": CURRENT_SCHEMA_VERSION,
         "floors": [
             {
                 "id": "floor-0",
@@ -54,7 +56,7 @@ def empty_geometry() -> JsonDoc:
 
 
 def empty_layout() -> JsonDoc:
-    return {"schemaVersion": 1, "furniture": [], "materials": []}
+    return {"schemaVersion": CURRENT_SCHEMA_VERSION, "furniture": [], "materials": []}
 
 
 @dataclass(frozen=True, slots=True)

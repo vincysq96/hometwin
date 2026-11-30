@@ -25,7 +25,7 @@ describe('resolveSurfaces', () => {
   it('maps assignments to materials of the right kind and picks the style lighting', () => {
     const s = resolveSurfaces(
       {
-        schemaVersion: 1,
+        schemaVersion: 2,
         styleId: 'minimal',
         furniture: [],
         materials: [
@@ -46,7 +46,7 @@ describe('resolveSurfaces', () => {
   });
 
   it('falls back to the default look without a style', () => {
-    const s = resolveSurfaces({ schemaVersion: 1, furniture: [], materials: [] }, catalog);
+    const s = resolveSurfaces({ schemaVersion: 2, furniture: [], materials: [] }, catalog);
     expect(s.lighting).toBe(DEFAULT_LIGHTING);
     expect(s.style).toBeUndefined();
     expect(surfaceCatalog(undefined).materials.size).toBe(0);

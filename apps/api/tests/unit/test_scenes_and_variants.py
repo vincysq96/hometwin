@@ -16,6 +16,7 @@ from hometwin_api.domain.errors import (
     NotFoundError,
     VersionConflictError,
 )
+from hometwin_scene_schema.migrations import migrate_to_latest
 from tests.fakes import FixedClock, MemUow
 
 FIXTURE = (
@@ -25,8 +26,8 @@ FIXTURE = (
 
 @pytest.fixture
 def scene() -> dict[str, Any]:
-    data: dict[str, Any] = json.loads(FIXTURE.read_text("utf8"))
-    return data
+    # The shared fixture is a v1 document; the API stores the current version (v2).
+    return migrate_to_latest(json.loads(FIXTURE.read_text("utf8")))
 
 
 def test_parse_geometry_accepts_valid_and_rejects_invalid(scene: dict[str, Any]) -> None:

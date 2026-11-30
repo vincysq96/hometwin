@@ -78,7 +78,12 @@
     "loading3d": "Caricamento della vista 3D…",
     "collisions_one": "{{count}} elemento si sovrappone a qualcosa",
     "collisions_other": "{{count}} elementi si sovrappongono a qualcosa",
-    "shortcuts": "Tastiera: frecce spostano (Maiusc = 1 cm), R / Maiusc+R ruotano di 15°, Ctrl+D duplica, Canc elimina, Ctrl+Z / Ctrl+Maiusc+Z annulla / ripeti, Esc deseleziona."
+    "shortcuts": "Tastiera: frecce spostano (Maiusc = 1 cm), R / Maiusc+R ruotano di 15°, Ctrl+D duplica, Canc elimina, Ctrl+Z / Ctrl+Maiusc+Z annulla / ripeti, Esc deseleziona.",
+    "roomTool": "Disegna stanza",
+    "roomToolHelp": "Clicca gli angoli della stanza; clicca il primo angolo o premi Invio per chiudere, Esc per annullare.",
+    "cornersHelp": "Trascina un angolo per spostarlo (gli angoli in comune si muovono insieme). Clicca + su un lato per aggiungere un angolo; doppio clic su un angolo per toglierlo.",
+    "newRoomName": "Stanza {{n}}",
+    "roomToolInvalid": "La forma non è valida (lati che si incrociano o troppo piccola). Continua a cliccare gli angoli o premi Esc per ricominciare."
   },
   "rooms": {
     "title": "Aggiungi stanze",

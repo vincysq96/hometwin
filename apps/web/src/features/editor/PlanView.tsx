@@ -1,6 +1,13 @@
 import {
+  addPolygonRoom,
   addWall,
   centroid,
+  insertCorner,
+  moveCorner,
+  outlineProblem,
+  removeCorner,
+  stairGeometry,
+  stairRise,
   polygonArea,
   pointAlongWall,
   roomAt,
@@ -12,15 +19,84 @@ import {
   wallPieces,
   type P2,
 } from '@hometwin/editor-core';
-import type { FurnitureItem, Opening, Wall } from '@hometwin/scene-schema';
-import { useMemo, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
+import type {
+  Floor,
+  FurnitureItem,
+  HomeScene,
+  Opening,
+  Skylight,
+  Wall,
+} from '@hometwin/scene-schema';
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useEditor, useEditorStore } from './context';
 import { clientToWorld, fitView, pan, zoomAt, type ViewBox } from './viewport';
 
 type Drag =
   | { kind: 'furniture'; id: string; offset: P2; gesture: string }
-  | { kind: 'pan'; last: { x: number; y: number } };
+  | { kind: 'pan'; last: { x: number; y: number } }
+  | { kind: 'corner'; at: P2; gesture: string };
+
+/** Corners of a skylight's plan rectangle (same convention as editor-core's skylightIssues). */
+function skylightCorners(sky: Skylight): P2[] {
+  const c = Math.cos(sky.rotation);
+  const s = Math.sin(sky.rotation);
+  return [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ].map(([u = 0, v = 0]) => ({
+    x: sky.center.x + (u * sky.width * c) / 2 - (v * sky.length * s) / 2,
+    z: sky.center.z + (u * sky.width * s) / 2 + (v * sky.length * c) / 2,
+  }));
+}
+
+const pts = (outline: readonly P2[]) => outline.map((q) => `${q.x},${q.z}`).join(' ');
+
+/** Plan symbol of a stair: its steps and landings, with an arrow pointing up the flight. */
+function StairShape({
+  scene,
+  floor,
+  stair,
+  selected,
+  onPointerDown,
+}: {
+  scene: HomeScene;
+  floor: Floor;
+  stair: NonNullable<Floor['stairs']>[number];
+  selected: boolean;
+  onPointerDown: (e: PointerEvent<SVGGElement>) => void;
+}) {
+  let rise = 0;
+  try {
+    rise = stairRise(scene, floor, stair);
+  } catch {
+    // target floor missing or not higher: draw nothing but the origin marker
+  }
+  const g = rise > 0 ? stairGeometry(stair, rise) : undefined;
+  return (
+    <g
+      className={`plan-stair ${selected ? 'selected' : ''}`}
+      data-testid={`stair-${stair.id}`}
+      onPointerDown={onPointerDown}
+    >
+      {g && <polygon points={pts(g.footprint)} className="plan-stair-outline" />}
+      {g &&
+        [...g.landings, ...g.steps].map((b, i) => (
+          <rect
+            key={i}
+            x={-b.size.x / 2}
+            y={-b.size.z / 2}
+            width={b.size.x}
+            height={b.size.z}
+            transform={`translate(${b.center.x} ${b.center.z}) rotate(${(b.rotationY * 180) / Math.PI})`}
+          />
+        ))}
+      <circle cx={stair.origin.x} cy={stair.origin.z} r={0.08} className="plan-stair-start" />
+    </g>
+  );
+}
 
 let gestureCounter = 0;
 
@@ -62,11 +138,14 @@ function WallShape({
   wall,
   openings,
   selected,
+  interactive,
   onSelect,
 }: {
   wall: Wall;
   openings: Opening[];
   selected: boolean;
+  /** False while a drawing tool is active: clicks go through to the plan. */
+  interactive: boolean;
   onSelect: () => void;
 }) {
   const pieces = wallPieces(wall, openings).filter((p) => p.bottom <= 1e-6);
@@ -81,6 +160,7 @@ function WallShape({
       className={`plan-wall ${selected ? 'selected' : ''}`}
       data-testid={`wall-${wall.id}`}
       onPointerDown={(e) => {
+        if (!interactive) return;
         e.stopPropagation();
         onSelect();
       }}
@@ -166,6 +246,10 @@ export function PlanView({ labelFor }: { labelFor: (item: FurnitureItem) => stri
   const [rawWallStart, setWallStart] = useState<P2 | null>(null);
   const wallStart = tool === 'wall' ? rawWallStart : null;
   const [cursor, setCursor] = useState<P2 | null>(null);
+  // Room tool: the corners clicked so far.
+  const [rawDraft, setDraft] = useState<P2[]>([]);
+  const draft = tool === 'room' ? rawDraft : [];
+  const [draftInvalid, setDraftInvalid] = useState(false);
   const floor = scene.geometry.floors.find((f) => f.id === floorId) ?? scene.geometry.floors[0];
   const furniture = scene.variant.furniture.filter((f) => f.floorId === floor.id);
 
@@ -175,6 +259,48 @@ export function PlanView({ labelFor }: { labelFor: (item: FurnitureItem) => stri
   };
 
   const grid = (p: P2): P2 => snapPointToGrid(p, store.getState().gridStep);
+
+  const closeDraft = (corners: P2[]) => {
+    if (corners.length < 3 || outlineProblem(corners)) {
+      setDraftInvalid(true);
+      return;
+    }
+    let roomId: string | undefined;
+    const ok = store.getState().dispatch(
+      addPolygonRoom(
+        {
+          floorId: floor.id,
+          name: t('editor.newRoomName', { n: floor.rooms.length + 1 }),
+          type: 'other',
+          outline: corners,
+          height: 2.7,
+        },
+        (ids) => {
+          roomId = ids.roomId;
+        },
+      ),
+    );
+    setDraft([]);
+    setDraftInvalid(false);
+    if (ok && roomId) store.getState().select({ kind: 'room', id: roomId });
+  };
+
+  useEffect(() => {
+    if (tool !== 'room') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setDraft([]);
+        setDraftInvalid(false);
+      } else if (e.key === 'Enter' && draft.length > 0) {
+        e.preventDefault();
+        closeDraft(draft);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+    };
+  });
 
   const onBackgroundDown = (e: PointerEvent<SVGSVGElement>) => {
     if (tool === 'wall') {
@@ -188,14 +314,25 @@ export function PlanView({ labelFor }: { labelFor: (item: FurnitureItem) => stri
       }
       return;
     }
+    if (tool === 'room') {
+      const p = grid(toWorld(e));
+      const first = draft[0];
+      if (first && draft.length >= 3 && Math.hypot(p.x - first.x, p.z - first.z) < 0.2) {
+        closeDraft(draft);
+      } else if (!draft.some((q) => Math.hypot(p.x - q.x, p.z - q.z) < 0.01)) {
+        setDraft([...draft, p]);
+        setDraftInvalid(false);
+      }
+      return;
+    }
     store.getState().select(null);
     (e.currentTarget as Partial<Element>).setPointerCapture?.(e.pointerId);
     setDrag({ kind: 'pan', last: { x: e.clientX, y: e.clientY } });
   };
 
   const onFurnitureDown = (item: FurnitureItem) => (e: PointerEvent<SVGGElement>) => {
+    if (tool !== 'select') return; // drawing tools click through furniture
     e.stopPropagation();
-    if (tool !== 'select') return;
     store.getState().select({ kind: 'furniture', id: item.id });
     if (item.locked) return;
     const p = toWorld(e);
@@ -210,8 +347,17 @@ export function PlanView({ labelFor }: { labelFor: (item: FurnitureItem) => stri
 
   const onMove = (e: PointerEvent<SVGSVGElement>) => {
     const p = toWorld(e);
-    if (tool === 'wall') setCursor(grid(p));
+    if (tool === 'wall' || tool === 'room') setCursor(grid(p));
     if (!drag) return;
+    if (drag.kind === 'corner') {
+      const target = grid(p);
+      if (Math.hypot(target.x - drag.at.x, target.z - drag.at.z) < 1e-4) return;
+      // Invalid shapes (crossing sides) are refused: the corner stays where it was.
+      if (store.getState().dispatch(moveCorner(floor.id, drag.at, target, drag.gesture))) {
+        setDrag({ ...drag, at: target });
+      }
+      return;
+    }
     if (drag.kind === 'pan') {
       const svg = svgRef.current;
       if (!svg) return;
@@ -252,13 +398,17 @@ export function PlanView({ labelFor }: { labelFor: (item: FurnitureItem) => stri
   };
 
   const onUp = () => {
-    if (drag?.kind === 'furniture') store.getState().endGesture();
+    if (drag?.kind === 'furniture' || drag?.kind === 'corner') store.getState().endGesture();
     setDrag(null);
   };
 
   const onWheel = (e: WheelEvent<SVGSVGElement>) => {
     setView((v) => zoomAt(v, toWorld(e), e.deltaY > 0 ? 1.1 : 1 / 1.1));
   };
+
+  const selectedRoom =
+    selection?.kind === 'room' ? floor.rooms.find((r) => r.id === selection.id) : undefined;
+  const handle = Math.max(view.width, view.height) / 90; // handle radius, constant on screen
 
   const gridLines = useMemo(() => {
     const lines: { x1: number; y1: number; x2: number; y2: number; major: boolean }[] = [];
@@ -300,7 +450,6 @@ export function PlanView({ labelFor }: { labelFor: (item: FurnitureItem) => stri
           ))}
         </g>
         {floor.rooms.map((room) => {
-          const c = centroid(room.outline);
           const selected = selection?.kind === 'room' && selection.id === room.id;
           return (
             <g
@@ -314,6 +463,71 @@ export function PlanView({ labelFor }: { labelFor: (item: FurnitureItem) => stri
               }}
             >
               <polygon points={room.outline.map((p) => `${p.x},${p.z}`).join(' ')} />
+            </g>
+          );
+        })}
+        {(floor.voids ?? []).map((v) => (
+          <polygon key={v.id} points={pts(v.outline)} className="plan-void" />
+        ))}
+        {floor.rooms.flatMap((room) =>
+          (room.beams ?? []).map((b) => (
+            <line
+              key={b.id}
+              x1={b.start.x}
+              y1={b.start.z}
+              x2={b.end.x}
+              y2={b.end.z}
+              strokeWidth={b.width}
+              className="plan-beam"
+            />
+          )),
+        )}
+        {floor.rooms.flatMap((room) =>
+          (room.skylights ?? []).map((k) => (
+            <polygon
+              key={k.id}
+              points={pts(skylightCorners(k))}
+              className={`plan-skylight ${selection?.kind === 'skylight' && selection.id === k.id ? 'selected' : ''}`}
+              data-testid={`skylight-${k.id}`}
+              onPointerDown={(e) => {
+                if (tool !== 'select') return;
+                e.stopPropagation();
+                store.getState().select({ kind: 'skylight', id: k.id });
+              }}
+            />
+          )),
+        )}
+        {(floor.stairs ?? []).map((st) => (
+          <StairShape
+            key={st.id}
+            scene={scene}
+            floor={floor}
+            stair={st}
+            selected={selection?.kind === 'stair' && selection.id === st.id}
+            onPointerDown={(e) => {
+              if (tool !== 'select') return;
+              e.stopPropagation();
+              store.getState().select({ kind: 'stair', id: st.id });
+            }}
+          />
+        ))}
+        {floor.walls.map((wall) => (
+          <WallShape
+            key={wall.id}
+            wall={wall}
+            openings={floor.openings}
+            selected={selection?.kind === 'wall' && selection.id === wall.id}
+            interactive={tool === 'select'}
+            onSelect={() => {
+              store.getState().select({ kind: 'wall', id: wall.id });
+            }}
+          />
+        ))}
+        {/* Room names above beams, skylights and stairs (they do not catch clicks). */}
+        {floor.rooms.map((room) => {
+          const c = centroid(room.outline);
+          return (
+            <g key={`label-${room.id}`} className="plan-room-label">
               <text x={c.x} y={c.z - 0.15} textAnchor="middle" className="plan-room-name">
                 {room.name}
               </text>
@@ -323,17 +537,6 @@ export function PlanView({ labelFor }: { labelFor: (item: FurnitureItem) => stri
             </g>
           );
         })}
-        {floor.walls.map((wall) => (
-          <WallShape
-            key={wall.id}
-            wall={wall}
-            openings={floor.openings}
-            selected={selection?.kind === 'wall' && selection.id === wall.id}
-            onSelect={() => {
-              if (tool === 'select') store.getState().select({ kind: 'wall', id: wall.id });
-            }}
-          />
-        ))}
         {furniture.map((item) => (
           <FurnitureShape
             key={item.id}
@@ -344,6 +547,63 @@ export function PlanView({ labelFor }: { labelFor: (item: FurnitureItem) => stri
             onPointerDown={onFurnitureDown(item)}
           />
         ))}
+        {selectedRoom &&
+          tool === 'select' &&
+          selectedRoom.outline.map((q, i) => {
+            const next = selectedRoom.outline[(i + 1) % selectedRoom.outline.length] ?? q;
+            const mid = { x: (q.x + next.x) / 2, z: (q.z + next.z) / 2 };
+            return (
+              <g key={`h${i}`}>
+                <g
+                  className="plan-corner-add"
+                  data-testid={`corner-add-${i}`}
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    // Exactly on the side (not snapped): the shape must not change until dragged.
+                    store.getState().dispatch(insertCorner(selectedRoom.id, i, mid));
+                  }}
+                >
+                  <circle cx={mid.x} cy={mid.z} r={handle * 0.8} />
+                  <text
+                    x={mid.x}
+                    y={mid.z}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fontSize={handle * 1.4}
+                  >
+                    +
+                  </text>
+                </g>
+                <circle
+                  cx={q.x}
+                  cy={q.z}
+                  r={handle}
+                  className="plan-corner"
+                  data-testid={`corner-${i}`}
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    (svgRef.current as Partial<Element> | null)?.setPointerCapture?.(e.pointerId);
+                    setDrag({ kind: 'corner', at: q, gesture: `corner-${++gestureCounter}` });
+                  }}
+                  onDoubleClick={(e) => {
+                    e.stopPropagation();
+                    store.getState().dispatch(removeCorner(selectedRoom.id, i));
+                  }}
+                />
+              </g>
+            );
+          })}
+        {tool === 'room' && draft.length > 0 && (
+          <polyline
+            points={pts(cursor ? [...draft, cursor] : draft)}
+            className="plan-wall-preview"
+            fill="none"
+          />
+        )}
+        {tool === 'room' &&
+          draft.map((q, i) => (
+            <circle key={`d${i}`} cx={q.x} cy={q.z} r={handle * 0.7} className="plan-corner" />
+          ))}
         {tool === 'wall' && wallStart && cursor && (
           <line
             x1={wallStart.x}
@@ -355,7 +615,13 @@ export function PlanView({ labelFor }: { labelFor: (item: FurnitureItem) => stri
         )}
       </svg>
       <figcaption className="hint">
-        {tool === 'wall' ? t('editor.wallToolHelp') : t('editor.planHelp')}
+        {tool === 'wall'
+          ? t('editor.wallToolHelp')
+          : tool === 'room'
+            ? t(draftInvalid ? 'editor.roomToolInvalid' : 'editor.roomToolHelp')
+            : selectedRoom
+              ? t('editor.cornersHelp')
+              : t('editor.planHelp')}
       </figcaption>
     </figure>
   );

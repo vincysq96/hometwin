@@ -169,9 +169,12 @@ describe('PhotosPanel', () => {
     const room = store.getState().history.present.geometry.floors[0].rooms[0];
     expect(room?.name).toBe('Soggiorno');
     expect(room?.outline[1]?.x).toBe(4.8);
-    expect(room?.ceilingHeight).toBe(2.7);
+    expect(room?.ceiling).toEqual({
+      planes: [{ a: 0, b: 0, c: 2.7 }],
+      preset: { kind: 'flat', height: 2.7 },
+    });
     expect(screen.getByText(/Added to the plan/)).toBeInTheDocument();
-  });
+  }, 20_000); // many user events: ~5 s on a loaded machine
 
   it('lists detected furniture, lets the user choose models and adds the ticked pieces', async () => {
     catalog = new Map(

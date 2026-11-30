@@ -1,6 +1,6 @@
 """HomeTwin scene schema: generated models, validation, integrity checks and migrations."""
 
-from .generated.models_v1 import (
+from .generated.models_v2 import (
     Floor,
     FurnitureItem,
     HomeGeometry,

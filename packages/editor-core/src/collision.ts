@@ -1,5 +1,6 @@
 import type { FurnitureItem, HomeScene, Wall } from '@hometwin/scene-schema';
-import { dot, type P2 } from './geometry';
+import { heightAt } from './ceiling';
+import { dot, pointInPolygon, type P2 } from './geometry';
 import { pointAlongWall, wallDirection, wallPieces } from './walls';
 
 /** Oriented bounding box on the floor plane. */
@@ -84,10 +85,26 @@ export function obbIntersects(a: Obb, b: Obb, tolerance = 1e-3): boolean {
 export interface Collision {
   a: string;
   b: string;
-  kind: 'furniture' | 'wall';
+  /** 'ceiling': the item is taller than the (sloped) ceiling above it; `b` is the room id. */
+  kind: 'furniture' | 'wall' | 'ceiling';
 }
 
-/** All furniture/furniture and furniture/wall overlaps on the same floor. */
+/** Room whose ceiling is lower than the item's top somewhere over its footprint. The ceiling is
+ *  the lowest of planes (a concave function), so its minimum over the footprint is at a corner. */
+function ceilingClash(
+  item: FurnitureItem,
+  rooms: HomeScene['geometry']['floors'][number]['rooms'],
+) {
+  const top = item.position.y + item.dimensions.y * item.scale.y;
+  const centre = { x: item.position.x, z: item.position.z };
+  const room = rooms.find((r) => pointInPolygon(centre, r.outline));
+  if (!room) return undefined;
+  const low = Math.min(...corners(furnitureObb(item)).map((q) => heightAt(room.ceiling, q)));
+  return top > low + 1e-3 ? room.id : undefined;
+}
+
+/** All furniture/furniture and furniture/wall overlaps on the same floor, and furniture taller
+ *  than the ceiling above it (attics). */
 export function findCollisions(scene: HomeScene): Collision[] {
   const out: Collision[] = [];
   const items = scene.variant.furniture;
@@ -101,6 +118,8 @@ export function findCollisions(scene: HomeScene): Collision[] {
       }
     }
     const floor = scene.geometry.floors.find((f) => f.id === a.floorId);
+    const clash = ceilingClash(a, floor?.rooms ?? []);
+    if (clash) out.push({ a: a.id, b: clash, kind: 'ceiling' });
     for (const wall of floor?.walls ?? []) {
       if (wallObbs(wall, floor?.openings ?? []).some((w) => obbIntersects(oa, w))) {
         out.push({ a: a.id, b: wall.id, kind: 'wall' });

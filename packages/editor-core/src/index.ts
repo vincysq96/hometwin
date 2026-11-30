@@ -1,3 +1,4 @@
+export * from './ceiling';
 export * from './collision';
 export * from './commands';
 export * from './furniture-proposals';
@@ -5,9 +6,12 @@ export * from './geometry';
 export * from './history';
 export * from './ids';
 export * from './layers';
+export * from './level-commands';
 export * from './room-builder';
 export * from './scene';
+export * from './shape-commands';
 export * from './snap';
+export * from './structures';
 export * from './styles';
 export * from './text-parser';
 export * from './walls';

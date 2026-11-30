@@ -1,0 +1,721 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hometwin.dev/schema/scene/v2",
+  "title": "HomeScene",
+  "description": "HomeTwin scene document, schema version 2. Units: metres. Coordinate system: right-handed, Y-up, floor plane XZ (see docs/adr/0003-units-and-coordinate-system.md). A scene is split into the home geometry (shared by all variants) and one variant layout (furniture + materials).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "geometry", "variant"],
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "geometry": {
+      "$ref": "#/$defs/HomeGeometry"
+    },
+    "variant": {
+      "$ref": "#/$defs/VariantLayout"
+    }
+  },
+  "$defs": {
+    "Id": {
+      "title": "Id",
+      "description": "Stable client- or server-generated identifier (UUID recommended).",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "Length": {
+      "title": "Length",
+      "description": "A positive length in metres, bounded to keep documents sane (max 1 km).",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1000
+    },
+    "Coordinate": {
+      "title": "Coordinate",
+      "description": "A coordinate in metres.",
+      "type": "number",
+      "minimum": -10000,
+      "maximum": 10000
+    },
+    "Vec2": {
+      "title": "Vec2",
+      "description": "A point on the floor plane (X, Z) in metres.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "z"],
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/Coordinate"
+        },
+        "z": {
+          "$ref": "#/$defs/Coordinate"
+        }
+      }
+    },
+    "Vec3": {
+      "title": "Vec3",
+      "description": "A 3D vector in metres (Y-up).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "z"],
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/Coordinate"
+        },
+        "y": {
+          "$ref": "#/$defs/Coordinate"
+        },
+        "z": {
+          "$ref": "#/$defs/Coordinate"
+        }
+      }
+    },
+    "Size3": {
+      "title": "Size3",
+      "description": "Real-world bounding box size in metres: x = width, y = height, z = depth.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "z"],
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/Length"
+        },
+        "y": {
+          "$ref": "#/$defs/Length"
+        },
+        "z": {
+          "$ref": "#/$defs/Length"
+        }
+      }
+    },
+    "Scale3": {
+      "title": "Scale3",
+      "description": "Non-uniform scale factors relative to the catalog asset's real size.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "z"],
+      "properties": {
+        "x": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "y": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "z": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "Provenance": {
+      "title": "Provenance",
+      "description": "Who produced an element: the user or an AI pipeline stage (with confidence).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source"],
+      "properties": {
+        "source": {
+          "enum": ["manual", "text", "ai"]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "reviewed": {
+          "type": "boolean",
+          "description": "True once the user accepted or edited an AI proposal."
+        }
+      }
+    },
+    "Wall": {
+      "title": "Wall",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "start", "end", "thickness", "height"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "start": {
+          "$ref": "#/$defs/Vec2"
+        },
+        "end": {
+          "$ref": "#/$defs/Vec2"
+        },
+        "thickness": {
+          "$ref": "#/$defs/Length"
+        },
+        "height": {
+          "$ref": "#/$defs/Length"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      }
+    },
+    "Opening": {
+      "title": "Opening",
+      "description": "A door or window cut into a wall. offset = distance in metres from the wall start to the near edge of the opening, measured along the wall.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "wallId", "kind", "offset", "width", "height", "sillHeight"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "wallId": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "enum": ["door", "window", "passage"]
+        },
+        "offset": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "width": {
+          "$ref": "#/$defs/Length"
+        },
+        "height": {
+          "$ref": "#/$defs/Length"
+        },
+        "sillHeight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      }
+    },
+    "RoomType": {
+      "title": "RoomType",
+      "enum": [
+        "living",
+        "kitchen",
+        "dining",
+        "bedroom",
+        "bathroom",
+        "office",
+        "hallway",
+        "storage",
+        "laundry",
+        "balcony",
+        "other"
+      ]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "A room is a simple (non self-intersecting) polygon on the floor plane. Winding order is not significant; consumers normalise it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "type", "outline", "ceiling"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "type": {
+          "$ref": "#/$defs/RoomType"
+        },
+        "outline": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Vec2"
+          },
+          "minItems": 3,
+          "maxItems": 256
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "ceiling": {
+          "$ref": "#/$defs/Ceiling"
+        },
+        "beams": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Beam"
+          },
+          "maxItems": 200
+        },
+        "skylights": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Skylight"
+          },
+          "maxItems": 50
+        }
+      }
+    },
+    "Floor": {
+      "title": "Floor",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "level", "elevation", "rooms", "walls", "openings"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "level": {
+          "type": "integer",
+          "minimum": -10,
+          "maximum": 200
+        },
+        "elevation": {
+          "$ref": "#/$defs/Coordinate"
+        },
+        "rooms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Room"
+          },
+          "maxItems": 500
+        },
+        "walls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Wall"
+          },
+          "maxItems": 5000
+        },
+        "openings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Opening"
+          },
+          "maxItems": 5000
+        },
+        "stairs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Stair"
+          },
+          "maxItems": 50
+        },
+        "voids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FloorVoid"
+          },
+          "maxItems": 50
+        }
+      }
+    },
+    "LayerData": {
+      "title": "LayerData",
+      "description": "Extension point for future layers (e.g. smart devices). Each layer is owned by a plugin namespace and carries its own versioned payload; the core never interprets it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layerVersion", "data"],
+      "properties": {
+        "layerVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "data": {
+          "type": "object"
+        }
+      }
+    },
+    "HomeGeometry": {
+      "title": "HomeGeometry",
+      "description": "Geometry of the home, shared by all variants. The user-edited 2D plan is the source of truth.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "floors"],
+      "properties": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "floors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Floor"
+          },
+          "minItems": 1,
+          "maxItems": 50
+        },
+        "layers": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/LayerData"
+          },
+          "maxProperties": 64
+        }
+      }
+    },
+    "FurnitureItem": {
+      "title": "FurnitureItem",
+      "description": "A piece of furniture placed in the home. position is the centre of the bottom face of the bounding box: x and z in world coordinates, y above the level of the item's floor; rotationY is the yaw in radians around +Y.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "assetId", "floorId", "position", "rotationY", "scale", "dimensions"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "assetId": {
+          "$ref": "#/$defs/Id"
+        },
+        "floorId": {
+          "$ref": "#/$defs/Id"
+        },
+        "roomId": {
+          "$ref": "#/$defs/Id"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "position": {
+          "$ref": "#/$defs/Vec3"
+        },
+        "rotationY": {
+          "type": "number",
+          "minimum": -7,
+          "maximum": 7
+        },
+        "scale": {
+          "$ref": "#/$defs/Scale3"
+        },
+        "dimensions": {
+          "$ref": "#/$defs/Size3"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      }
+    },
+    "MaterialAssignment": {
+      "title": "MaterialAssignment",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targetKind", "targetId", "materialId"],
+      "properties": {
+        "targetKind": {
+          "enum": ["roomFloor", "roomCeiling", "wall"]
+        },
+        "targetId": {
+          "$ref": "#/$defs/Id"
+        },
+        "materialId": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "VariantLayout": {
+      "title": "VariantLayout",
+      "description": "What differs between variants of the same home: furniture, materials and the applied style.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "furniture", "materials"],
+      "properties": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "styleId": {
+          "$ref": "#/$defs/Id"
+        },
+        "furniture": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FurnitureItem"
+          },
+          "maxItems": 5000
+        },
+        "materials": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MaterialAssignment"
+          },
+          "maxItems": 10000
+        }
+      }
+    },
+    "Plane": {
+      "title": "Plane",
+      "description": "Ceiling plane: height above the floor at (x, z) is a·x + b·z + c (metres, world X/Z).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["a", "b", "c"],
+      "properties": {
+        "a": {
+          "type": "number",
+          "minimum": -10,
+          "maximum": 10
+        },
+        "b": {
+          "type": "number",
+          "minimum": -10,
+          "maximum": 10
+        },
+        "c": {
+          "$ref": "#/$defs/Coordinate"
+        }
+      }
+    },
+    "CeilingPreset": {
+      "title": "CeilingPreset",
+      "description": "How the planes were made in the editor (for re-editing). The planes are the truth.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "height"],
+          "properties": {
+            "kind": {
+              "const": "flat"
+            },
+            "height": {
+              "$ref": "#/$defs/Length"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "lowHeight", "highHeight", "riseAngle"],
+          "properties": {
+            "kind": {
+              "const": "shed"
+            },
+            "lowHeight": {
+              "$ref": "#/$defs/Length"
+            },
+            "highHeight": {
+              "$ref": "#/$defs/Length"
+            },
+            "riseAngle": {
+              "type": "number",
+              "minimum": -7,
+              "maximum": 7,
+              "description": "Direction in which the ceiling rises (radians, 0 = +X)."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "eaveHeight", "ridgeHeight", "ridgeAngle", "ridgeOffset"],
+          "properties": {
+            "kind": {
+              "const": "gable"
+            },
+            "eaveHeight": {
+              "$ref": "#/$defs/Length"
+            },
+            "ridgeHeight": {
+              "$ref": "#/$defs/Length"
+            },
+            "ridgeAngle": {
+              "type": "number",
+              "minimum": -7,
+              "maximum": 7,
+              "description": "Direction of the ridge line (radians, 0 = along +X)."
+            },
+            "ridgeOffset": {
+              "type": "number",
+              "minimum": -0.5,
+              "maximum": 0.5,
+              "description": "Ridge position across the room as a fraction of its width (0 = centred)."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "const": "custom"
+            }
+          }
+        }
+      ]
+    },
+    "Ceiling": {
+      "title": "Ceiling",
+      "description": "The ceiling height at a point is the lowest of the planes there (sloped attics, gables, knee walls).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["planes", "preset"],
+      "properties": {
+        "planes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Plane"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "preset": {
+          "$ref": "#/$defs/CeilingPreset"
+        }
+      }
+    },
+    "Beam": {
+      "title": "Beam",
+      "description": "Exposed beam: a straight member with a rectangular section, from start to end (world metres, Y = height above the floor).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "start", "end", "width", "height"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "start": {
+          "$ref": "#/$defs/Vec3"
+        },
+        "end": {
+          "$ref": "#/$defs/Vec3"
+        },
+        "width": {
+          "$ref": "#/$defs/Length",
+          "type": "number",
+          "maximum": 2
+        },
+        "height": {
+          "$ref": "#/$defs/Length",
+          "type": "number",
+          "maximum": 2
+        },
+        "materialId": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Skylight": {
+      "title": "Skylight",
+      "description": "Roof window lying on the ceiling at its centre (size measured along the ceiling).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "center", "width", "length", "rotation"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "center": {
+          "$ref": "#/$defs/Vec2"
+        },
+        "width": {
+          "$ref": "#/$defs/Length",
+          "type": "number",
+          "maximum": 5
+        },
+        "length": {
+          "$ref": "#/$defs/Length",
+          "type": "number",
+          "maximum": 5
+        },
+        "rotation": {
+          "type": "number",
+          "minimum": -7,
+          "maximum": 7,
+          "description": "Radians around +Y."
+        }
+      }
+    },
+    "FloorVoid": {
+      "title": "FloorVoid",
+      "description": "Hole in this floor's slab (e.g. the stairwell of a stair coming from the floor below).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "outline"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "outline": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Vec2"
+          },
+          "minItems": 3,
+          "maxItems": 64
+        }
+      }
+    },
+    "Stair": {
+      "title": "Stair",
+      "description": "A stair on this floor rising to another floor. Steps are generated from these parameters.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "toFloorId",
+        "origin",
+        "rotation",
+        "width",
+        "run",
+        "steps",
+        "turn"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "enum": ["straight", "l", "u", "spiral"]
+        },
+        "toFloorId": {
+          "$ref": "#/$defs/Id"
+        },
+        "origin": {
+          "$ref": "#/$defs/Vec2",
+          "description": "Centre of the first step's front edge (spiral: centre of the column)."
+        },
+        "rotation": {
+          "type": "number",
+          "minimum": -7,
+          "maximum": 7,
+          "description": "Radians around +Y."
+        },
+        "width": {
+          "$ref": "#/$defs/Length",
+          "type": "number",
+          "maximum": 3
+        },
+        "run": {
+          "$ref": "#/$defs/Length",
+          "type": "number",
+          "maximum": 20,
+          "description": "Horizontal length of the first flight (spiral: outer diameter)."
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 40
+        },
+        "turn": {
+          "enum": ["left", "right"]
+        }
+      }
+    }
+  }
+}

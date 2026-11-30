@@ -1,12 +1,12 @@
 import type { ErrorObject, ValidateFunction } from 'ajv';
-import type { HomeGeometry, HomeScene, VariantLayout } from './generated/types.v1';
+import type { HomeGeometry, HomeScene, VariantLayout } from './generated/types.v2';
 import {
   validateHomeGeometry,
   validateHomeScene,
   validateVariantLayout,
-} from './generated/validators.v1.js';
+} from './generated/validators.v2.js';
 import { checkGeometryIntegrity, checkVariantIntegrity, type IntegrityIssue } from './integrity';
-import { migrateToLatest } from './migrations';
+import { migrateToLatest, SchemaVersionError } from './migrations';
 
 export interface ValidationIssue {
   path: string;
@@ -36,8 +36,28 @@ function run<T>(fn: ValidateFunction, doc: unknown): ValidationResult<T> {
   return fn(doc) ? { ok: true, value: doc as T } : { ok: false, issues: fromAjv(fn.errors) };
 }
 
-/** Structural + semantic validation of a geometry document (already at latest version). */
-export function validateGeometry(doc: unknown): ValidationResult<HomeGeometry> {
+/** Migrates to the latest schema version; a document that cannot be migrated is invalid. */
+function latest(
+  doc: unknown,
+): { ok: true; doc: unknown } | { ok: false; issues: ValidationIssue[] } {
+  try {
+    return { ok: true, doc: migrateToLatest(doc) };
+  } catch (e) {
+    if (e instanceof SchemaVersionError) {
+      return {
+        ok: false,
+        issues: [{ path: '/schemaVersion', message: e.message, code: 'version' }],
+      };
+    }
+    throw e;
+  }
+}
+
+/** Structural + semantic validation of a geometry document (older versions are migrated first). */
+export function validateGeometry(input: unknown): ValidationResult<HomeGeometry> {
+  const migrated = latest(input);
+  if (!migrated.ok) return migrated;
+  const doc = migrated.doc;
   const res = run<HomeGeometry>(validateHomeGeometry, doc);
   if (!res.ok) return res;
   const issues = fromIntegrity(checkGeometryIntegrity(res.value));
@@ -46,18 +66,22 @@ export function validateGeometry(doc: unknown): ValidationResult<HomeGeometry> {
 
 /** Structural validation of a variant; pass the geometry to also check references. */
 export function validateVariant(
-  doc: unknown,
+  input: unknown,
   geometry?: HomeGeometry,
 ): ValidationResult<VariantLayout> {
-  const res = run<VariantLayout>(validateVariantLayout, doc);
+  const migrated = latest(input);
+  if (!migrated.ok) return migrated;
+  const res = run<VariantLayout>(validateVariantLayout, migrated.doc);
   if (!res.ok || !geometry) return res;
   const issues = fromIntegrity(checkVariantIntegrity(geometry, res.value));
   return issues.length ? { ok: false, issues } : res;
 }
 
 /** Full scene validation (used for import/export and tests). */
-export function validateScene(doc: unknown): ValidationResult<HomeScene> {
-  const res = run<HomeScene>(validateHomeScene, doc);
+export function validateScene(input: unknown): ValidationResult<HomeScene> {
+  const migrated = latest(input);
+  if (!migrated.ok) return migrated;
+  const res = run<HomeScene>(validateHomeScene, migrated.doc);
   if (!res.ok) return res;
   const issues = [
     ...fromIntegrity(checkGeometryIntegrity(res.value.geometry), '/geometry'),
@@ -68,5 +92,5 @@ export function validateScene(doc: unknown): ValidationResult<HomeScene> {
 
 /** Migrates an untrusted scene document to the latest version, then validates it. */
 export function parseScene(doc: unknown): ValidationResult<HomeScene> {
-  return validateScene(migrateToLatest(doc));
+  return validateScene(doc);
 }

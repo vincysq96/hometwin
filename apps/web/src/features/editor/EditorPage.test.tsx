@@ -262,9 +262,8 @@ describe('editor', () => {
     await userEvent.selectOptions(screen.getByLabelText('Style'), 'modern');
     expect(screen.getByText('No furniture matches.')).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText('Style'), '');
-    fireEvent.pointerDown(within(plan()).getByText('Camera').closest('g') as Element, {
-      pointerId: 1,
-    });
+    // Room shapes are the clickable part (names are drawn on top and let clicks through).
+    fireEvent.pointerDown(within(plan()).getAllByTestId(/^room-/)[1] as Element, { pointerId: 1 });
     await userEvent.click(screen.getByRole('button', { name: 'Add Dining chair' }));
     const x = Number(screen.getByLabelText<HTMLInputElement>('X (m)').value);
     expect(x).toBeGreaterThan(6); // inside the second room (x from 6 to 9)
@@ -290,9 +289,14 @@ describe('editor', () => {
 describe('locales', () => {
   it('Italian and English have exactly the same keys', () => {
     const load = (l: string) =>
-      JSON.parse(
-        readFileSync(join(__dirname, '../../i18n/locales', `${l}.json`), 'utf8'),
-      ) as Record<string, unknown>;
+      ['locales', 'structures']
+        .map(
+          (dir) =>
+            JSON.parse(
+              readFileSync(join(__dirname, '../../i18n', dir, `${l}.json`), 'utf8'),
+            ) as Record<string, unknown>,
+        )
+        .reduce((all, part) => ({ ...all, ...part }), {});
     const keys = (o: Record<string, unknown>, p = ''): string[] =>
       Object.entries(o).flatMap(([k, v]) =>
         typeof v === 'object' && v !== null

@@ -4,7 +4,7 @@ import type { HomeGeometry, HomeScene, VariantLayout } from '@hometwin/scene-sch
 /** A new, empty single-floor home. */
 export function emptyGeometry(floorId = 'floor-0'): HomeGeometry {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     floors: [
       {
         id: floorId,
@@ -20,11 +20,11 @@ export function emptyGeometry(floorId = 'floor-0'): HomeGeometry {
 }
 
 export function emptyVariant(): VariantLayout {
-  return { schemaVersion: 1, furniture: [], materials: [] };
+  return { schemaVersion: 2, furniture: [], materials: [] };
 }
 
 export function composeScene(geometry: HomeGeometry, variant: VariantLayout): HomeScene {
-  return { schemaVersion: 1, geometry, variant };
+  return { schemaVersion: 2, geometry, variant };
 }
 
 /** The room on the floor that contains a point, if any. */

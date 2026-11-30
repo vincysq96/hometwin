@@ -19,6 +19,7 @@ import {
   type SceneApi,
 } from './persistence';
 import { PhotosPanel } from './PhotosPanel';
+import { FloorsPanel } from './StructurePanels';
 import { StylesPanel } from './StylesPanel';
 import { PlanView } from './PlanView';
 import { PropertiesPanel } from './PropertiesPanel';
@@ -147,6 +148,7 @@ function Workspace({
       <ConflictBanner api={api} />
       <div className="editor-body">
         <div className="editor-left">
+          <FloorsPanel />
           <RoomsPanel />
           <PhotosPanel homeId={store.getState().persisted.homeId} />
           <StylesPanel assets={assets} />

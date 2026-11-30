@@ -1,4 +1,4 @@
-import type { HomeGeometry, VariantLayout } from './generated/types.v1';
+import type { HomeGeometry, VariantLayout } from './generated/types.v2';
 
 /** A semantic problem that JSON Schema cannot express (references, uniqueness, geometry). */
 export interface IntegrityIssue {
@@ -10,7 +10,8 @@ export interface IntegrityIssue {
     | 'unknown-room'
     | 'degenerate-wall'
     | 'opening-out-of-wall'
-    | 'opening-taller-than-wall';
+    | 'opening-taller-than-wall'
+    | 'stair-to-same-floor';
   message: string;
 }
 
@@ -34,6 +35,7 @@ export function checkGeometryIntegrity(geometry: HomeGeometry): IntegrityIssue[]
     seen.add(id);
   };
 
+  const floorIds = new Set(geometry.floors.map((f) => f.id));
   geometry.floors.forEach((floor, fi) => {
     const fp = `/floors/${fi}`;
     claim(floor.id, `${fp}/id`);
@@ -51,6 +53,32 @@ export function checkGeometryIntegrity(geometry: HomeGeometry): IntegrityIssue[]
     });
     floor.rooms.forEach((room, ri) => {
       claim(room.id, `${fp}/rooms/${ri}/id`);
+      room.beams?.forEach((b, bi) => {
+        claim(b.id, `${fp}/rooms/${ri}/beams/${bi}/id`);
+      });
+      room.skylights?.forEach((s, si) => {
+        claim(s.id, `${fp}/rooms/${ri}/skylights/${si}/id`);
+      });
+    });
+    floor.voids?.forEach((v, vi) => {
+      claim(v.id, `${fp}/voids/${vi}/id`);
+    });
+    floor.stairs?.forEach((st, si) => {
+      const sp = `${fp}/stairs/${si}`;
+      claim(st.id, `${sp}/id`);
+      if (!floorIds.has(st.toFloorId)) {
+        issues.push({
+          path: `${sp}/toFloorId`,
+          code: 'unknown-floor',
+          message: `Stair "${st.id}" leads to unknown floor "${st.toFloorId}"`,
+        });
+      } else if (st.toFloorId === floor.id) {
+        issues.push({
+          path: `${sp}/toFloorId`,
+          code: 'stair-to-same-floor',
+          message: `Stair "${st.id}" must lead to another floor`,
+        });
+      }
     });
     floor.openings.forEach((opening, oi) => {
       const op = `${fp}/openings/${oi}`;

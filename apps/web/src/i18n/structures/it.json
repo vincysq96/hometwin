@@ -1,0 +1,99 @@
+{
+  "ceiling": {
+    "title": "Soffitto",
+    "shape": "Forma del soffitto",
+    "kind": {
+      "flat": "Piano",
+      "shed": "A una falda",
+      "gable": "A due falde"
+    },
+    "custom": "Soffitto personalizzato ({{count}} piani)",
+    "low": "Altezza minima (m)",
+    "high": "Altezza massima (m)",
+    "risesTowards": "Sale verso",
+    "dir": {
+      "north": "nord",
+      "east": "est",
+      "south": "sud",
+      "west": "ovest"
+    },
+    "eave": "Altezza del muretto (m)",
+    "ridge": "Altezza del colmo (m)",
+    "ridgeRuns": "Il colmo va",
+    "ridgeEW": "da est a ovest",
+    "ridgeNS": "da nord a sud",
+    "ridgeOffset": "Spostamento del colmo (%)",
+    "floorArea": "Superficie del pavimento",
+    "areaAbove": "Superficie con altezza ≥ {{h}} m",
+    "average": "Altezza media",
+    "minMax": "Minima – massima",
+    "volume": "Volume",
+    "metricsNote": "Valori indicativi: le norme locali sui sottotetti abitabili possono usare definizioni diverse."
+  },
+  "beams": {
+    "title": "Travi a vista",
+    "count_one": "{{count}} trave",
+    "count_other": "{{count}} travi",
+    "direction": "Direzione",
+    "alongSlope": "Lungo la falda (travetti)",
+    "ew": "Est–ovest",
+    "ns": "Nord–sud",
+    "spacing": "Interasse (m)",
+    "width": "Larghezza trave (m)",
+    "height": "Altezza trave (m)",
+    "ridge": "Trave di colmo",
+    "generate": "Aggiungi travi",
+    "regenerate": "Sostituisci travi",
+    "remove": "Rimuovi travi"
+  },
+  "skylight": {
+    "title": "Lucernari",
+    "item": "Lucernario {{n}} ({{w}} × {{l}} cm)",
+    "size": "Misura",
+    "add": "Aggiungi lucernario",
+    "width": "Larghezza (m)",
+    "length": "Lunghezza lungo la falda (m)",
+    "issue": {
+      "outside-room": "Una parte del lucernario è fuori dalla stanza.",
+      "crosses-ridge": "Il lucernario attraversa il colmo: spostalo su una sola falda."
+    }
+  },
+  "stair": {
+    "title": "Scala",
+    "kind": "Tipo",
+    "kinds": {
+      "straight": "Dritta",
+      "l": "A L (un pianerottolo)",
+      "u": "A U (mezzo pianerottolo)",
+      "spiral": "A chiocciola"
+    },
+    "to": "Porta a",
+    "width": "Larghezza (m)",
+    "run": "Lunghezza della prima rampa (m)",
+    "diameter": "Diametro (m)",
+    "steps": "Numero di alzate",
+    "turn": "Gira a",
+    "left": "sinistra",
+    "right": "destra",
+    "figures": "Alzata {{riser}} cm · pedata {{tread}} cm · 2 alzate + pedata = {{blondel}} cm",
+    "suggested": "Consigliate: {{n}} alzate per questa altezza.",
+    "issue": {
+      "riser-too-high": "Alzate oltre 20 cm sono faticose.",
+      "tread-too-short": "Pedate sotto 22 cm non sono sicure.",
+      "uncomfortable": "Poco comoda: 2 alzate + pedata dovrebbero stare tra 58 e 66 cm.",
+      "too-narrow": "Più stretta di 60 cm."
+    }
+  },
+  "floors": {
+    "title": "Piani",
+    "name": "Nome del piano",
+    "elevation": "Quota da terra (m)",
+    "add": "Aggiungi piano",
+    "duplicate": "Duplica piano",
+    "delete": "Elimina piano",
+    "confirmDelete": "Eliminare davvero {{name}}?",
+    "addStair": "Aggiungi scala verso {{name}}",
+    "newName": "Piano {{n}}",
+    "copyName": "{{name}} (copia)"
+  }
+}

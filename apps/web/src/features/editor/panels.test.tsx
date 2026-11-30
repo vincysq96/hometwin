@@ -1,4 +1,4 @@
-import { addFurniture, addOpening, addRectRoom } from '@hometwin/editor-core';
+import { addFurniture, addOpening, addRectRoom, flatCeiling } from '@hometwin/editor-core';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -107,7 +107,7 @@ describe('PropertiesPanel', () => {
     const ceiling = screen.getByLabelText('Ceiling height (m)');
     await userEvent.clear(ceiling);
     await userEvent.type(ceiling, '3{Enter}');
-    expect(floor().rooms[0]?.ceilingHeight).toBe(3);
+    expect(floor().rooms[0]?.ceiling).toEqual(flatCeiling(3));
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
     expect(floor().rooms).toEqual([]);
   });
