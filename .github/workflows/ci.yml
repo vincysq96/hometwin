@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version-file: .nvmrc }
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with: { python-version-file: .python-version, enable-cache: true }
+        with: { enable-cache: true } # uv reads .python-version itself
       - run: corepack enable && pnpm install --frozen-lockfile
       - run: uv sync --all-packages --all-groups
       - run: make lint
@@ -50,7 +50,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with: { python-version-file: .python-version, enable-cache: true }
+        with: { enable-cache: true } # uv reads .python-version itself
       - run: uv sync --all-packages --all-groups
       # Real model, so the depth smoke test runs instead of skipping (verified against the lock).
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
