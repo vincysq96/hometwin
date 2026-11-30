@@ -56,7 +56,7 @@ export function Toolbar({
         </button>
       </div>
       <div className="toolbar-group" role="radiogroup" aria-label={t('editor.select')}>
-        {(['select', 'wall'] as const).map((tl) => (
+        {(['select', 'wall', 'room'] as const).map((tl) => (
           <button
             key={tl}
             type="button"
@@ -67,7 +67,13 @@ export function Toolbar({
               actions.setTool(tl);
             }}
           >
-            {t(tl === 'select' ? 'editor.select' : 'editor.drawWall')}
+            {t(
+              tl === 'select'
+                ? 'editor.select'
+                : tl === 'wall'
+                  ? 'editor.drawWall'
+                  : 'editor.roomTool',
+            )}
           </button>
         ))}
       </div>

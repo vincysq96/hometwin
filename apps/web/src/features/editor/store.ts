@@ -19,10 +19,13 @@ export type Selection =
   | { kind: 'wall'; id: string }
   | { kind: 'opening'; id: string }
   | { kind: 'room'; id: string }
+  | { kind: 'stair'; id: string }
+  | { kind: 'skylight'; id: string }
   | null;
 
 export type SaveState = 'saved' | 'dirty' | 'saving' | 'conflict' | 'error';
-export type Tool = 'select' | 'wall';
+/** 'room' draws a room of any shape corner by corner (M6). */
+export type Tool = 'select' | 'wall' | 'room';
 export type ViewMode = 'split' | 'plan' | '3d';
 export type CameraMode = 'orbit' | 'top' | 'walk';
 
@@ -57,6 +60,8 @@ export interface EditorState {
   endGesture: () => void;
   select: (selection: Selection) => void;
   setTool: (tool: Tool) => void;
+  /** The floor shown and edited in the plan (M6). */
+  setFloor: (floorId: string) => void;
   setView: (view: ViewMode) => void;
   setCamera: (camera: CameraMode) => void;
   setGridStep: (step: number) => void;
@@ -81,13 +86,20 @@ export const selectCanRedo = (s: EditorState): boolean => canRedo(s.history);
 function selectionExists(scene: HomeScene, sel: Selection): boolean {
   if (!sel) return true;
   if (sel.kind === 'furniture') return scene.variant.furniture.some((f) => f.id === sel.id);
-  return scene.geometry.floors.some((f) =>
-    sel.kind === 'wall'
-      ? f.walls.some((w) => w.id === sel.id)
-      : sel.kind === 'opening'
-        ? f.openings.some((o) => o.id === sel.id)
-        : f.rooms.some((r) => r.id === sel.id),
-  );
+  return scene.geometry.floors.some((f) => {
+    switch (sel.kind) {
+      case 'wall':
+        return f.walls.some((w) => w.id === sel.id);
+      case 'opening':
+        return f.openings.some((o) => o.id === sel.id);
+      case 'room':
+        return f.rooms.some((r) => r.id === sel.id);
+      case 'stair':
+        return (f.stairs ?? []).some((st) => st.id === sel.id);
+      case 'skylight':
+        return f.rooms.some((r) => (r.skylights ?? []).some((k) => k.id === sel.id));
+    }
+  });
 }
 
 export function createEditorStore(
@@ -99,12 +111,18 @@ export function createEditorStore(
     const afterChange = (history: History) => {
       const s = get();
       const selection = selectionExists(history.present, s.selection) ? s.selection : null;
+      // Undo of "add floor" or a deleted floor: fall back to the lowest floor.
+      const floors = history.present.geometry.floors;
+      const floorId = floors.some((f) => f.id === s.floorId)
+        ? s.floorId
+        : ([...floors].sort((a, b) => a.level - b.level)[0] ?? floors[0]).id;
       const dirty =
         history.present.geometry !== s.persisted.geometry ||
         history.present.variant !== s.persisted.layout;
       set({
         history,
         selection,
+        floorId,
         collisions: collidingIds(history.present),
         saveState:
           s.saveState === 'conflict'
@@ -155,6 +173,11 @@ export function createEditorStore(
       },
       setTool: (tool) => {
         set({ tool });
+      },
+      setFloor: (floorId) => {
+        if (get().history.present.geometry.floors.some((f) => f.id === floorId)) {
+          set({ floorId, selection: null });
+        }
       },
       setView: (view) => {
         set({ view });

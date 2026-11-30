@@ -33,7 +33,7 @@ describe('exportMetadata', () => {
       'Home',
       'Variant',
       {
-        schemaVersion: 1,
+        schemaVersion: 2,
         styleId: 'minimal',
         furniture: [{ assetId: 'sofa' }, { assetId: 'sofa' }, { assetId: 'unknown' }] as never,
         materials: [

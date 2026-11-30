@@ -37,7 +37,7 @@ Open items (Partial / Deployment) are collected at the end with their plan.
 | 1.1 Secure SDLC, threat model per milestone | Met | `docs/security/threat-model.md` (v0.1 → v0.5, one row per threat with tests) |
 | 1.2 Authentication architecture (central IdP, no custom auth) | Met | OIDC with Keycloak, BFF pattern, ADR 0004; API never handles passwords |
 | 1.4 Access control architecture (deny by default, enforced server side) | Met | Every use case takes the actor and checks ownership (`application/use_cases.py`); IDOR tests in each integration suite |
-| 1.5 Input/output architecture (schema-validated documents) | Met | Scene schema v1 validated in API and browser (`packages/scene-schema`) |
+| 1.5 Input/output architecture (schema-validated documents) | Met | Scene schema (v2, v1 migrated on read) validated in API and browser (`packages/scene-schema`) |
 | 1.6 Cryptographic architecture | Met | No home-made crypto; JWT validation via authlib with algorithm allow-list (`infrastructure/oidc.py`) |
 | 1.8 Data classification | Partial | Data inventory in threat model (no PII beyond IdP subject; photos are personal data). No formal classification document |
 | 1.14 Configuration architecture (segregated components, least privilege) | Met | Read-only root FS, all capabilities dropped, non-root images (`compose.prod.yaml`, Trivy job checks non-root) |

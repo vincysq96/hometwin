@@ -17,9 +17,9 @@ from typing import Any
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError
 
-from .generated.models_v1 import HomeGeometry, HomeScene, VariantLayout
+from .generated.models_v2 import HomeGeometry, HomeScene, VariantLayout
 from .integrity import IntegrityIssue, check_geometry_integrity, check_variant_integrity
-from .migrations import migrate_to_latest
+from .migrations import SchemaVersionError, migrate_to_latest
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,7 +37,7 @@ class SceneValidationError(ValueError):
 
 @cache
 def _schema() -> dict[str, Any]:
-    resource = files("hometwin_scene_schema.generated").joinpath("scene.v1.schema.json")
+    resource = files("hometwin_scene_schema.generated").joinpath("scene.v2.schema.json")
     schema: dict[str, Any] = json.loads(resource.read_text("utf8"))
     return schema
 
@@ -66,7 +66,18 @@ def _integrity(issues: list[IntegrityIssue], prefix: str = "") -> list[Validatio
     return [ValidationIssue(f"{prefix}{i.path}", i.message, f"integrity/{i.code}") for i in issues]
 
 
+def _latest(doc: object) -> dict[str, Any]:
+    """Older documents are migrated first (stored data is never rewritten in place)."""
+    try:
+        return migrate_to_latest(doc)
+    except SchemaVersionError as exc:
+        raise SceneValidationError(
+            [ValidationIssue("/schemaVersion", str(exc), "version")]
+        ) from exc
+
+
 def validate_geometry(doc: object) -> HomeGeometry:
+    doc = _latest(doc)
     if issues := _structural(doc, "HomeGeometry"):
         raise SceneValidationError(issues)
     geometry = HomeGeometry.model_validate(doc)
@@ -76,6 +87,7 @@ def validate_geometry(doc: object) -> HomeGeometry:
 
 
 def validate_variant(doc: object, geometry: HomeGeometry | None = None) -> VariantLayout:
+    doc = _latest(doc)
     if issues := _structural(doc, "VariantLayout"):
         raise SceneValidationError(issues)
     variant = VariantLayout.model_validate(doc)
@@ -85,6 +97,7 @@ def validate_variant(doc: object, geometry: HomeGeometry | None = None) -> Varia
 
 
 def validate_scene(doc: object) -> HomeScene:
+    doc = _latest(doc)
     if issues := _structural(doc, None):
         raise SceneValidationError(issues)
     scene = HomeScene.model_validate(doc)
@@ -98,4 +111,4 @@ def validate_scene(doc: object) -> HomeScene:
 
 def parse_scene(doc: object) -> HomeScene:
     """Migrate an untrusted document to the latest schema version, then validate it."""
-    return validate_scene(migrate_to_latest(doc))
+    return validate_scene(doc)

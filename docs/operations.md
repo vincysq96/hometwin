@@ -92,7 +92,7 @@ then start the rest. Test a restore at least once before relying on it.
    --certificate-identity-regexp '.*' --certificate-oidc-issuer
    https://token.actions.githubusercontent.com`) or rebuild from the tag.
 4. `docker compose -f compose.yaml -f compose.prod.yaml up -d`: `migrate` runs Alembic before the
-   API starts. Scene documents carry `schemaVersion`; the scene-schema migration framework upgrades older documents on read (only v1 exists so far).
+   API starts. Scene documents carry `schemaVersion`; the scene-schema migration framework upgrades older documents on read and the API stores them upgraded on the next save (v1 → v2 since M6, ADR 0017). Older web clients cannot read v2 documents: upgrade the web and API images together.
 
 ## 7. Privacy operations (GDPR)
 

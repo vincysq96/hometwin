@@ -1,0 +1,585 @@
+{
+  "expect": "schema/additionalProperties",
+  "document": {
+    "schemaVersion": 2,
+    "geometry": {
+      "schemaVersion": 2,
+      "floors": [
+        {
+          "id": "floor-0",
+          "name": "Ground floor",
+          "level": 0,
+          "elevation": 0,
+          "rooms": [
+            {
+              "id": "room-living-l",
+              "name": "Living room",
+              "type": "living",
+              "outline": [
+                {
+                  "x": 0,
+                  "z": 0
+                },
+                {
+                  "x": 6,
+                  "z": 0
+                },
+                {
+                  "x": 6,
+                  "z": 3
+                },
+                {
+                  "x": 3,
+                  "z": 3
+                },
+                {
+                  "x": 3,
+                  "z": 6
+                },
+                {
+                  "x": 0,
+                  "z": 6
+                }
+              ],
+              "ceiling": {
+                "planes": [
+                  {
+                    "a": 0,
+                    "b": 0,
+                    "c": 2.7
+                  }
+                ],
+                "preset": {
+                  "kind": "flat",
+                  "height": 2.7
+                }
+              },
+              "provenance": {
+                "source": "manual"
+              },
+              "ceilingHeight": 2.7
+            },
+            {
+              "id": "room-hall",
+              "name": "Hall",
+              "type": "hallway",
+              "outline": [
+                {
+                  "x": 3,
+                  "z": 3
+                },
+                {
+                  "x": 6,
+                  "z": 3
+                },
+                {
+                  "x": 6,
+                  "z": 6
+                },
+                {
+                  "x": 3,
+                  "z": 6
+                }
+              ],
+              "ceiling": {
+                "planes": [
+                  {
+                    "a": 0,
+                    "b": 0,
+                    "c": 2.7
+                  }
+                ],
+                "preset": {
+                  "kind": "flat",
+                  "height": 2.7
+                }
+              },
+              "provenance": {
+                "source": "manual"
+              }
+            }
+          ],
+          "walls": [
+            {
+              "id": "g-s",
+              "start": {
+                "x": 0,
+                "z": 0
+              },
+              "end": {
+                "x": 6,
+                "z": 0
+              },
+              "thickness": 0.3,
+              "height": 2.7,
+              "provenance": {
+                "source": "manual"
+              }
+            },
+            {
+              "id": "g-e",
+              "start": {
+                "x": 6,
+                "z": 0
+              },
+              "end": {
+                "x": 6,
+                "z": 6
+              },
+              "thickness": 0.3,
+              "height": 2.7,
+              "provenance": {
+                "source": "manual"
+              }
+            },
+            {
+              "id": "g-n",
+              "start": {
+                "x": 6,
+                "z": 6
+              },
+              "end": {
+                "x": 0,
+                "z": 6
+              },
+              "thickness": 0.3,
+              "height": 2.7,
+              "provenance": {
+                "source": "manual"
+              }
+            },
+            {
+              "id": "g-w",
+              "start": {
+                "x": 0,
+                "z": 6
+              },
+              "end": {
+                "x": 0,
+                "z": 0
+              },
+              "thickness": 0.3,
+              "height": 2.7,
+              "provenance": {
+                "source": "manual"
+              }
+            },
+            {
+              "id": "g-l1",
+              "start": {
+                "x": 6,
+                "z": 3
+              },
+              "end": {
+                "x": 3,
+                "z": 3
+              },
+              "thickness": 0.1,
+              "height": 2.7,
+              "provenance": {
+                "source": "manual"
+              }
+            },
+            {
+              "id": "g-l2",
+              "start": {
+                "x": 3,
+                "z": 3
+              },
+              "end": {
+                "x": 3,
+                "z": 6
+              },
+              "thickness": 0.1,
+              "height": 2.7,
+              "provenance": {
+                "source": "manual"
+              }
+            }
+          ],
+          "openings": [],
+          "stairs": [
+            {
+              "id": "stair-1",
+              "kind": "u",
+              "toFloorId": "floor-1",
+              "origin": {
+                "x": 4,
+                "z": 5.6
+              },
+              "rotation": 0,
+              "width": 0.9,
+              "run": 2.2,
+              "steps": 16,
+              "turn": "right"
+            }
+          ]
+        },
+        {
+          "id": "floor-1",
+          "name": "Attic",
+          "level": 1,
+          "elevation": 2.95,
+          "rooms": [
+            {
+              "id": "room-attic",
+              "name": "Attic bedroom",
+              "type": "bedroom",
+              "outline": [
+                {
+                  "x": 0,
+                  "z": 0
+                },
+                {
+                  "x": 6,
+                  "z": 0
+                },
+                {
+                  "x": 6,
+                  "z": 6
+                },
+                {
+                  "x": 0,
+                  "z": 6
+                }
+              ],
+              "ceiling": {
+                "planes": [
+                  {
+                    "a": 0,
+                    "b": 0.7999999999999999,
+                    "c": 1
+                  },
+                  {
+                    "a": 0,
+                    "b": -0.7999999999999999,
+                    "c": 5.8
+                  },
+                  {
+                    "a": 0,
+                    "b": 0,
+                    "c": 3.4
+                  }
+                ],
+                "preset": {
+                  "kind": "gable",
+                  "eaveHeight": 1,
+                  "ridgeHeight": 3.4,
+                  "ridgeAngle": 0,
+                  "ridgeOffset": 0
+                }
+              },
+              "provenance": {
+                "source": "manual"
+              },
+              "beams": [
+                {
+                  "id": "beam-ridge",
+                  "start": {
+                    "x": 0,
+                    "y": 3.4,
+                    "z": 3
+                  },
+                  "end": {
+                    "x": 6,
+                    "y": 3.4,
+                    "z": 3
+                  },
+                  "width": 0.16,
+                  "height": 0.24
+                },
+                {
+                  "id": "beam-r0a",
+                  "start": {
+                    "x": 0.5,
+                    "y": 1,
+                    "z": 0
+                  },
+                  "end": {
+                    "x": 0.5,
+                    "y": 3.4,
+                    "z": 3
+                  },
+                  "width": 0.08,
+                  "height": 0.16
+                },
+                {
+                  "id": "beam-r0b",
+                  "start": {
+                    "x": 0.5,
+                    "y": 3.4,
+                    "z": 3
+                  },
+                  "end": {
+                    "x": 0.5,
+                    "y": 1,
+                    "z": 6
+                  },
+                  "width": 0.08,
+                  "height": 0.16
+                },
+                {
+                  "id": "beam-r1a",
+                  "start": {
+                    "x": 1.5,
+                    "y": 1,
+                    "z": 0
+                  },
+                  "end": {
+                    "x": 1.5,
+                    "y": 3.4,
+                    "z": 3
+                  },
+                  "width": 0.08,
+                  "height": 0.16
+                },
+                {
+                  "id": "beam-r1b",
+                  "start": {
+                    "x": 1.5,
+                    "y": 3.4,
+                    "z": 3
+                  },
+                  "end": {
+                    "x": 1.5,
+                    "y": 1,
+                    "z": 6
+                  },
+                  "width": 0.08,
+                  "height": 0.16
+                },
+                {
+                  "id": "beam-r2a",
+                  "start": {
+                    "x": 2.5,
+                    "y": 1,
+                    "z": 0
+                  },
+                  "end": {
+                    "x": 2.5,
+                    "y": 3.4,
+                    "z": 3
+                  },
+                  "width": 0.08,
+                  "height": 0.16
+                },
+                {
+                  "id": "beam-r2b",
+                  "start": {
+                    "x": 2.5,
+                    "y": 3.4,
+                    "z": 3
+                  },
+                  "end": {
+                    "x": 2.5,
+                    "y": 1,
+                    "z": 6
+                  },
+                  "width": 0.08,
+                  "height": 0.16
+                },
+                {
+                  "id": "beam-r3a",
+                  "start": {
+                    "x": 3.5,
+                    "y": 1,
+                    "z": 0
+                  },
+                  "end": {
+                    "x": 3.5,
+                    "y": 3.4,
+                    "z": 3
+                  },
+                  "width": 0.08,
+                  "height": 0.16
+                },
+                {
+                  "id": "beam-r3b",
+                  "start": {
+                    "x": 3.5,
+                    "y": 3.4,
+                    "z": 3
+                  },
+                  "end": {
+                    "x": 3.5,
+                    "y": 1,
+                    "z": 6
+                  },
+                  "width": 0.08,
+                  "height": 0.16
+                },
+                {
+                  "id": "beam-r4a",
+                  "start": {
+                    "x": 4.5,
+                    "y": 1,
+                    "z": 0
+                  },
+                  "end": {
+                    "x": 4.5,
+                    "y": 3.4,
+                    "z": 3
+                  },
+                  "width": 0.08,
+                  "height": 0.16
+                },
+                {
+                  "id": "beam-r4b",
+                  "start": {
+                    "x": 4.5,
+                    "y": 3.4,
+                    "z": 3
+                  },
+                  "end": {
+                    "x": 4.5,
+                    "y": 1,
+                    "z": 6
+                  },
+                  "width": 0.08,
+                  "height": 0.16
+                },
+                {
+                  "id": "beam-r5a",
+                  "start": {
+                    "x": 5.5,
+                    "y": 1,
+                    "z": 0
+                  },
+                  "end": {
+                    "x": 5.5,
+                    "y": 3.4,
+                    "z": 3
+                  },
+                  "width": 0.08,
+                  "height": 0.16
+                },
+                {
+                  "id": "beam-r5b",
+                  "start": {
+                    "x": 5.5,
+                    "y": 3.4,
+                    "z": 3
+                  },
+                  "end": {
+                    "x": 5.5,
+                    "y": 1,
+                    "z": 6
+                  },
+                  "width": 0.08,
+                  "height": 0.16
+                }
+              ],
+              "skylights": [
+                {
+                  "id": "sky-1",
+                  "center": {
+                    "x": 2,
+                    "z": 1.6
+                  },
+                  "width": 0.78,
+                  "length": 1.18,
+                  "rotation": 0
+                }
+              ]
+            }
+          ],
+          "walls": [
+            {
+              "id": "a-s",
+              "start": {
+                "x": 0,
+                "z": 0
+              },
+              "end": {
+                "x": 6,
+                "z": 0
+              },
+              "thickness": 0.3,
+              "height": 3.4,
+              "provenance": {
+                "source": "manual"
+              }
+            },
+            {
+              "id": "a-e",
+              "start": {
+                "x": 6,
+                "z": 0
+              },
+              "end": {
+                "x": 6,
+                "z": 6
+              },
+              "thickness": 0.3,
+              "height": 3.4,
+              "provenance": {
+                "source": "manual"
+              }
+            },
+            {
+              "id": "a-n",
+              "start": {
+                "x": 6,
+                "z": 6
+              },
+              "end": {
+                "x": 0,
+                "z": 6
+              },
+              "thickness": 0.3,
+              "height": 3.4,
+              "provenance": {
+                "source": "manual"
+              }
+            },
+            {
+              "id": "a-w",
+              "start": {
+                "x": 0,
+                "z": 6
+              },
+              "end": {
+                "x": 0,
+                "z": 0
+              },
+              "thickness": 0.3,
+              "height": 3.4,
+              "provenance": {
+                "source": "manual"
+              }
+            }
+          ],
+          "openings": [],
+          "voids": [
+            {
+              "id": "void-stair",
+              "outline": [
+                {
+                  "x": 3.4,
+                  "z": 3.6
+                },
+                {
+                  "x": 5.6,
+                  "z": 3.6
+                },
+                {
+                  "x": 5.6,
+                  "z": 5.9
+                },
+                {
+                  "x": 3.4,
+                  "z": 5.9
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "variant": {
+      "schemaVersion": 2,
+      "furniture": [],
+      "materials": []
+    }
+  }
+}

@@ -33,7 +33,11 @@ function texture(path: string, onLoad: () => void): Texture {
 }
 
 /** A standard material for a catalogue finish (texture at real scale, or a paint colour). */
-function useFinish(material: CatalogMaterial | undefined, fallback: string, highlight?: string) {
+export function useFinish(
+  material: CatalogMaterial | undefined,
+  fallback: string,
+  highlight?: string,
+) {
   const invalidate = useThree((s) => s.invalidate);
   const finish = useMemo(() => {
     if (highlight) return new MeshStandardMaterial({ color: highlight });
@@ -54,7 +58,7 @@ function useFinish(material: CatalogMaterial | undefined, fallback: string, high
   return finish;
 }
 
-function scaleUv(geometry: BufferGeometry, su: number, sv: number): BufferGeometry {
+export function scaleUv(geometry: BufferGeometry, su: number, sv: number): BufferGeometry {
   const uv = geometry.getAttribute('uv');
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv);
   uv.needsUpdate = true;

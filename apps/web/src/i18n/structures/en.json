@@ -1,0 +1,99 @@
+{
+  "ceiling": {
+    "title": "Ceiling",
+    "shape": "Ceiling shape",
+    "kind": {
+      "flat": "Flat",
+      "shed": "Single slope",
+      "gable": "Gable (two slopes)"
+    },
+    "custom": "Custom ceiling ({{count}} planes)",
+    "low": "Lowest height (m)",
+    "high": "Highest height (m)",
+    "risesTowards": "Rises towards",
+    "dir": {
+      "north": "north",
+      "east": "east",
+      "south": "south",
+      "west": "west"
+    },
+    "eave": "Knee wall height (m)",
+    "ridge": "Ridge height (m)",
+    "ridgeRuns": "Ridge runs",
+    "ridgeEW": "east–west",
+    "ridgeNS": "north–south",
+    "ridgeOffset": "Ridge offset (%)",
+    "floorArea": "Floor area",
+    "areaAbove": "Area with height ≥ {{h}} m",
+    "average": "Average height",
+    "minMax": "Lowest – highest",
+    "volume": "Volume",
+    "metricsNote": "For information: local rules on habitable attics may use different definitions."
+  },
+  "beams": {
+    "title": "Exposed beams",
+    "count_one": "{{count}} beam",
+    "count_other": "{{count}} beams",
+    "direction": "Direction",
+    "alongSlope": "Along the slope (rafters)",
+    "ew": "East–west",
+    "ns": "North–south",
+    "spacing": "Spacing (m)",
+    "width": "Beam width (m)",
+    "height": "Beam height (m)",
+    "ridge": "Ridge beam",
+    "generate": "Add beams",
+    "regenerate": "Replace beams",
+    "remove": "Remove beams"
+  },
+  "skylight": {
+    "title": "Skylights",
+    "item": "Skylight {{n}} ({{w}} × {{l}} cm)",
+    "size": "Size",
+    "add": "Add skylight",
+    "width": "Width (m)",
+    "length": "Length along the slope (m)",
+    "issue": {
+      "outside-room": "Part of the skylight is outside the room.",
+      "crosses-ridge": "The skylight crosses the ridge: move it onto one slope."
+    }
+  },
+  "stair": {
+    "title": "Stair",
+    "kind": "Type",
+    "kinds": {
+      "straight": "Straight",
+      "l": "L-shaped (one landing)",
+      "u": "U-shaped (half landing)",
+      "spiral": "Spiral"
+    },
+    "to": "Leads to",
+    "width": "Width (m)",
+    "run": "Length of the first flight (m)",
+    "diameter": "Diameter (m)",
+    "steps": "Number of risers",
+    "turn": "Turns",
+    "left": "left",
+    "right": "right",
+    "figures": "Riser {{riser}} cm · tread {{tread}} cm · 2 risers + tread = {{blondel}} cm",
+    "suggested": "Suggested: {{n}} risers for this height.",
+    "issue": {
+      "riser-too-high": "Risers higher than 20 cm are hard to climb.",
+      "tread-too-short": "Treads shorter than 22 cm are unsafe.",
+      "uncomfortable": "Uncomfortable: 2 risers + tread should be between 58 and 66 cm.",
+      "too-narrow": "Narrower than 60 cm."
+    }
+  },
+  "floors": {
+    "title": "Floors",
+    "name": "Floor name",
+    "elevation": "Height above ground (m)",
+    "add": "Add floor",
+    "duplicate": "Duplicate floor",
+    "delete": "Delete floor",
+    "confirmDelete": "Really delete {{name}}?",
+    "addStair": "Add stair to {{name}}",
+    "newName": "Floor {{n}}",
+    "copyName": "{{name}} (copy)"
+  }
+}

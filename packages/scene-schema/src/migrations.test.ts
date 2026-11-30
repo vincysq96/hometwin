@@ -10,7 +10,7 @@ const chain: Record<number, Migration> = {
 
 describe('migrateToLatest', () => {
   it('returns a copy when already current', () => {
-    const doc = { schemaVersion: 1, a: 1 };
+    const doc = { schemaVersion: 2, a: 1 };
     const out = migrateToLatest(doc);
     expect(out).toEqual(doc);
     expect(out).not.toBe(doc);
@@ -36,7 +36,7 @@ describe('migrateToLatest', () => {
   );
 
   it('rejects documents from the future', () => {
-    expect(() => migrateToLatest({ schemaVersion: 2 })).toThrow(/newer/);
+    expect(() => migrateToLatest({ schemaVersion: 3 })).toThrow(/newer/);
   });
 
   it('fails when a step is missing', () => {
@@ -46,5 +46,39 @@ describe('migrateToLatest', () => {
   it('fails when a step produces the wrong version', () => {
     const bad: Record<number, Migration> = { 1: (d) => ({ ...d, schemaVersion: 5 }) };
     expect(() => migrateToLatest({ schemaVersion: 1 }, bad, 2)).toThrow(/must produce/);
+  });
+});
+
+describe('v1 -> v2 (ADR 0017)', () => {
+  const room = { id: 'r', name: 'R', type: 'other', outline: [], ceilingHeight: 2.4 };
+  const geometry = { schemaVersion: 1, floors: [{ id: 'f', rooms: [room], walls: [] }] };
+
+  it('turns ceilingHeight into one flat plane with the same height', () => {
+    const out = migrateToLatest(geometry) as {
+      schemaVersion: number;
+      floors: { rooms: Record<string, unknown>[] }[];
+    };
+    expect(out.schemaVersion).toBe(2);
+    const migrated = out.floors[0]?.rooms[0];
+    expect(migrated).not.toHaveProperty('ceilingHeight');
+    expect(migrated?.['ceiling']).toEqual({
+      planes: [{ a: 0, b: 0, c: 2.4 }],
+      preset: { kind: 'flat', height: 2.4 },
+    });
+    expect(geometry.floors[0]?.rooms[0]).toHaveProperty('ceilingHeight', 2.4); // input untouched
+  });
+
+  it('migrates whole scenes and variant layouts', () => {
+    const scene = migrateToLatest({
+      schemaVersion: 1,
+      geometry,
+      variant: { schemaVersion: 1, furniture: [], materials: [] },
+    }) as { geometry: { schemaVersion: number }; variant: { schemaVersion: number } };
+    expect([scene.geometry.schemaVersion, scene.variant.schemaVersion]).toEqual([2, 2]);
+    expect(migrateToLatest({ schemaVersion: 1, furniture: [], materials: [] })).toEqual({
+      schemaVersion: 2,
+      furniture: [],
+      materials: [],
+    });
   });
 });

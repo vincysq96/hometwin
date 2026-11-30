@@ -18,12 +18,20 @@ export interface ParsedOpening {
   height?: number;
 }
 
+export type Corner = 'north-east' | 'north-west' | 'south-east' | 'south-west';
+
+/** Non-rectangular rooms from text (M6): the bounding rectangle minus a rectangular cut-out. */
+export type ParsedShape =
+  | { kind: 'L'; notchWidth: number; notchDepth: number; corner: Corner }
+  | { kind: 'U'; notchWidth: number; notchDepth: number; side: Side };
+
 export interface ParsedRoom {
   name: string;
   type: RoomType;
   width: number;
   depth: number;
   height?: number;
+  shape?: ParsedShape;
   openings: ParsedOpening[];
   /** The clause this room was read from, for display in the review UI. */
   source: string;
@@ -164,6 +172,8 @@ function parseClause(clause: string, warnings: string[]): ParsedRoom | undefined
     openings: [],
     source: clause.trim(),
   };
+  const shape = parseShape(text, result.width, result.depth, clause, warnings);
+  if (shape) result.shape = shape;
   // Split on commas that are not decimal separators ("2,70").
   const parts = text.split(
     /,(?!\d)|\be\b(?=\s+(?:una|un|due|tre|\d+)?\s*(?:finestr|port))|\band\b/,
@@ -183,6 +193,158 @@ function parseClause(clause: string, warnings: string[]): ParsedRoom | undefined
     }
   }
   return result;
+}
+
+const CORNERS: [RegExp, Corner][] = [
+  [/\b(nord|north)[\s-]*(est|east)\b/, 'north-east'],
+  [/\b(nord|north)[\s-]*(ovest|west)\b/, 'north-west'],
+  [/\b(sud|south)[\s-]*(est|east)\b/, 'south-east'],
+  [/\b(sud|south)[\s-]*(ovest|west)\b/, 'south-west'],
+];
+
+/**
+ * "a L" / "L-shaped" / "a U" / "U-shaped", with an optional cut-out "rientro 2x2 a nord-est"
+ * ("notch 2x2 north-east"). L cut-outs sit in a corner, U cut-outs in the middle of a side.
+ */
+function parseShape(
+  text: string,
+  width: number,
+  depth: number,
+  clause: string,
+  warnings: string[],
+): ParsedShape | undefined {
+  const kindMatch = /\b(?:a|forma di|shaped like an?)\s+(l|u)\b|\b(l|u)-shaped\b/.exec(text);
+  const letter = (kindMatch?.[1] ?? kindMatch?.[2])?.toUpperCase();
+  if (letter !== 'L' && letter !== 'U') return undefined;
+  const notch = new RegExp(
+    String.raw`\b(?:rientro|incavo|notch|cut[- ]?out)\s*(?:di\s*)?${NUM}${UNIT}\s*[x×*]\s*${NUM}${UNIT}`,
+  ).exec(text);
+  const unit = (u: string | undefined) => (u === 'metri' || u?.startsWith('meter') ? 'm' : u);
+  let nw = width / 2;
+  let nd = depth / 2;
+  if (notch?.[1] && notch[3]) {
+    nw = toMetres(notch[1], unit(notch[2] ?? notch[4]));
+    nd = toMetres(notch[3], unit(notch[4] ?? notch[2]));
+  } else {
+    warnings.push(
+      `"${clause.trim()}": cut-out size not given, half the room used (write e.g. "rientro 2x2 a nord-est")`,
+    );
+  }
+  const after = notch ? text.slice(notch.index + notch[0].length) : text;
+  if (letter === 'L') {
+    if (!(nw < width - 0.3 && nd < depth - 0.3 && nw >= 0.3 && nd >= 0.3)) {
+      warnings.push(`"${clause.trim()}": the cut-out must be smaller than the room`);
+      return undefined;
+    }
+    const corner = CORNERS.find(([re]) => re.test(after))?.[1] ?? 'north-east';
+    return { kind: 'L', notchWidth: round(nw), notchDepth: round(nd), corner };
+  }
+  const side = findSide(after) ?? 'north';
+  const along = side === 'north' || side === 'south' ? width : depth;
+  const across = side === 'north' || side === 'south' ? depth : width;
+  if (!(nw < along - 0.6 && nd < across - 0.3 && nw >= 0.3 && nd >= 0.3)) {
+    warnings.push(`"${clause.trim()}": the cut-out must leave both arms of the U`);
+    return undefined;
+  }
+  return { kind: 'U', notchWidth: round(nw), notchDepth: round(nd), side };
+}
+
+/** Outline (origin at the north-west corner, x east, z south) of a parsed room. */
+export function parsedOutline(
+  room: Pick<ParsedRoom, 'width' | 'depth' | 'shape'>,
+): { x: number; z: number }[] {
+  const { width: w, depth: d, shape } = room;
+  if (!shape) {
+    return [
+      { x: 0, z: 0 },
+      { x: w, z: 0 },
+      { x: w, z: d },
+      { x: 0, z: d },
+    ];
+  }
+  const { notchWidth: a, notchDepth: b } = shape;
+  if (shape.kind === 'L') {
+    const L: Record<Corner, [number, number][]> = {
+      'north-east': [
+        [0, 0],
+        [w - a, 0],
+        [w - a, b],
+        [w, b],
+        [w, d],
+        [0, d],
+      ],
+      'north-west': [
+        [a, 0],
+        [w, 0],
+        [w, d],
+        [0, d],
+        [0, b],
+        [a, b],
+      ],
+      'south-east': [
+        [0, 0],
+        [w, 0],
+        [w, d - b],
+        [w - a, d - b],
+        [w - a, d],
+        [0, d],
+      ],
+      'south-west': [
+        [0, 0],
+        [w, 0],
+        [w, d],
+        [a, d],
+        [a, d - b],
+        [0, d - b],
+      ],
+    };
+    return L[shape.corner].map(([x, z]) => ({ x, z }));
+  }
+  const c = (w - a) / 2; // centred cut-out (north/south) …
+  const e = (d - a) / 2; // … or (east/west)
+  const U: Record<Side, [number, number][]> = {
+    north: [
+      [0, 0],
+      [c, 0],
+      [c, b],
+      [c + a, b],
+      [c + a, 0],
+      [w, 0],
+      [w, d],
+      [0, d],
+    ],
+    south: [
+      [0, 0],
+      [w, 0],
+      [w, d],
+      [c + a, d],
+      [c + a, d - b],
+      [c, d - b],
+      [c, d],
+      [0, d],
+    ],
+    east: [
+      [0, 0],
+      [w, 0],
+      [w, e],
+      [w - b, e],
+      [w - b, e + a],
+      [w, e + a],
+      [w, d],
+      [0, d],
+    ],
+    west: [
+      [0, 0],
+      [w, 0],
+      [w, d],
+      [0, d],
+      [0, e + a],
+      [b, e + a],
+      [b, e],
+      [0, e],
+    ],
+  };
+  return U[shape.side].map(([x, z]) => ({ x, z }));
 }
 
 function capitalise(s: string): string {

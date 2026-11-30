@@ -11,6 +11,8 @@ from typing import Any
 import httpx
 import pytest
 
+from hometwin_scene_schema.migrations import migrate_to_latest
+
 from .conftest import Harness
 
 FIXTURE = (
@@ -20,8 +22,8 @@ FIXTURE = (
 
 @pytest.fixture
 def scene() -> dict[str, Any]:
-    data: dict[str, Any] = json.loads(FIXTURE.read_text("utf8"))
-    return data
+    # The shared fixture is a v1 document; the API stores the current version (v2).
+    return migrate_to_latest(json.loads(FIXTURE.read_text("utf8")))
 
 
 async def make_home(c: httpx.AsyncClient) -> dict[str, Any]:
@@ -200,3 +202,30 @@ async def test_request_body_limit(harness: Harness) -> None:
             headers={"If-Match": '"1"', "Content-Type": "application/json"},
         )
         assert streamed.status_code == 413
+
+
+def _valid_fixture(name: str) -> dict[str, Any]:
+    data: dict[str, Any] = json.loads((FIXTURE.parent / name).read_text("utf8"))
+    return data
+
+
+async def test_v1_documents_are_stored_migrated_and_v2_round_trips(harness: Harness) -> None:
+    """Old clients (v1) keep working: the API stores the migrated v2 document. A v2 home with two
+    floors, a stair, an attic ceiling, beams and a skylight round-trips byte-identical."""
+    v1, v2 = _valid_fixture("three-rooms.json"), _valid_fixture("v2-two-floors-attic.json")
+    async with harness.client() as c:
+        await harness.login(c, "alice")
+        home = await make_home(c)
+        url = f"/api/v1/homes/{home['id']}/geometry"
+        r = await c.put(url, json=v1["geometry"], headers={"If-Match": '"1"'})
+        assert r.status_code == 200, r.text
+        stored = (await c.get(url)).json()["geometry"]
+        assert stored == migrate_to_latest(v1["geometry"])
+        assert stored["floors"][0]["rooms"][0]["ceiling"]["preset"] == {
+            "kind": "flat",
+            "height": 2.7,
+        }
+        r = await c.put(url, json=v2["geometry"], headers={"If-Match": '"2"'})
+        assert r.status_code == 200, r.text
+        back = (await c.get(url)).json()["geometry"]
+    assert json.dumps(back, sort_keys=True) == json.dumps(v2["geometry"], sort_keys=True)

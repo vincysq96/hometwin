@@ -1,13 +1,43 @@
-import type { HomeScene } from '@hometwin/scene-schema';
+import type { HomeScene, Wall } from '@hometwin/scene-schema';
 import { addOpening, addRectRoom, CommandError, OPENING_DEFAULTS, type Command } from './commands';
-import { bounds, mm, type P2 } from './geometry';
-import type { ParsedRoom, Side } from './text-parser';
+import { bounds, mm, pointInPolygon, type P2 } from './geometry';
+import { addPolygonRoom } from './shape-commands';
+import { parsedOutline, type ParsedRoom, type Side } from './text-parser';
 
 export const DEFAULT_CEILING = 2.7;
 export const ROOM_GAP = 1;
 
 /** Plan orientation (ADR 0003): north = -Z (top of the plan), east = +X. */
 const SIDE_EDGE: Record<Side, number> = { north: 0, east: 1, south: 2, west: 3 };
+
+const OUTWARD: Record<Side, P2> = {
+  north: { x: 0, z: -1 },
+  south: { x: 0, z: 1 },
+  east: { x: 1, z: 0 },
+  west: { x: -1, z: 0 },
+};
+
+/** The longest wall of a room facing `side` (the room is on the other side of it). */
+function longestFacing(
+  walls: readonly Wall[],
+  outline: readonly P2[],
+  side: Side,
+): Wall | undefined {
+  const out = OUTWARD[side];
+  return walls
+    .filter((w) => {
+      const dx = w.end.x - w.start.x;
+      const dz = w.end.z - w.start.z;
+      if (Math.abs(dx * out.x + dz * out.z) > 1e-6) return false; // must run across `out`
+      const mid = { x: (w.start.x + w.end.x) / 2, z: (w.start.z + w.end.z) / 2 };
+      return pointInPolygon({ x: mid.x - out.x * 0.01, z: mid.z - out.z * 0.01 }, outline);
+    })
+    .sort(
+      (a, b) =>
+        Math.hypot(b.end.x - b.start.x, b.end.z - b.start.z) -
+        Math.hypot(a.end.x - a.start.x, a.end.z - a.start.z),
+    )[0];
+}
 
 /** Where to put new rooms: to the right of everything on the floor, aligned to z = 0. */
 export function nextRoomOrigin(scene: HomeScene, floorId: string): P2 {
@@ -35,25 +65,47 @@ export function roomsFromParsed(
         const origin = nextRoomOrigin(current, floorId);
         const height = room.height ?? defaultHeight;
         let wallIds: string[] = [];
-        current = addRectRoom(
-          {
-            floorId,
-            name: room.name,
-            type: room.type,
-            origin,
-            width: room.width,
-            depth: room.depth,
-            height,
-            source: 'text',
-          },
-          (ids) => (wallIds = ids.wallIds),
-        ).run(current, ctx);
-        const lengths = [room.width, room.depth, room.width, room.depth];
+        if (room.shape) {
+          const outline = parsedOutline(room).map((p) => ({
+            x: p.x + origin.x,
+            z: p.z + origin.z,
+          }));
+          current = addPolygonRoom(
+            {
+              floorId,
+              name: room.name,
+              type: room.type,
+              outline,
+              height,
+              provenance: { source: 'text' },
+            },
+            (ids) => (wallIds = ids.wallIds),
+          ).run(current, ctx);
+        } else {
+          current = addRectRoom(
+            {
+              floorId,
+              name: room.name,
+              type: room.type,
+              origin,
+              width: room.width,
+              depth: room.depth,
+              height,
+              source: 'text',
+            },
+            (ids) => (wallIds = ids.wallIds),
+          ).run(current, ctx);
+        }
+        const floorNow = current.geometry.floors.find((f) => f.id === floorId);
+        const created = (floorNow?.walls ?? []).filter((w) => wallIds.includes(w.id));
+        const outlineNow = floorNow?.rooms.at(-1)?.outline ?? [];
         for (const side of Object.keys(SIDE_EDGE) as Side[]) {
           const onSide = room.openings.filter((o) => o.side === side);
-          const edge = SIDE_EDGE[side];
-          const wallId = wallIds[edge];
-          const len = lengths[edge] ?? 0;
+          const host = room.shape
+            ? longestFacing(created, outlineNow, side)
+            : created.find((w) => w.id === wallIds[SIDE_EDGE[side]]);
+          const wallId = host?.id;
+          const len = host ? Math.hypot(host.end.x - host.start.x, host.end.z - host.start.z) : 0;
           onSide.forEach((o, i) => {
             const d = OPENING_DEFAULTS[o.kind];
             const width = Math.min(o.width ?? d.width, len / onSide.length - 0.1);

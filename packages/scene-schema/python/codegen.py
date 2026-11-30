@@ -6,8 +6,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SCHEMA = ROOT.parent / "schema" / "scene.v1.schema.json"
-OUT = ROOT / "src" / "hometwin_scene_schema" / "generated" / "models_v1.py"
+SCHEMA = ROOT.parent / "schema" / "scene.v2.schema.json"
+OUT = ROOT / "src" / "hometwin_scene_schema" / "generated" / "models_v2.py"
 
 cmd = [
     sys.executable,
@@ -42,10 +42,10 @@ cmd = [
     "--formatters",
     "ruff-format",
     "--custom-file-header",
-    "# AUTO-GENERATED from schema/scene.v1.schema.json by codegen.py. Do not edit.",
+    "# AUTO-GENERATED from schema/scene.v2.schema.json by codegen.py. Do not edit.",
 ]
 subprocess.run(cmd, check=True)  # noqa: S603
 # Ship the schema itself so the runtime can validate with the same JSON Schema as Ajv.
-shutil.copyfile(SCHEMA, OUT.parent / "scene.v1.schema.json")
+shutil.copyfile(SCHEMA, OUT.parent / "scene.v2.schema.json")
 (OUT.parent / "__init__.py").touch()
 print(f"scene-schema: generated {OUT.relative_to(ROOT)}")

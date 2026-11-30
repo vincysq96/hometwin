@@ -96,9 +96,10 @@ def test_numeric_strings_are_rejected(scene: dict[str, Any]) -> None:
 
 
 def test_parse_scene(scene: dict[str, Any]) -> None:
-    assert parse_scene(scene).schemaVersion == 1
-    with pytest.raises(SchemaVersionError, match="newer"):
+    assert parse_scene(scene).schemaVersion == 2  # v1 fixtures are migrated on read
+    with pytest.raises(SceneValidationError) as exc:
         parse_scene({"schemaVersion": 99})
+    assert "newer" in exc.value.issues[0].message
 
 
 # Migration mechanism, exercised with an injected chain (production registry is empty in v1).
@@ -109,7 +110,7 @@ CHAIN: dict[int, Migration] = {
 
 
 def test_migrate_current_returns_copy() -> None:
-    doc = {"schemaVersion": 1, "a": 1}
+    doc = {"schemaVersion": 2, "a": 1}
     out = migrate_to_latest(doc)
     assert out == doc
     assert out is not doc
@@ -145,3 +146,30 @@ def test_migrate_missing_step() -> None:
 def test_migrate_wrong_output_version() -> None:
     with pytest.raises(SchemaVersionError, match="must produce"):
         migrate_to_latest({"schemaVersion": 1}, {1: lambda d: {**d, "schemaVersion": 5}}, 2)
+
+
+def test_migrate_v1_to_v2_ceiling_and_documents() -> None:
+    room = {"id": "r", "name": "R", "type": "other", "outline": [], "ceilingHeight": 2.4}
+    geometry = {"schemaVersion": 1, "floors": [{"id": "f", "rooms": [room], "walls": []}]}
+    out = migrate_to_latest(geometry)
+    migrated = out["floors"][0]["rooms"][0]
+    assert out["schemaVersion"] == 2
+    assert "ceilingHeight" not in migrated
+    assert migrated["ceiling"] == {
+        "planes": [{"a": 0, "b": 0, "c": 2.4}],
+        "preset": {"kind": "flat", "height": 2.4},
+    }
+    assert room["ceilingHeight"] == 2.4  # input untouched
+    scene = migrate_to_latest(
+        {
+            "schemaVersion": 1,
+            "geometry": geometry,
+            "variant": {"schemaVersion": 1, "furniture": [], "materials": []},
+        }
+    )
+    assert (scene["geometry"]["schemaVersion"], scene["variant"]["schemaVersion"]) == (2, 2)
+    assert migrate_to_latest({"schemaVersion": 1, "furniture": [], "materials": []}) == {
+        "schemaVersion": 2,
+        "furniture": [],
+        "materials": [],
+    }

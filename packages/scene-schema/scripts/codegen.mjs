@@ -11,9 +11,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'src', 'generated');
 mkdirSync(outDir, { recursive: true });
 
-const schema = JSON.parse(readFileSync(join(root, 'schema', 'scene.v1.schema.json'), 'utf8'));
+const schema = JSON.parse(readFileSync(join(root, 'schema', 'scene.v2.schema.json'), 'utf8'));
 const banner =
-  '/* eslint-disable */\n// AUTO-GENERATED from schema/scene.v1.schema.json by scripts/codegen.mjs. Do not edit.\n';
+  '/* eslint-disable */\n// AUTO-GENERATED from schema/scene.v2.schema.json by scripts/codegen.mjs. Do not edit.\n';
 
 // 1. Types
 const ts = await compile(schema, 'HomeScene', {
@@ -22,7 +22,7 @@ const ts = await compile(schema, 'HomeScene', {
   unreachableDefinitions: true,
   style: { singleQuote: true, printWidth: 100 },
 });
-writeFileSync(join(outDir, 'types.v1.ts'), ts);
+writeFileSync(join(outDir, 'types.v2.ts'), ts);
 
 // 2. Standalone validators (one per entry point)
 const ajv = new Ajv2020({
@@ -52,13 +52,13 @@ if (/\brequire\(/.test(esmCode)) {
     'Generated validators still contain require(); extend the inlining in codegen.mjs',
   );
 }
-writeFileSync(join(outDir, 'validators.v1.js'), banner + esmCode);
+writeFileSync(join(outDir, 'validators.v2.js'), banner + esmCode);
 writeFileSync(
-  join(outDir, 'validators.v1.d.ts'),
+  join(outDir, 'validators.v2.d.ts'),
   `${banner}import type { ValidateFunction } from 'ajv';
 export declare const validateHomeScene: ValidateFunction;
 export declare const validateHomeGeometry: ValidateFunction;
 export declare const validateVariantLayout: ValidateFunction;
 `,
 );
-console.log('scene-schema: generated types.v1.ts and validators.v1.js');
+console.log('scene-schema: generated types.v2.ts and validators.v2.js');

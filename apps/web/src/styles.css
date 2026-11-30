@@ -655,3 +655,96 @@ progress {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+
+/* M6: ceiling, beams, skylights, stairs, floors */
+.subpanel {
+  border-top: 1px solid var(--border);
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+}
+.subpanel h3 {
+  font-size: 0.95rem;
+  margin: 0 0 0.4rem;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.15rem 0.75rem;
+  margin: 0.4rem 0;
+  font-size: 0.9rem;
+}
+.metrics dt {
+  color: var(--muted, #555);
+}
+.metrics dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.floor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+ul.plain {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+}
+
+/* M6 plan overlays */
+.plan-void {
+  fill: #ffffff;
+  stroke: #6b7280;
+  stroke-width: 0.03;
+  stroke-dasharray: 0.12 0.08;
+}
+.plan-beam {
+  stroke: #8a6a45;
+  stroke-opacity: 0.55;
+  stroke-dasharray: 0.25 0.12;
+  pointer-events: none;
+}
+.plan-skylight {
+  fill: #bfe0f7;
+  stroke: #3b82c4;
+  stroke-width: 0.03;
+  cursor: pointer;
+}
+.plan-skylight.selected,
+.plan-stair.selected rect {
+  stroke: #1b4fd8;
+  stroke-width: 0.06;
+}
+.plan-stair {
+  cursor: pointer;
+}
+.plan-stair rect {
+  fill: #f4f1ea;
+  stroke: #5b5b5b;
+  stroke-width: 0.02;
+}
+.plan-stair-outline {
+  fill: none;
+  stroke: #5b5b5b;
+  stroke-width: 0.03;
+}
+.plan-stair-start {
+  fill: #5b5b5b;
+}
+.plan-corner {
+  fill: #ffffff;
+  stroke: #1b4fd8;
+  stroke-width: 0.04;
+  cursor: move;
+}
+.plan-corner-add circle {
+  fill: #1b4fd8;
+  fill-opacity: 0.8;
+  cursor: copy;
+}
+.plan-corner-add text {
+  fill: #ffffff;
+  pointer-events: none;
+}

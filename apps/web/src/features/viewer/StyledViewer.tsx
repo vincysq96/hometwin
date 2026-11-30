@@ -3,14 +3,14 @@ import type { HomeGeometry, HomeScene } from '@hometwin/scene-schema';
 import { OrbitControls } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import { Shape, Vector2, type Group, type Vector3 } from 'three';
-import { wallBoxes } from '../editor/scene3d-math';
+import type { Group, Vector3 } from 'three';
 import type { CameraLink } from './camera-link';
 import { canvasPng, exportGlb, type ExportMetadata } from './export';
 import { FurnitureModel } from './FurnitureModel';
-import { FloorMesh, StyleLights, WallMesh } from './SurfaceMeshes';
+import { FloorStructure } from './StructureMeshes';
+import { StyleLights } from './SurfaceMeshes';
 import { resolveSurfaces, type SurfaceCatalog } from './surfaces';
-import { floorBounds, roomShapePoints } from './walls';
+import { floorBounds } from './walls';
 
 export interface ViewerExports {
   png(): Promise<Blob>;
@@ -101,15 +101,8 @@ export default function StyledViewer({
   const root = useRef<Group>(null);
   const resolved = useMemo(() => resolveSurfaces(layout, surfaces), [layout, surfaces]);
   const { center, radius } = useMemo(() => floorBounds(geometry), [geometry]);
-  const floors = useMemo(
-    () =>
-      geometry.floors.map((f) => ({
-        floor: f,
-        rooms: f.rooms.map((r) => ({
-          id: r.id,
-          shape: new Shape(roomShapePoints(r.outline).map(([x, y]) => new Vector2(x, y))),
-        })),
-      })),
+  const elevation = useMemo(
+    () => new Map(geometry.floors.map((f) => [f.id, f.elevation])),
     [geometry],
   );
 
@@ -129,34 +122,19 @@ export default function StyledViewer({
       >
         <StyleLights lighting={resolved.lighting} />
         <group ref={root} name="home">
-          {floors.map(({ floor, rooms }) => (
-            <group key={floor.id} name={`floor-${floor.id}`}>
-              {rooms.map((r) => (
-                <FloorMesh
-                  key={r.id}
-                  shape={r.shape}
-                  elevation={floor.elevation}
-                  material={resolved.floor(r.id)}
-                />
-              ))}
-              {floor.walls.flatMap((w) =>
-                wallBoxes(w, floor.openings, floor.elevation).map((b) => (
-                  <WallMesh
-                    key={b.key}
-                    position={b.position}
-                    rotationY={b.rotationY}
-                    size={b.size}
-                    material={resolved.wall(w.id)}
-                  />
-                )),
-              )}
-            </group>
+          {geometry.floors.map((floor) => (
+            <FloorStructure key={floor.id} geometry={geometry} floor={floor} finishes={resolved} />
           ))}
           {layout.furniture.map((item) => (
             <group
               key={item.id}
               name={item.label ?? item.assetId}
-              position={[item.position.x, item.position.y, item.position.z]}
+              // Furniture height is measured from its floor (schema v2).
+              position={[
+                item.position.x,
+                (elevation.get(item.floorId) ?? 0) + item.position.y,
+                item.position.z,
+              ]}
               rotation-y={item.rotationY}
             >
               <FurnitureModel item={item} asset={assets.get(item.assetId)} lod={false} />

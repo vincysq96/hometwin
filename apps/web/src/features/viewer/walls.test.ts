@@ -1,9 +1,12 @@
-import type { HomeScene } from '@hometwin/scene-schema';
+import { parseScene } from '@hometwin/scene-schema';
 import sample from '@hometwin/scene-schema/fixtures/valid/three-rooms.json';
 import { describe, expect, it } from 'vitest';
 import { floorBounds, roomShapePoints, wallBoxes } from './walls';
 
-const scene = sample as HomeScene;
+// The shared fixture is v1: parse it like stored data (migrated to v2 on read).
+const parsed = parseScene(sample);
+if (!parsed.ok) throw new Error('fixture invalid');
+const scene = parsed.value;
 
 describe('wallBoxes', () => {
   const boxes = wallBoxes(scene.geometry);

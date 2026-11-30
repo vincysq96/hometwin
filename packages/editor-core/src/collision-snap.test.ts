@@ -1,4 +1,4 @@
-import type { FurnitureItem, HomeScene, Wall } from '@hometwin/scene-schema';
+import type { FurnitureItem, HomeScene, Room, Wall } from '@hometwin/scene-schema';
 import { describe, expect, it } from 'vitest';
 import {
   axesFromYaw,
@@ -69,12 +69,12 @@ const scene = (
   furniture: FurnitureItem[],
   openings: HomeScene['geometry']['floors'][0]['openings'] = [],
 ): HomeScene => ({
-  schemaVersion: 1,
+  schemaVersion: 2,
   geometry: {
-    schemaVersion: 1,
+    schemaVersion: 2,
     floors: [{ id: 'f', name: 'F', level: 0, elevation: 0, rooms: [], walls: [wall], openings }],
   },
-  variant: { schemaVersion: 1, furniture, materials: [] },
+  variant: { schemaVersion: 2, furniture, materials: [] },
 });
 
 describe('scene collisions', () => {
@@ -104,6 +104,33 @@ describe('scene collisions', () => {
     const win = { ...door, kind: 'window' as const, sillHeight: 0.9, height: 1.2 };
     expect(findCollisions(scene([item('a', 2.25, 0.2)], [win]))).toHaveLength(1);
     expect(wallObbs(wall, [door])).toHaveLength(2);
+  });
+
+  it('flags furniture taller than a sloped ceiling above it', () => {
+    // Shed ceiling over a 6×6 room: 1.0 m at z = 0 rising 0.4 per metre to 3.4 m at z = 6.
+    const room: Room = {
+      id: 'attic',
+      name: 'Attic',
+      type: 'bedroom',
+      outline: [
+        { x: 0, z: 0 },
+        { x: 6, z: 0 },
+        { x: 6, z: 6 },
+        { x: 0, z: 6 },
+      ] as Room['outline'],
+      ceiling: {
+        planes: [{ a: 0, b: 0.4, c: 1 }] as Room['ceiling']['planes'],
+        preset: { kind: 'custom' },
+      },
+    };
+    const tall = (id: string, z: number): FurnitureItem => ({
+      ...item(id, 3, z),
+      dimensions: { x: 1, y: 2, z: 0.6 },
+    });
+    const s = scene([tall('low', 1), tall('high', 5)]);
+    s.geometry.floors[0].rooms.push(room);
+    expect(findCollisions(s)).toEqual([{ a: 'low', b: 'attic', kind: 'ceiling' }]);
+    expect(collidingIds(s)).toEqual(new Set(['low']));
   });
 
   it('respects scale', () => {

@@ -217,11 +217,198 @@ mut('duplicate-furniture', 'integrity/duplicate-id', (d) => {
   d.variant.furniture[1].id = 'f-sofa';
 });
 
+// v2 (M6, ADR 0017): two floors joined by a U stair, an L-shaped living room, and a gable attic
+// with knee walls, a ridge beam, rafters and a skylight; the stairwell is a void in the attic floor.
+const flat = (h) => ({ planes: [{ a: 0, b: 0, c: h }], preset: { kind: 'flat', height: h } });
+const roomV2 = (id, name, type, pts, ceiling, extra = {}) => ({
+  id,
+  name,
+  type,
+  outline: pts.map(([x, z]) => ({ x, z })),
+  ceiling,
+  provenance: prov,
+  ...extra,
+});
+// Gable along X at z = 3 (house 6 m deep): knee walls (eaves) 1.0 m at z = 0 and z = 6, ridge 3.4 m;
+// a flat third plane at 3.4 m caps nothing here but shows that extra planes only ever lower the ceiling.
+const slope = (3.4 - 1.0) / 3;
+const gable = {
+  planes: [
+    { a: 0, b: slope, c: 1.0 }, // rises from the z = 0 eave to the ridge
+    { a: 0, b: -slope, c: 1.0 + 6 * slope }, // falls from the ridge to the z = 6 eave
+  ],
+  preset: {
+    kind: 'gable',
+    eaveHeight: 1.0,
+    ridgeHeight: 3.4,
+    ridgeAngle: 0,
+    ridgeOffset: 0,
+  },
+};
+const rafters = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5].flatMap((x, i) => [
+  {
+    id: `beam-r${i}a`,
+    start: { x, y: 1.0, z: 0 },
+    end: { x, y: 3.4, z: 3 },
+    width: 0.08,
+    height: 0.16,
+  },
+  {
+    id: `beam-r${i}b`,
+    start: { x, y: 3.4, z: 3 },
+    end: { x, y: 1.0, z: 6 },
+    width: 0.08,
+    height: 0.16,
+  },
+]);
+const twoFloors = {
+  schemaVersion: 2,
+  geometry: {
+    schemaVersion: 2,
+    floors: [
+      {
+        id: 'floor-0',
+        name: 'Ground floor',
+        level: 0,
+        elevation: 0,
+        rooms: [
+          roomV2(
+            'room-living-l',
+            'Living room',
+            'living',
+            [
+              [0, 0],
+              [6, 0],
+              [6, 3],
+              [3, 3],
+              [3, 6],
+              [0, 6],
+            ],
+            flat(2.7),
+          ),
+          roomV2(
+            'room-hall',
+            'Hall',
+            'hallway',
+            [
+              [3, 3],
+              [6, 3],
+              [6, 6],
+              [3, 6],
+            ],
+            flat(2.7),
+          ),
+        ],
+        walls: [
+          { ...wall('g-s', 0, 0, 6, 0, 0.3) },
+          { ...wall('g-e', 6, 0, 6, 6, 0.3) },
+          { ...wall('g-n', 6, 6, 0, 6, 0.3) },
+          { ...wall('g-w', 0, 6, 0, 0, 0.3) },
+          { ...wall('g-l1', 6, 3, 3, 3, 0.1) },
+          { ...wall('g-l2', 3, 3, 3, 6, 0.1) },
+        ],
+        openings: [],
+        stairs: [
+          {
+            id: 'stair-1',
+            kind: 'u',
+            toFloorId: 'floor-1',
+            origin: { x: 4.0, z: 5.6 },
+            rotation: 0,
+            width: 0.9,
+            run: 2.2,
+            steps: 16,
+            turn: 'right',
+          },
+        ],
+      },
+      {
+        id: 'floor-1',
+        name: 'Attic',
+        level: 1,
+        elevation: 2.95,
+        rooms: [
+          roomV2(
+            'room-attic',
+            'Attic bedroom',
+            'bedroom',
+            [
+              [0, 0],
+              [6, 0],
+              [6, 6],
+              [0, 6],
+            ],
+            { ...gable, planes: [...gable.planes, { a: 0, b: 0, c: 3.4 }] },
+            {
+              beams: [
+                {
+                  id: 'beam-ridge',
+                  start: { x: 0, y: 3.4, z: 3 },
+                  end: { x: 6, y: 3.4, z: 3 },
+                  width: 0.16,
+                  height: 0.24,
+                },
+                ...rafters,
+              ],
+              skylights: [
+                { id: 'sky-1', center: { x: 2, z: 1.6 }, width: 0.78, length: 1.18, rotation: 0 },
+              ],
+            },
+          ),
+        ],
+        walls: [
+          { ...wall('a-s', 0, 0, 6, 0, 0.3), height: 3.4 },
+          { ...wall('a-e', 6, 0, 6, 6, 0.3), height: 3.4 },
+          { ...wall('a-n', 6, 6, 0, 6, 0.3), height: 3.4 },
+          { ...wall('a-w', 0, 6, 0, 0, 0.3), height: 3.4 },
+        ],
+        openings: [],
+        voids: [
+          {
+            id: 'void-stair',
+            outline: [
+              [3.4, 3.6],
+              [5.6, 3.6],
+              [5.6, 5.9],
+              [3.4, 5.9],
+            ].map(([x, z]) => ({ x, z })),
+          },
+        ],
+      },
+    ],
+  },
+  variant: { schemaVersion: 2, furniture: [], materials: [] },
+};
+const mut2 = (name, expect, fn) => {
+  const d = clone(twoFloors);
+  fn(d);
+  invalid[name] = { expect, document: d };
+};
+mut2('v2-stair-unknown-floor', 'integrity/unknown-floor', (d) => {
+  d.geometry.floors[0].stairs[0].toFloorId = 'floor-9';
+});
+mut2('v2-stair-same-floor', 'integrity/stair-to-same-floor', (d) => {
+  d.geometry.floors[0].stairs[0].toFloorId = 'floor-0';
+});
+mut2('v2-duplicate-beam', 'integrity/duplicate-id', (d) => {
+  d.geometry.floors[1].rooms[0].beams[1].id = 'beam-ridge';
+});
+mut2('v2-ceiling-without-planes', 'schema/minItems', (d) => {
+  d.geometry.floors[0].rooms[0].ceiling.planes = [];
+});
+mut2('v2-skylight-too-big', 'schema/maximum', (d) => {
+  d.geometry.floors[1].rooms[0].skylights[0].width = 9;
+});
+mut2('v2-ceiling-height-in-v2', 'schema/additionalProperties', (d) => {
+  d.geometry.floors[0].rooms[0].ceilingHeight = 2.7;
+});
+
 mkdirSync(join(here, 'valid'), { recursive: true });
 mkdirSync(join(here, 'invalid'), { recursive: true });
 const write = (p, o) => writeFileSync(p, JSON.stringify(o, null, 2) + '\n');
 write(join(here, 'valid', 'three-rooms.json'), threeRooms);
 write(join(here, 'valid', 'minimal.json'), minimal);
 write(join(here, 'valid', 'with-layer.json'), withLayer);
+write(join(here, 'valid', 'v2-two-floors-attic.json'), twoFloors);
 for (const [name, c] of Object.entries(invalid)) write(join(here, 'invalid', `${name}.json`), c);
-console.log(`fixtures: 3 valid, ${Object.keys(invalid).length} invalid`);
+console.log(`fixtures: 4 valid, ${Object.keys(invalid).length} invalid`);
