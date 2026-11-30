@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.0](https://github.com/vincysq96/hometwin/compare/v0.1.0...v0.1.0) (2026-11-30)
+
+
+### Features
+
+* M6 attics, exposed beams, skylights, any room shape, floors and stairs ([734d6a8](https://github.com/vincysq96/hometwin/commit/734d6a81d6ec74b371a2394d761c7e510e3a60ba))
+* M6 attics, exposed beams, skylights, any room shape, floors and stairs ([14084d1](https://github.com/vincysq96/hometwin/commit/14084d1e091870a0711b9025506ad7c078455b22))
+
+
+### Bug Fixes
+
+* **schema:** refresh the generated Python copy of the v2 schema ([54daba7](https://github.com/vincysq96/hometwin/commit/54daba75c7877878ec5e1a559722836989cf5491))
+
 ## 0.1.0 (2026-11-30)
 
 
