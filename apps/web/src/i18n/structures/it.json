@@ -95,5 +95,13 @@
     "addStair": "Aggiungi scala verso {{name}}",
     "newName": "Piano {{n}}",
     "copyName": "{{name}} (copia)"
+  },
+  "editorShell": {
+    "panelsHide": "Nascondi pannelli",
+    "panelsShow": "Mostra pannelli",
+    "cmdGroup": "Editor",
+    "cmdRoom": "Seleziona stanza: {{name}}",
+    "cmdFloor": "Vai al piano: {{name}}",
+    "lookDock": "Impostazioni vista 3D"
   }
 }

@@ -51,13 +51,22 @@ for (const a of materialsOnly ? [] : assets) {
   };
   console.log(`locked ${a.id} (${entries.length} files)`);
 }
-// Surface textures (M4): the 1k diffuse map only; paints need nothing.
+// Surface textures (M4): the 1k diffuse map; M7 adds the roughness and OpenGL normal maps when
+// Poly Haven has them. Paints need nothing.
 for (const m of materials.filter((x) => x.source === 'polyhaven')) {
   const [info, files] = await Promise.all([
     json(`${API}/info/${m.sourceId}`),
     json(`${API}/files/${m.sourceId}`),
   ]);
   const url = files.Diffuse['1k'].jpg.url;
+  const maps = {};
+  for (const [key, name] of [
+    ['Rough', 'rough'],
+    ['nor_gl', 'normal'],
+  ]) {
+    const u = files[key]?.['1k']?.jpg?.url;
+    if (u) maps[name] = { path: u.split('/').pop(), url: u, sha256: await sha256(u) };
+  }
   out.materials[m.id] = {
     sourceId: m.sourceId,
     license: 'CC0-1.0',
@@ -66,6 +75,7 @@ for (const m of materials.filter((x) => x.source === 'polyhaven')) {
     // Real size of the texture in millimetres (Poly Haven "dimensions").
     tileSizeMm: info.dimensions?.[0] ?? null,
     file: { path: url.split('/').pop(), url, sha256: await sha256(url) },
+    maps,
   };
   console.log(`locked material ${m.id}`);
 }

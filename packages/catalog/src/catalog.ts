@@ -59,6 +59,10 @@ export interface CatalogMaterial {
   texture?: string;
   /** Real size of one texture tile in metres. */
   tileSize?: number;
+  /** Roughness map (greyscale), same tile as `texture` (M7, ADR 0018). */
+  roughnessMap?: string;
+  /** Normal map (OpenGL convention), same tile as `texture` (M7, ADR 0018). */
+  normalMap?: string;
   license: (typeof ALLOWED_LICENSES)[number];
   authors: string[];
   sourceUrl?: string;
@@ -265,8 +269,13 @@ export function parseCatalog(data: unknown): Catalog {
     if (!ID.test(m.id) || (kind !== 'floor' && kind !== 'wall')) fail(`material ${m.id}`);
     if (!COLOR.test(m.color)) fail(`material ${m.id}: color`);
     if (!(ALLOWED_LICENSES as readonly string[]).includes(m.license)) fail(`${m.id}: licence`);
-    if (m.texture !== undefined && !/^materials\/[a-z0-9-]+\.webp$/.test(m.texture)) {
-      fail(`material ${m.id}: texture path`);
+    for (const path of [m.texture, m.roughnessMap, m.normalMap]) {
+      if (path !== undefined && !/^materials\/[a-z0-9-]+\.webp$/.test(path)) {
+        fail(`material ${m.id}: texture path`);
+      }
+    }
+    if ((m.roughnessMap !== undefined || m.normalMap !== undefined) && m.texture === undefined) {
+      fail(`material ${m.id}: maps without a texture`);
     }
     if (
       m.texture !== undefined &&

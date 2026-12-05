@@ -7,6 +7,8 @@ import { Link, useParams, useSearchParams } from 'react-router';
 import { useCatalog } from '../editor/catalog';
 import { httpSceneApi, InvalidServerDocument, type SceneApi } from '../editor/persistence';
 import { createCameraLink } from './camera-link';
+import { LookControls, useLookCommands } from './LookControls';
+import { useRegisterCommands } from '../design/commands';
 import { download, exportFileName, exportMetadata } from './export';
 import type { ViewerExports } from './StyledViewer';
 import { surfaceCatalog } from './surfaces';
@@ -159,6 +161,7 @@ export function ComparePage({ api = httpSceneApi }: { api?: SceneApi }) {
   const syncId = useId();
   const [link] = useState(createCameraLink);
   const [synced, setSynced] = useState(true);
+  useRegisterCommands('compare', useLookCommands());
   const ids: [string | undefined, string | undefined] = [
     params.get('a') ?? undefined,
     params.get('b') ?? undefined,
@@ -185,7 +188,12 @@ export function ComparePage({ api = httpSceneApi }: { api?: SceneApi }) {
       <p>
         <Link to={`/homes/${homeId}?variant=${a}`}>← {t('compare.back')}</Link>
       </p>
-      <h1>{t('compare.title')}</h1>
+      <div className="compare-head">
+        <h1>{t('compare.title')}</h1>
+        <div className="look-inline">
+          <LookControls />
+        </div>
+      </div>
       <div className="check-row">
         <input
           id={syncId}

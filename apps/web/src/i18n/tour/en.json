@@ -1,0 +1,15 @@
+{
+  "tour": {
+    "tourTitle_1": "Welcome to HomeTwin",
+    "tourBody_1": "Create a home, then describe its rooms in words or upload photos: HomeTwin builds the plan and the 3D for you.",
+    "tourTitle_2": "Plan and 3D side by side",
+    "tourBody_2": "Draw rooms of any shape, add floors, stairs and furniture. The 3D view cuts the walls so you can look inside every room.",
+    "tourTitle_3": "Everything is one shortcut away",
+    "tourBody_3": "Press Ctrl+K (Cmd+K on a Mac) to search any action, room or page. Change theme from the top bar.",
+    "tourNext": "Next",
+    "tourDone": "Start",
+    "tourSkip": "Skip",
+    "tourLabel": "Getting started",
+    "tourStep": "Step {{n}} of {{total}}"
+  }
+}

@@ -7,8 +7,12 @@ can be undone.
 
 ## 1. Sign in and create a home
 
-Sign in (or register), then **New home** and give it a name. Open it to reach the editor:
-the plan on the left of the centre area, the 3D view on the right, panels on both sides.
+Sign in (or register), then **New home** and give it a name. Each home in **My homes** shows a
+small isometric drawing of its ground floor. A short tour (three cards, **Skip** to close it)
+appears the first time. Open a home to reach the editor: the plan and the 3D view fill the
+window, with the toolbar and the panels floating over them (**Hide panels** gives the whole window
+to the view; on narrow screens the panels stack below). **Demo** shows a furnished sample home
+without signing in.
 
 ## 2. Rooms
 
@@ -73,7 +77,20 @@ Changes save automatically (the toolbar shows "All changes saved"). Undo/redo: t
 or `Ctrl+Z` / `Ctrl+Shift+Z`. Everything in the panels works with the keyboard (`Tab` to move,
 `Enter`/`Space` to activate); walk through the home in 3D with `W A S D` in walk mode.
 
-## 7. Your data
+## 7. Look, themes and commands
+
+- **3D look**: the home is shown as a cut-away "dollhouse". Under the 3D view, **Wall cut** cuts
+  the walls of the current floor at 0.9, 1.2 or 1.6 m, or shows them whole (ceilings and beams
+  show only at full height). **Camera**: isometric (the default) or perspective, and reset.
+  **Quality**: Auto picks one from your graphics card; Fast turns off shadows and ambient
+  occlusion, High sharpens them. These choices are remembered in this browser and apply to every
+  3D view, the PNG export included.
+- **Theme**: the three icons in the top bar choose System, Studio (light) or Glass (dark).
+- **Command palette**: `Ctrl+K` (`Cmd+K` on a Mac) or **Commands** in the top bar. Type a few
+  letters and press `Enter`: pages, theme, language, and in the editor views, cameras, tools,
+  floors, rooms, undo, redo, save and compare.
+
+## 8. Your data
 
 On the home page, **Your data**:
 - **Download my data**: a ZIP with all your homes, variants, photos and estimates.
@@ -84,7 +101,7 @@ On the home page, **Your data**:
 Photos are stored without location or camera metadata. Your administrator may delete old photos
 automatically after a set period; rooms and furniture already in your plan are not affected.
 
-## 8. Limits worth knowing
+## 9. Limits worth knowing
 
 Rooms from photos are rectangular with a flat ceiling; doors, windows, sloped ceilings, beams and
 skylights come from your description or editing. Walls are straight (no curves). The slab between

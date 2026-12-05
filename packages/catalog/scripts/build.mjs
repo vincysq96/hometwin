@@ -211,10 +211,28 @@ for (const m of materialSources) {
     .slice(0, 3)
     .map((c) => Math.round(c.mean).toString(16).padStart(2, '0'))
     .join('');
+  // M7: roughness and normal maps, same size; the normal map keeps its exact values (lossless).
+  const extra = {};
+  for (const [name, field] of [
+    ['rough', 'roughnessMap'],
+    ['normal', 'normalMap'],
+  ]) {
+    const map = locked.maps?.[name];
+    if (!map) continue;
+    const mapSrc = join(cacheDir, 'materials', m.id, map.path);
+    await fetchVerified(map, mapSrc);
+    const out = await sharp(mapSrc)
+      .resize(TEXTURE_PX, TEXTURE_PX, { fit: 'cover' })
+      .webp(name === 'normal' ? { lossless: true } : { quality: 80 })
+      .toBuffer();
+    writeFileSync(join(outDir, 'materials', `${m.id}-${name}.webp`), out);
+    extra[field] = `materials/${m.id}-${name}.webp`;
+  }
   materials.push({
     ...base,
     color: `#${hex}`,
     texture: `materials/${m.id}.webp`,
+    ...extra,
     tileSize: round((locked.tileSizeMm ?? 2000) / 1000),
     authors: locked.authors,
     sourceUrl: locked.sourceUrl,

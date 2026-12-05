@@ -1,11 +1,18 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { useState, type SyntheticEvent } from 'react';
+import { Plus } from 'lucide-react';
+import { lazy, Suspense, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { ApiError } from '../../lib/api';
 import { loginUrl, useSession } from '../auth/session';
 import { AccountData } from './AccountData';
 import { useCreateHome, useHomes } from './homes';
+import { tourDone } from './tour-state';
+
+const Tour = lazy(() => import('./Tour'));
+
+// The thumbnail needs the scene validator: it loads with its own chunk, after the list.
+const HomeThumb = lazy(() => import('./HomeThumb'));
 
 function ErrorNote({ error }: { error: unknown }) {
   const { t } = useTranslation();
@@ -37,6 +44,7 @@ function CreateHomeDialog() {
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
         <button type="button" className="button">
+          <Plus size={16} aria-hidden />
           {t('homes.create')}
         </button>
       </Dialog.Trigger>
@@ -79,6 +87,7 @@ function Landing() {
   const [params] = useSearchParams();
   return (
     <section className="landing">
+      <p className="eyebrow">{t('shell.eyebrow')}</p>
       <h1>{t('auth.landingTitle')}</h1>
       <p>{t('auth.landingBody')}</p>
       {params.get('authError') && (
@@ -114,14 +123,24 @@ export function HomesPage() {
         <CreateHomeDialog />
       </div>
       {homes.isError && <ErrorNote error={homes.error} />}
-      {homes.data?.length === 0 && <p>{t('homes.empty')}</p>}
+      {homes.data?.length === 0 && (
+        <div className="empty-state">
+          <strong>{t('homes.empty')}</strong>
+          <span>{t('shell.emptyBody')}</span>
+        </div>
+      )}
       <ul className="cards">
-        {homes.data?.map((h) => (
-          <li key={h.id} className="card">
-            <h2>
-              <Link to={`/homes/${h.id}`}>{h.name}</Link>
-            </h2>
-            <p>{t('homes.created', { date: fmt.format(new Date(h.createdAt)) })}</p>
+        {homes.data?.map((h, i) => (
+          <li key={h.id} className={`card home-card delay-${String(Math.min(i, 8))}`}>
+            <Suspense fallback={<span className="thumb" aria-hidden />}>
+              <HomeThumb homeId={h.id} />
+            </Suspense>
+            <div className="home-card-body">
+              <h2>
+                <Link to={`/homes/${h.id}`}>{h.name}</Link>
+              </h2>
+              <p>{t('homes.created', { date: fmt.format(new Date(h.createdAt)) })}</p>
+            </div>
           </li>
         ))}
       </ul>
@@ -129,6 +148,11 @@ export function HomesPage() {
         <Link to="/demo">{t('demo.link')}</Link>
       </p>
       <AccountData />
+      {!tourDone() && (
+        <Suspense fallback={null}>
+          <Tour />
+        </Suspense>
+      )}
     </section>
   );
 }

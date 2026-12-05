@@ -36,6 +36,8 @@ No GPL, LGPL or AGPL component is linked into any HomeTwin artefact.
 | i18next, react-i18next, i18next-browser-languagedetector | MIT | i18n (it, en) |
 | get-nonce | MIT | CSP nonce for runtime-injected styles |
 | zustand | MIT | Editor state store (ADR 0009) |
+| @fontsource-variable/inter | OFL-1.1 | Inter variable font, self-hosted (ADR 0019) |
+| lucide-react | ISC | Icons, only the imported ones are bundled (ADR 0019) |
 | ajv (build time only) | MIT | Standalone validator generation |
 | json-schema-to-typescript (build) | MIT | Types from JSON Schema |
 | @hey-api/openapi-ts (build) | MIT | API client generation |

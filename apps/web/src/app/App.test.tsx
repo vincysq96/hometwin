@@ -5,8 +5,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { configureApiClient } from '../lib/api';
 import { App, makeQueryClient } from './App';
 
-// HomeViewer needs WebGL, which jsdom lacks; its pure logic is tested in walls.test.ts.
-vi.mock('../features/viewer/HomeViewer', () => ({
+// The 3D viewer needs WebGL, which jsdom lacks; its pure logic is unit-tested separately.
+vi.mock('../features/viewer/StyledViewer', () => ({
   default: ({ label }: { label: string }) => <div role="img" aria-label={label} />,
 }));
 

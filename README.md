@@ -5,14 +5,15 @@ descriptions, rearrange the furniture and preview it in different interior style
 **The AI proposes, you correct**: every reconstructed element is editable, and your 2D plan is the
 source of truth.
 
-> Status: **v0.1 + M6**. Rooms of any shape from text, drawing or photos; attics with sloped
+> Status: **v0.1 + M7**. Cut-away "dollhouse" 3D views with real-time shadows and ambient
+> occlusion; light and dark themes and a command palette. Rooms of any shape from text, drawing or photos; attics with sloped
 > ceilings, exposed beams and skylights; several floors joined by stairs; furniture from photos; a
 > CC0 catalogue of 28 real-scale models and 15 materials; synchronised 2D/3D editing; variants;
 > 7 declarative styles; side-by-side comparison; PNG/GLB export; self-service data export and
 > account deletion. Security and accessibility reviewed (ASVS L2 self-assessment, OWASP ZAP, axe
 > WCAG 2.2 AA). Reports: [M0](docs/plan/m0-report.md) · [M1](docs/plan/m1-report.md) ·
 > [M2](docs/plan/m2-report.md) · [M3](docs/plan/m3-report.md) · [M4](docs/plan/m4-report.md) ·
-> [M5](docs/plan/m5-report.md) · [M6](docs/plan/m6-report.md).
+> [M5](docs/plan/m5-report.md) · [M6](docs/plan/m6-report.md) · [M7](docs/plan/m7-report.md).
 
 ## Quickstart
 

@@ -265,5 +265,27 @@
     "typeToConfirm": "Scrivi \"{{word}}\" per confermare",
     "deleteForever": "Elimina tutto",
     "deleteFailed": "Impossibile eliminare l'account. Non è stato rimosso nulla; riprova."
+  },
+  "shell": {
+    "nav": "Principale",
+    "navHomes": "Le mie case",
+    "navDemo": "Demo",
+    "theme": "Tema",
+    "theme_system": "Sistema",
+    "theme_studio": "Studio (chiaro)",
+    "theme_glass": "Glass (scuro)",
+    "commands": "Comandi",
+    "commandsHint": "Cerca azioni, stanze e pagine",
+    "commandsEmpty": "Nessun risultato",
+    "commandsLabel": "Palette comandi",
+    "group_go": "Vai a",
+    "group_view": "Vista",
+    "group_account": "Account",
+    "cmd_theme": "Tema: {{name}}",
+    "cmd_language": "Lingua: {{name}}",
+    "cmd_go": "Vai a {{name}}",
+    "cmd_signOut": "Esci",
+    "emptyBody": "Crea una casa, poi descrivi una stanza come “soggiorno 5x4” oppure disegnala sulla pianta.",
+    "eyebrow": "Self-hosted · open source"
   }
 }

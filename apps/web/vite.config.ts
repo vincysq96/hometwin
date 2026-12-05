@@ -19,6 +19,20 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: true,
+    rolldownOptions: {
+      output: {
+        // Stable chunks for the 3D stack, each measured by its own budget (package.json).
+        codeSplitting: {
+          groups: [
+            { name: 'three', test: /node_modules[\/]\.pnpm[\/]three@/ },
+            {
+              name: 'react-three-fiber',
+              test: /node_modules[\/]\.pnpm[\/](@react-three|three-stdlib|three-mesh-bvh|troika|camera-controls|maath|meshline|stats)/,
+            },
+          ],
+        },
+      },
+    },
   },
   test: {
     environment: 'jsdom',

@@ -265,5 +265,27 @@
     "typeToConfirm": "Type \"{{word}}\" to confirm",
     "deleteForever": "Delete everything",
     "deleteFailed": "The account could not be deleted. Nothing was removed; try again."
+  },
+  "shell": {
+    "nav": "Main",
+    "navHomes": "My homes",
+    "navDemo": "Demo",
+    "theme": "Theme",
+    "theme_system": "System",
+    "theme_studio": "Studio (light)",
+    "theme_glass": "Glass (dark)",
+    "commands": "Commands",
+    "commandsHint": "Search actions, rooms and pages",
+    "commandsEmpty": "Nothing found",
+    "commandsLabel": "Command palette",
+    "group_go": "Go to",
+    "group_view": "View",
+    "group_account": "Account",
+    "cmd_theme": "Theme: {{name}}",
+    "cmd_language": "Language: {{name}}",
+    "cmd_go": "Go to {{name}}",
+    "cmd_signOut": "Sign out",
+    "emptyBody": "Create a home, then describe a room like “living room 5x4” or draw it on the plan.",
+    "eyebrow": "Self-hosted · open source"
   }
 }

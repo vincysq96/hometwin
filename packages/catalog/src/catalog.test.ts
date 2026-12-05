@@ -227,7 +227,13 @@ describe('parseCatalog', () => {
     assets: [asset({})],
     materials: [
       ...MATS,
-      material({ id: 'floor-t', texture: 'materials/floor-t.webp', tileSize: 2 }),
+      material({
+        id: 'floor-t',
+        texture: 'materials/floor-t.webp',
+        tileSize: 2,
+        roughnessMap: 'materials/floor-t-rough.webp',
+        normalMap: 'materials/floor-t-normal.webp',
+      }),
     ],
     styles: [style()],
   };
@@ -256,6 +262,28 @@ describe('parseCatalog', () => {
     [
       { ...good, materials: [...MATS, material({ id: 'x-1', texture: '../../etc/passwd' })] },
       /texture path/,
+    ],
+    [
+      {
+        ...good,
+        materials: [
+          ...MATS,
+          material({
+            id: 'x-1',
+            texture: 'materials/x-1.webp',
+            tileSize: 1,
+            normalMap: 'https://evil/n.webp',
+          }),
+        ],
+      },
+      /texture path/,
+    ],
+    [
+      {
+        ...good,
+        materials: [...MATS, material({ id: 'x-1', roughnessMap: 'materials/x-1-rough.webp' })],
+      },
+      /maps without a texture/,
     ],
     [
       { ...good, materials: [...MATS, material({ id: 'x-1', texture: 'materials/x-1.webp' })] },
