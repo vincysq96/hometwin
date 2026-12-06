@@ -22,7 +22,9 @@
     "cancel": "Annulla",
     "created": "Creata il {{date}}",
     "loadError": "Impossibile caricare le tue case.",
-    "open": "Apri"
+    "open": "Apri",
+    "guided": "Inizia con una piantina",
+    "guidedBody": "Parti da un disegno, anche approssimativo, da una descrizione o da foto: ti guido passo passo."
   },
   "demo": {
     "title": "Casa di esempio",
@@ -285,7 +287,6 @@
     "cmd_language": "Lingua: {{name}}",
     "cmd_go": "Vai a {{name}}",
     "cmd_signOut": "Esci",
-    "emptyBody": "Crea una casa, poi descrivi una stanza come “soggiorno 5x4” oppure disegnala sulla pianta.",
     "eyebrow": "Self-hosted · open source"
   }
 }

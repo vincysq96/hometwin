@@ -14,6 +14,30 @@ window, with the toolbar and the panels floating over them (**Hide panels** give
 to the view; on narrow screens the panels stack below). **Demo** shows a furnished sample home
 without signing in.
 
+### Start from a floor plan
+
+**Start from a floor plan** (in **My homes**) asks how you want to start:
+
+- **I have a floor plan**: a photo or scan of a sketch on paper, or an existing plan (JPEG, PNG,
+  WebP or PDF, up to 16 MB; for a PDF the first page is used). Draw one line per wall and leave a
+  gap where a door is. Your server reads the lines; this takes a few seconds.
+- **I'll draw it here**: draw the walls with the mouse, a pen or a finger (**Undo stroke**,
+  **Clear all**), then **I'm done**.
+- **I'll describe it in words**: type the rooms, one per line, as in the "Rooms" panel.
+- **I have photos of the rooms** or **Start from scratch**: the editor opens straight away.
+
+Then **Here is what I understood** shows the plan it read and asks its doubts one at a time,
+highlighting what each one is about: the length of one wall (one measurement sizes everything;
+`3,5` and `3.5` both work), whether a gap is a door, a passage, a window or nothing, the name of
+each room. **Skip** leaves a question for later, **Skip the questions** builds with what it has:
+unnamed rooms get a number, unconfirmed gaps become doors. **Create the home** puts everything on
+the ground floor in one step you can undo, and opens the editor.
+
+If your administrator has enabled it, a box lets you **also send the drawing to an external
+vision model** (Anthropic). It is off unless you tick it, every time, and the page says so before
+the drawing leaves your server. The model reads room names and written measurements too; if it is
+busy or fails, the reading carries on without it and the page tells you.
+
 ## 2. Rooms
 
 - **Describe them** in the "Rooms" panel, in Italian or English, one room per line:
@@ -102,6 +126,10 @@ Photos are stored without location or camera metadata. Your administrator may de
 automatically after a set period; rooms and furniture already in your plan are not affected.
 
 ## 9. Limits worth knowing
+
+Drawings: straight walls only, one floor at a time; without the external model, names and
+measurements written on the paper are not read (you are asked instead). Measured on synthetic
+sketches, about 9 rooms in 10 come out right; always look at the proposal before creating it.
 
 Rooms from photos are rectangular with a flat ceiling; doors, windows, sloped ceilings, beams and
 skylights come from your description or editing. Walls are straight (no curves). The slab between

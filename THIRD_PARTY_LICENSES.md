@@ -38,6 +38,7 @@ No GPL, LGPL or AGPL component is linked into any HomeTwin artefact.
 | zustand | MIT | Editor state store (ADR 0009) |
 | @fontsource-variable/inter | OFL-1.1 | Inter variable font, self-hosted (ADR 0019) |
 | lucide-react | ISC | Icons, only the imported ones are bundled (ADR 0019) |
+| pdfjs-dist | Apache-2.0 | Renders the first page of a PDF floor plan in the browser; loaded only when a PDF is chosen (ADR 0020) |
 | ajv (build time only) | MIT | Standalone validator generation |
 | json-schema-to-typescript (build) | MIT | Types from JSON Schema |
 | @hey-api/openapi-ts (build) | MIT | API client generation |
@@ -72,6 +73,8 @@ except where used (bundle budgets in `apps/web/package.json` are enforced in CI)
 | python-multipart | Apache-2.0 | Multipart upload parsing |
 | numpy | BSD-3-Clause (bundled parts: 0BSD, MIT, Zlib, CC0-1.0) | Geometry (worker) |
 | onnxruntime | MIT | Model inference on CPU (worker); deps flatbuffers (Apache-2.0), protobuf (BSD-3-Clause) |
+| opencv-python-headless | Apache-2.0 (bundled third-party code listed in its `LICENSE-3RD-PARTY.txt`, including FFmpeg under **LGPL-2.1+**) | Reading floor-plan drawings in the worker (ADR 0020). HomeTwin does not use the video module; the FFmpeg library comes unmodified inside the wheel and stays replaceable, as for psycopg below |
+| anthropic | Apache-2.0 | Optional vision model client for drawings, used only when the administrator sets `HOMETWIN_PLAN_MODEL=anthropic` (ADR 0020); deps httpx2, httpcore2 (BSD-3-Clause), jiter, docstring-parser, truststore (MIT) |
 | psycopg, psycopg-binary | **LGPL-3.0-only** | Synchronous PostgreSQL driver for the worker. Used unmodified as a separately installed, replaceable library (imported dynamically, not copied into our code): compatible with distributing HomeTwin under Apache-2.0. Images that ship it must keep its licence text and allow replacing it (it is an ordinary pip package). The binary wheel bundles libpq (PostgreSQL Licence) and OpenSSL (Apache-2.0). |
 | datamodel-code-generator (dev) | MIT | Pydantic generation |
 | pytest, testcontainers, ruff, mypy, pip-audit (dev) | MIT / Apache-2.0 | Tooling (not shipped) |

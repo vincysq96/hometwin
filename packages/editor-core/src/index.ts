@@ -15,3 +15,5 @@ export * from './structures';
 export * from './styles';
 export * from './text-parser';
 export * from './walls';
+export * from './sketch';
+export * from './sketch-graph';

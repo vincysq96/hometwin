@@ -53,6 +53,9 @@ export default defineConfig({
         'src/features/viewer/StyledViewer.tsx',
         'src/features/viewer/SurfaceMeshes.tsx',
         'src/features/viewer/FurnitureModel.tsx',
+        // M7 dollhouse stage and structure meshes: render-only too (their builders are unit tested).
+        'src/features/viewer/ModernStage.tsx',
+        'src/features/viewer/StructureMeshes.tsx',
       ],
       thresholds: { lines: 80, functions: 80, branches: 75, statements: 80 },
     },

@@ -61,6 +61,13 @@ const ROOM_WORDS: [RegExp, RoomType, string][] = [
   [/\b(balcone|terrazzo|terrazza|balcony|terrace)\b/, 'balcony', 'Balcony'],
 ];
 
+/** Room type and English default name for a free label ("Cucina", "camera 2", "WC"). */
+export function roomTypeFromName(label: string): { type: RoomType; name: string } | undefined {
+  const text = label.toLowerCase();
+  const hit = ROOM_WORDS.find(([re]) => re.test(text));
+  return hit ? { type: hit[1], name: hit[2] } : undefined;
+}
+
 const SIDES: [RegExp, Side][] = [
   [/\b(nord|north|n)\b/, 'north'],
   [/\b(sud|south|s)\b/, 'south'],

@@ -22,7 +22,9 @@
     "cancel": "Cancel",
     "created": "Created {{date}}",
     "loadError": "Could not load your homes.",
-    "open": "Open"
+    "open": "Open",
+    "guided": "Start from a floor plan",
+    "guidedBody": "Start from a drawing, however rough, a description or photos: I will guide you step by step."
   },
   "demo": {
     "title": "Sample home",
@@ -285,7 +287,6 @@
     "cmd_language": "Language: {{name}}",
     "cmd_go": "Go to {{name}}",
     "cmd_signOut": "Sign out",
-    "emptyBody": "Create a home, then describe a room like “living room 5x4” or draw it on the plan.",
     "eyebrow": "Self-hosted · open source"
   }
 }

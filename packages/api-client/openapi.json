@@ -44,6 +44,20 @@
         "title": "Body_upload_photo",
         "type": "object"
       },
+      "FeaturesOut": {
+        "properties": {
+          "planModel": {
+            "description": "An external vision model can read drawings (the drawing leaves the server).",
+            "title": "Planmodel",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "planModel"
+        ],
+        "title": "FeaturesOut",
+        "type": "object"
+      },
       "GeometryOut": {
         "properties": {
           "geometry": {
@@ -237,6 +251,28 @@
           "createdAt"
         ],
         "title": "PhotoOut",
+        "type": "object"
+      },
+      "PlanReadingIn": {
+        "additionalProperties": false,
+        "properties": {
+          "photoId": {
+            "description": "The uploaded picture of the drawing",
+            "format": "uuid",
+            "title": "Photoid",
+            "type": "string"
+          },
+          "useModel": {
+            "default": false,
+            "description": "Also ask the optional vision model, when the administrator enabled one.",
+            "title": "Usemodel",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "photoId"
+        ],
+        "title": "PlanReadingIn",
         "type": "object"
       },
       "Problem": {
@@ -1153,6 +1189,68 @@
         ]
       }
     },
+    "/api/v1/features": {
+      "get": {
+        "description": "Optional capabilities of this installation (M8).",
+        "operationId": "features",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeaturesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Features",
+        "tags": [
+          "reconstructions"
+        ]
+      }
+    },
     "/api/v1/homes": {
       "get": {
         "operationId": "list_homes",
@@ -1944,6 +2042,120 @@
         "summary": "Upload Photo",
         "tags": [
           "photos"
+        ]
+      }
+    },
+    "/api/v1/homes/{home_id}/plan-readings": {
+      "post": {
+        "description": "Read a floor-plan drawing (M8). Follow it like a reconstruction (GET or events).",
+        "operationId": "start_plan_reading",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "home_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Home Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanReadingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconstructionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "428": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Required"
+          }
+        },
+        "summary": "Start Plan Reading",
+        "tags": [
+          "reconstructions"
         ]
       }
     },

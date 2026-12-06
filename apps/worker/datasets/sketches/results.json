@@ -1,0 +1,122 @@
+{
+  "measured": "2026-12-05",
+  "note": "Synthetic sketches only. Held-out was run once, after the code was frozen on dev.",
+  "targets": {
+    "fixed": "2026-12-05, before any measurement and before the held-out split was generated",
+    "classicReading": {
+      "roomRecall": {
+        "min": 0.9,
+        "note": "truth rooms matched (IoU >= 0.6), mean over sketches"
+      },
+      "roomPrecision": {
+        "min": 0.9,
+        "note": "proposed rooms that match a truth room"
+      },
+      "cornerErrorMedian": {
+        "max": 0.25,
+        "unit": "m",
+        "note": "matched rooms, after one measurement"
+      },
+      "doorRecall": {
+        "min": 0.7,
+        "note": "truth doors with a proposed opening within 0.6 m"
+      },
+      "openingPrecision": {
+        "min": 0.7,
+        "note": "proposed openings near a truth door"
+      },
+      "areaErrorMedian": {
+        "max": 0.1,
+        "note": "total area, after the one typed measurement"
+      },
+      "questionsMedian": {
+        "max": 8,
+        "note": "questions asked before building"
+      }
+    }
+  },
+  "dev": {
+    "seed": 23,
+    "all": {
+      "sketches": 40,
+      "photos": 20,
+      "roomRecall": 0.935,
+      "roomPrecision": 0.915,
+      "cornerErrorMedian": 0.037,
+      "doorRecall": 0.986,
+      "openingPrecision": 0.704,
+      "areaErrorMedian": 0.001,
+      "areaErrorBeforeMedian": 0.365,
+      "questionsMedian": 7.5,
+      "allRoomsExact": 34
+    },
+    "clean": {
+      "sketches": 20,
+      "photos": 0,
+      "roomRecall": 0.983,
+      "roomPrecision": 0.97,
+      "cornerErrorMedian": 0.004,
+      "doorRecall": 1,
+      "openingPrecision": 0.755,
+      "areaErrorMedian": 0.001,
+      "areaErrorBeforeMedian": 0.351,
+      "questionsMedian": 8,
+      "allRoomsExact": 19
+    },
+    "photos": {
+      "sketches": 20,
+      "photos": 20,
+      "roomRecall": 0.888,
+      "roomPrecision": 0.86,
+      "cornerErrorMedian": 0.146,
+      "doorRecall": 0.971,
+      "openingPrecision": 0.654,
+      "areaErrorMedian": 0.002,
+      "areaErrorBeforeMedian": 0.415,
+      "questionsMedian": 7,
+      "allRoomsExact": 15
+    }
+  },
+  "heldout": {
+    "seed": 71,
+    "all": {
+      "sketches": 40,
+      "photos": 16,
+      "roomRecall": 0.905,
+      "roomPrecision": 0.905,
+      "cornerErrorMedian": 0.034,
+      "doorRecall": 0.925,
+      "openingPrecision": 0.711,
+      "areaErrorMedian": 0.001,
+      "areaErrorBeforeMedian": 0.414,
+      "questionsMedian": 8.5,
+      "allRoomsExact": 29
+    },
+    "clean": {
+      "sketches": 24,
+      "photos": 0,
+      "roomRecall": 0.943,
+      "roomPrecision": 0.924,
+      "cornerErrorMedian": 0.01,
+      "doorRecall": 0.995,
+      "openingPrecision": 0.76,
+      "areaErrorMedian": 0.001,
+      "areaErrorBeforeMedian": 0.399,
+      "questionsMedian": 10,
+      "allRoomsExact": 19
+    },
+    "photos": {
+      "sketches": 16,
+      "photos": 16,
+      "roomRecall": 0.849,
+      "roomPrecision": 0.875,
+      "cornerErrorMedian": 0.222,
+      "doorRecall": 0.81,
+      "openingPrecision": 0.638,
+      "areaErrorMedian": 0.003,
+      "areaErrorBeforeMedian": 0.417,
+      "questionsMedian": 6,
+      "allRoomsExact": 10
+    }
+  }
+}

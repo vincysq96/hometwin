@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { Plus } from 'lucide-react';
+import { Plus, Sparkles } from 'lucide-react';
 import { lazy, Suspense, useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
@@ -43,7 +43,7 @@ function CreateHomeDialog() {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
-        <button type="button" className="button">
+        <button type="button" className="button secondary">
           <Plus size={16} aria-hidden />
           {t('homes.create')}
         </button>
@@ -120,13 +120,23 @@ export function HomesPage() {
     <section>
       <div className="section-head">
         <h1>{t('homes.title')}</h1>
-        <CreateHomeDialog />
+        <div className="actions">
+          <Link to="/start" className="button">
+            <Sparkles size={16} aria-hidden />
+            {t('homes.guided')}
+          </Link>
+          <CreateHomeDialog />
+        </div>
       </div>
       {homes.isError && <ErrorNote error={homes.error} />}
       {homes.data?.length === 0 && (
         <div className="empty-state">
           <strong>{t('homes.empty')}</strong>
-          <span>{t('shell.emptyBody')}</span>
+          <span>{t('homes.guidedBody')}</span>
+          <Link to="/start" className="button">
+            <Sparkles size={16} aria-hidden />
+            {t('homes.guided')}
+          </Link>
         </div>
       )}
       <ul className="cards">

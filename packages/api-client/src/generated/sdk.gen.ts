@@ -34,6 +34,9 @@ import type {
   ExportAccountData,
   ExportAccountErrors,
   ExportAccountResponses,
+  FeaturesData,
+  FeaturesErrors,
+  FeaturesResponses,
   GetGeometryData,
   GetGeometryErrors,
   GetGeometryResponses,
@@ -76,6 +79,9 @@ import type {
   SaveGeometryResponses,
   SessionData,
   SessionResponses,
+  StartPlanReadingData,
+  StartPlanReadingErrors,
+  StartPlanReadingResponses,
   StartReconstructionData,
   StartReconstructionErrors,
   StartReconstructionResponses,
@@ -217,6 +223,19 @@ export const exportAccount = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * Features
+ *
+ * Optional capabilities of this installation (M8).
+ */
+export const features = <ThrowOnError extends boolean = false>(
+  options?: Options<FeaturesData, ThrowOnError>,
+): RequestResult<FeaturesResponses, FeaturesErrors, ThrowOnError> =>
+  (options?.client ?? client).get<FeaturesResponses, FeaturesErrors, ThrowOnError>({
+    url: '/api/v1/features',
+    ...options,
+  });
+
+/**
  * List Homes
  */
 export const listHomes = <ThrowOnError extends boolean = false>(
@@ -333,6 +352,23 @@ export const uploadPhoto = <ThrowOnError extends boolean = false>(
     ...options,
     headers: {
       'Content-Type': null,
+      ...options.headers,
+    },
+  });
+
+/**
+ * Start Plan Reading
+ *
+ * Read a floor-plan drawing (M8). Follow it like a reconstruction (GET or events).
+ */
+export const startPlanReading = <ThrowOnError extends boolean = false>(
+  options: Options<StartPlanReadingData, ThrowOnError>,
+): RequestResult<StartPlanReadingResponses, StartPlanReadingErrors, ThrowOnError> =>
+  (options.client ?? client).post<StartPlanReadingResponses, StartPlanReadingErrors, ThrowOnError>({
+    url: '/api/v1/homes/{home_id}/plan-readings',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
       ...options.headers,
     },
   });

@@ -33,6 +33,18 @@ export type BodyUploadPhoto = {
 };
 
 /**
+ * FeaturesOut
+ */
+export type FeaturesOut = {
+  /**
+   * Planmodel
+   *
+   * An external vision model can read drawings (the drawing leaves the server).
+   */
+  planModel: boolean;
+};
+
+/**
  * GeometryOut
  */
 export type GeometryOut = {
@@ -166,6 +178,24 @@ export type PhotoOut = {
    * Width
    */
   width: number;
+};
+
+/**
+ * PlanReadingIn
+ */
+export type PlanReadingIn = {
+  /**
+   * Photoid
+   *
+   * The uploaded picture of the drawing
+   */
+  photoId: string;
+  /**
+   * Usemodel
+   *
+   * Also ask the optional vision model, when the administrator enabled one.
+   */
+  useModel?: boolean;
 };
 
 /**
@@ -698,6 +728,43 @@ export type ExportAccountResponses = {
 
 export type ExportAccountResponse = ExportAccountResponses[keyof ExportAccountResponses];
 
+export type FeaturesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/v1/features';
+};
+
+export type FeaturesErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Entity
+   */
+  422: Problem;
+};
+
+export type FeaturesError = FeaturesErrors[keyof FeaturesErrors];
+
+export type FeaturesResponses = {
+  /**
+   * Successful Response
+   */
+  200: FeaturesOut;
+};
+
+export type FeaturesResponse = FeaturesResponses[keyof FeaturesResponses];
+
 export type ListHomesData = {
   body?: never;
   path?: never;
@@ -1128,6 +1195,60 @@ export type UploadPhotoResponses = {
 };
 
 export type UploadPhotoResponse = UploadPhotoResponses[keyof UploadPhotoResponses];
+
+export type StartPlanReadingData = {
+  body: PlanReadingIn;
+  path: {
+    /**
+     * Home Id
+     */
+    home_id: string;
+  };
+  query?: never;
+  url: '/api/v1/homes/{home_id}/plan-readings';
+};
+
+export type StartPlanReadingErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Precondition Failed
+   */
+  412: Problem;
+  /**
+   * Unprocessable Entity
+   */
+  422: Problem;
+  /**
+   * Precondition Required
+   */
+  428: Problem;
+};
+
+export type StartPlanReadingError = StartPlanReadingErrors[keyof StartPlanReadingErrors];
+
+export type StartPlanReadingResponses = {
+  /**
+   * Successful Response
+   */
+  202: ReconstructionOut;
+};
+
+export type StartPlanReadingResponse = StartPlanReadingResponses[keyof StartPlanReadingResponses];
 
 export type StartReconstructionData = {
   body: ReconstructionIn;

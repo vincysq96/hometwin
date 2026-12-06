@@ -61,6 +61,9 @@ For a public host, edit the hostnames before the first start (all must match the
 | `HOMETWIN_RATE_LIMIT_PER_MINUTE` / `_AUTH_PER_MINUTE` | 300 / 20 | Per-client limits |
 | `HOMETWIN_CLAMAV_HOST` | unset | Enable antivirus scanning of uploads (clamd INSTREAM, fails closed) |
 | `HOMETWIN_ORT_THREADS` | CPU count | ONNX Runtime threads in the worker |
+| `HOMETWIN_PLAN_MODEL` | `off` | `anthropic` lets users also send a floor-plan drawing to Anthropic's vision model (they are warned and must agree each time). The classic reading always runs on your server. **Decide this with your privacy notice** |
+| `HOMETWIN_PLAN_MODEL_ID` | `claude-opus-5-5` | Model used when `HOMETWIN_PLAN_MODEL=anthropic` |
+| `ANTHROPIC_API_KEY` | unset | Key for the vision model (worker only); without it the reading carries on without the model |
 | `HOMETWIN_ENVIRONMENT` | `production` | `production` disables API docs and the OpenAPI document (the dev compose file sets `development`) |
 
 Secrets (database, Keycloak admin, OIDC client secret, S3 keys) come from `.env` or your secret
