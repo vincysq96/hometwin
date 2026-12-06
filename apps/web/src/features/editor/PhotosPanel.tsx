@@ -1,5 +1,5 @@
 import type { PhotoOut } from '@hometwin/api-client';
-import type { CatalogAsset } from '@hometwin/catalog';
+import { assetName, type CatalogAsset } from '@hometwin/catalog';
 import {
   addRoomWithFurniture,
   nextRoomOrigin,
@@ -98,7 +98,7 @@ function FurnitureRow({
   choice: PieceChoice;
   onChange: (c: PieceChoice) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const id = useId();
   const category = t(`categories.${piece.category}`, { defaultValue: piece.category });
   const { ranked, others } = modelOptions(assets, piece);
@@ -124,14 +124,14 @@ function FurnitureRow({
         {ranked.length === 0 && <option value="">{t('photos.furnitureNoModel')}</option>}
         {ranked.map((a) => (
           <option key={a.id} value={a.id}>
-            {a.name}
+            {assetName(a, i18n.language)}
           </option>
         ))}
         {others.map(([cat, list]) => (
           <optgroup key={cat} label={t(`categories.${cat}`, { defaultValue: cat })}>
             {list.map((a) => (
               <option key={a.id} value={a.id}>
-                {a.name}
+                {assetName(a, i18n.language)}
               </option>
             ))}
           </optgroup>

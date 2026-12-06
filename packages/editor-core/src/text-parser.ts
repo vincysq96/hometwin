@@ -13,6 +13,8 @@ export type Side = 'north' | 'south' | 'east' | 'west';
 
 export interface ParsedOpening {
   kind: 'door' | 'window';
+  /** "portafinestra": a window down to the floor (M9). */
+  french?: true;
   side: Side;
   width?: number;
   height?: number;
@@ -137,7 +139,11 @@ function parseOpenings(part: string, warnings: string[]): ParsedOpening[] {
   const heightMatch = new RegExp(
     String.raw`\b(?:alt[ao]|high|tall|height)\s*(?:di\s*)?${NUM}${UNIT}`,
   ).exec(part);
-  const opening: ParsedOpening = { kind, side };
+  const opening: ParsedOpening = {
+    kind,
+    ...(/^(portafinestr|porta-finestra)/.test(word) ? { french: true as const } : {}),
+    side,
+  };
   if (widthMatch?.[1]) {
     const w = toMetres(
       widthMatch[1],

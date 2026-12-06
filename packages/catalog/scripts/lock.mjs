@@ -27,11 +27,19 @@ async function sha256(url) {
 }
 
 // --materials: refresh only the surface materials and keep the furniture entries as they are.
+// --refresh: re-resolve every model; by default only models missing from the lockfile are
+// resolved (M9), so existing pins never move by accident. Procedural pieces need no lock.
 const materialsOnly = process.argv.includes('--materials');
+const refresh = process.argv.includes('--refresh');
+const previous = JSON.parse(readFileSync(join(root, 'catalog.lock.json'), 'utf8'));
 const out = materialsOnly
-  ? { ...JSON.parse(readFileSync(join(root, 'catalog.lock.json'), 'utf8')), materials: {} }
-  : { version: 1, resolution: '1k', assets: {}, materials: {} };
-for (const a of materialsOnly ? [] : assets) {
+  ? { ...previous, materials: {} }
+  : { version: 1, resolution: '1k', assets: {}, materials: refresh ? {} : previous.materials };
+for (const a of materialsOnly ? [] : assets.filter((x) => x.source === 'polyhaven')) {
+  if (!refresh && previous.assets[a.id]?.sourceId === a.sourceId) {
+    out.assets[a.id] = previous.assets[a.id];
+    continue;
+  }
   const [info, files] = await Promise.all([
     json(`${API}/info/${a.sourceId}`),
     json(`${API}/files/${a.sourceId}`),
@@ -53,7 +61,7 @@ for (const a of materialsOnly ? [] : assets) {
 }
 // Surface textures (M4): the 1k diffuse map; M7 adds the roughness and OpenGL normal maps when
 // Poly Haven has them. Paints need nothing.
-for (const m of materials.filter((x) => x.source === 'polyhaven')) {
+for (const m of materials.filter((x) => x.source === 'polyhaven' && (materialsOnly || refresh))) {
   const [info, files] = await Promise.all([
     json(`${API}/info/${m.sourceId}`),
     json(`${API}/files/${m.sourceId}`),

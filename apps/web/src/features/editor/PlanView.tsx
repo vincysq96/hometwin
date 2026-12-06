@@ -9,9 +9,11 @@ import {
   stairGeometry,
   stairRise,
   polygonArea,
+  isFrenchWindow,
   pointAlongWall,
   roomAt,
   snapPointToGrid,
+  snapToNeighbour,
   snapToWall,
   updateFurniture,
   wallLength,
@@ -110,7 +112,7 @@ function OpeningMark({ wall, opening }: { wall: Wall; opening: Opening }) {
   const a = pointAlongWall(wall, opening.offset);
   const b = pointAlongWall(wall, opening.offset + opening.width);
   if (opening.kind === 'window') {
-    return (
+    const pane = (
       <line
         x1={a.x}
         y1={a.z}
@@ -119,6 +121,30 @@ function OpeningMark({ wall, opening }: { wall: Wall; opening: Opening }) {
         className="plan-window"
         strokeWidth={wall.thickness * 0.4}
       />
+    );
+    if (!isFrenchWindow(opening)) return pane;
+    // French window (M9): the glass line plus two leaves swinging into the room.
+    const n = wallNormal(wall);
+    const half = opening.width / 2;
+    const mid = pointAlongWall(wall, opening.offset + half);
+    const leaf = (hinge: P2, side: 1 | -1) => {
+      const tip = { x: hinge.x + n.x * half, z: hinge.z + n.z * half };
+      const sweep = side * (n.x * (b.z - a.z) - n.z * (b.x - a.x)) > 0 ? 0 : 1;
+      return (
+        <>
+          <line x1={hinge.x} y1={hinge.z} x2={tip.x} y2={tip.z} />
+          <path d={`M ${tip.x} ${tip.z} A ${half} ${half} 0 0 ${sweep} ${mid.x} ${mid.z}`} />
+        </>
+      );
+    };
+    return (
+      <g className="plan-french-window" data-testid="french-window">
+        {pane}
+        <g className="plan-door">
+          {leaf(a, 1)}
+          {leaf(b, -1)}
+        </g>
+      </g>
     );
   }
   // Door: quarter arc from the hinge (near edge) into the room side of the wall normal.
@@ -381,6 +407,12 @@ export function PlanView({ labelFor }: { labelFor: (item: FurnitureItem) => stri
       if (snap) {
         target = snap.position;
         rotationY = snap.rotationY;
+        // Kitchen runs: side by side with a neighbour on the same wall (M9).
+        const side = snapToNeighbour(
+          { ...item, rotationY, position: { ...item.position, x: target.x, z: target.z } },
+          state.history.present.variant.furniture.filter((f) => f.floorId === item.floorId),
+        );
+        if (side) target = side;
       }
     }
     const roomId = roomAt(state.history.present, floor.id, target);

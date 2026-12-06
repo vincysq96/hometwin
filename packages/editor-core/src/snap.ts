@@ -50,3 +50,40 @@ export function snapToWall(
   const { gap: _gap, ...snap } = best;
   return snap;
 }
+
+/**
+ * Kitchen runs (M9): once a piece is against a wall, slides it along that wall so its side is
+ * flush with a neighbour's side when the gap between them is within `threshold`. Neighbours are
+ * pieces with the same yaw whose backs are on the same line; returns the snapped position.
+ */
+export function snapToNeighbour(
+  item: Pick<FurnitureItem, 'id' | 'position' | 'rotationY' | 'dimensions' | 'scale'>,
+  others: readonly Pick<FurnitureItem, 'id' | 'position' | 'rotationY' | 'dimensions' | 'scale'>[],
+  threshold = 0.1,
+): P2 | undefined {
+  const along = { x: Math.cos(item.rotationY), z: -Math.sin(item.rotationY) }; // local +X
+  const across = { x: Math.sin(item.rotationY), z: Math.cos(item.rotationY) }; // local +Z (front)
+  const p: P2 = { x: item.position.x, z: item.position.z };
+  const half = (item.dimensions.x * item.scale.x) / 2;
+  const back = dot(p, across) - (item.dimensions.z * item.scale.z) / 2;
+  let best: { shift: number } | undefined;
+  for (const o of others) {
+    if (o.id === item.id) continue;
+    const dyaw = Math.abs(
+      Math.atan2(Math.sin(o.rotationY - item.rotationY), Math.cos(o.rotationY - item.rotationY)),
+    );
+    if (dyaw > 1e-3) continue;
+    const q: P2 = { x: o.position.x, z: o.position.z };
+    const oBack = dot(q, across) - (o.dimensions.z * o.scale.z) / 2;
+    if (Math.abs(oBack - back) > 0.02) continue;
+    const oHalf = (o.dimensions.x * o.scale.x) / 2;
+    const d = dot(sub(q, p), along); // neighbour centre along the run
+    // Shift that makes the facing sides touch: to the neighbour's left or right side.
+    const shift = d > 0 ? d - oHalf - half : d + oHalf + half;
+    if (Math.abs(shift) > threshold) continue;
+    if (!best || Math.abs(shift) < Math.abs(best.shift)) best = { shift };
+  }
+  if (!best) return undefined;
+  const moved = add(p, scale(along, best.shift));
+  return { x: mm(moved.x), z: mm(moved.z) };
+}

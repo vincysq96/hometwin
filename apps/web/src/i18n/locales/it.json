@@ -146,7 +146,9 @@
     "name": "Nome",
     "type": "Tipo di stanza",
     "ceiling": "Altezza soffitto (m)",
-    "area": "Superficie: {{value}} m²"
+    "area": "Superficie: {{value}} m²",
+    "addFrenchWindow": "Aggiungi porta finestra",
+    "frenchWindow": "Porta finestra"
   },
   "roomTypes": {
     "living": "Soggiorno",
@@ -174,7 +176,21 @@
     "nightstand": "Comodini",
     "cabinet": "Mobili contenitori",
     "shelf": "Librerie e scaffali",
-    "wall-decor": "Decorazioni a parete"
+    "wall-decor": "Decorazioni a parete",
+    "kitchen": "Cucina",
+    "appliance": "Elettrodomestici",
+    "sanitary": "Sanitari",
+    "basin": "Lavabi",
+    "shower": "Docce",
+    "bathtub": "Vasche",
+    "wardrobe": "Armadi",
+    "dresser": "Cassettiere e comò",
+    "entryway": "Ingresso",
+    "media": "TV e multimedia",
+    "rug": "Tappeti",
+    "lamp": "Lampade",
+    "plant": "Piante",
+    "radiator": "Termosifoni"
   },
   "styles": {
     "scandinavian": "Scandinavo",

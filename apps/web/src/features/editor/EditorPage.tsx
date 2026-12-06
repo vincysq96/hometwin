@@ -1,4 +1,4 @@
-import type { CatalogAsset } from '@hometwin/catalog';
+import { assetName, type CatalogAsset } from '@hometwin/catalog';
 import { randomIds } from '@hometwin/editor-core';
 import type { FurnitureItem } from '@hometwin/scene-schema';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -109,13 +109,16 @@ function Workspace({
   onCompare?: () => void;
   assets: readonly CatalogAsset[];
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const store = useEditorStore();
   const view = useEditor((s) => s.view);
   const byId = useMemo(() => new Map(assets.map((a) => [a.id, a])), [assets]);
   const labelFor = useCallback(
-    (item: FurnitureItem) => item.label ?? byId.get(item.assetId)?.name ?? item.assetId,
-    [byId],
+    (item: FurnitureItem) => {
+      const asset = byId.get(item.assetId);
+      return item.label ?? (asset ? assetName(asset, i18n.language) : item.assetId);
+    },
+    [byId, i18n.language],
   );
 
   const [panelsHidden, setPanelsHidden] = useState(false);

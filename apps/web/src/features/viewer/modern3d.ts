@@ -1,4 +1,4 @@
-import { wallLength } from '@hometwin/editor-core';
+import { isFrenchWindow, wallLength } from '@hometwin/editor-core';
 import type { Floor, Opening, Wall } from '@hometwin/scene-schema';
 import type { WallPrism } from './structure3d';
 
@@ -166,8 +166,15 @@ export function openingParts(wall: Wall, o: Opening, cut?: number): OpeningParts
     if (w > 1)
       parts.frame.push(box('m', midU, bottom + h / 2, f * 0.8, h - 2 * f, FRAME.depth * 0.8));
     parts.glass.push(box('glass', midU, bottom + h / 2, w - 2 * f, h - 2 * f, FRAME.glass));
-    const sillDepth = wall.thickness + 0.06;
-    parts.sill.push(box('sill', midU, bottom - FRAME.sill / 2, w + 0.08, FRAME.sill, sillDepth));
+    if (isFrenchWindow(o)) {
+      // French window (M9): a flush threshold instead of a sill below the floor, and a
+      // horizontal rail at hand height across both leaves.
+      parts.sill.push(box('threshold', midU, 0.005, w, 0.01, wall.thickness));
+      parts.frame.push(box('rail', midU, bottom + 0.9, w - 2 * f, f * 0.8, FRAME.depth * 0.8));
+    } else {
+      const sillDepth = wall.thickness + 0.06;
+      parts.sill.push(box('sill', midU, bottom - FRAME.sill / 2, w + 0.08, FRAME.sill, sillDepth));
+    }
   } else if (o.kind === 'door') {
     // A closed leaf, flush with the frame.
     parts.leaf.push(box('leaf', midU, bottom + (h - f) / 2, w - 2 * f, h - f, FRAME.leaf));

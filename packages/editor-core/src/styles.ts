@@ -19,8 +19,13 @@ export interface StyleAsset {
   category: string;
   styles: readonly string[];
   placement?: 'floor' | 'wall';
+  /** Pieces of the same type in different finishes (M9); defaults to the category. */
+  group?: string;
+  names?: { it?: string };
   dimensions: { x: number; y: number; z: number };
 }
+
+const groupOf = (a: Pick<StyleAsset, 'group' | 'category'>) => a.group ?? a.category;
 
 export interface StyleSwap {
   itemId: string;
@@ -42,7 +47,8 @@ const sizeCost = (a: StyleAsset['dimensions'], b: StyleAsset['dimensions']) =>
   Math.abs(Math.log(a.x / b.x)) + 0.5 * Math.abs(Math.log(a.y / b.y));
 
 /**
- * Best replacement for a piece: same category and placement, carrying one of the style's tags;
+ * Best replacement for a piece: same category, type (group: a base unit stays a base unit, a
+ * gaming chair never becomes a dining chair) and placement, carrying one of the style's tags;
  * the earlier the tag in the style's list the better, then the closest width and height.
  */
 export function styleReplacement<A extends StyleAsset>(
@@ -59,6 +65,7 @@ export function styleReplacement<A extends StyleAsset>(
     .filter(
       (a) =>
         a.category === current.category &&
+        groupOf(a) === groupOf(current) &&
         (a.placement ?? 'floor') === (current.placement ?? 'floor') &&
         rank(a) < Infinity,
     )
@@ -138,9 +145,14 @@ export function applyStyle(plan: StylePlan, assets: readonly StyleAsset[]): Comm
             const from = swap && byId.get(swap.from);
             const to = swap && byId.get(swap.to);
             if (!to) return item;
-            // Keep a label the user typed; a label equal to the old model's name follows the model.
+            // Keep a label the user typed; a label equal to the old model's name follows the
+            // model, in the same language.
             const label =
-              item.label === undefined || item.label === from?.name ? to.name : item.label;
+              item.label === undefined || item.label === from?.name
+                ? to.name
+                : from?.names?.it !== undefined && item.label === from.names.it
+                  ? (to.names?.it ?? to.name)
+                  : item.label;
             return { ...item, assetId: to.id, dimensions: { ...to.dimensions }, label };
           }),
         },

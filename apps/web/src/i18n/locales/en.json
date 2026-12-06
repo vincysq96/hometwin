@@ -146,7 +146,9 @@
     "name": "Name",
     "type": "Room type",
     "ceiling": "Ceiling height (m)",
-    "area": "Area: {{value}} m²"
+    "area": "Area: {{value}} m²",
+    "addFrenchWindow": "Add French window",
+    "frenchWindow": "French window"
   },
   "roomTypes": {
     "living": "Living room",
@@ -174,7 +176,21 @@
     "nightstand": "Nightstands",
     "cabinet": "Cabinets",
     "shelf": "Shelves",
-    "wall-decor": "Wall decor"
+    "wall-decor": "Wall decor",
+    "kitchen": "Kitchen",
+    "appliance": "Appliances",
+    "sanitary": "Toilets and bidets",
+    "basin": "Basins",
+    "shower": "Showers",
+    "bathtub": "Bathtubs",
+    "wardrobe": "Wardrobes",
+    "dresser": "Chests and dressers",
+    "entryway": "Entrance",
+    "media": "TV and media",
+    "rug": "Rugs",
+    "lamp": "Lamps",
+    "plant": "Plants",
+    "radiator": "Radiators"
   },
   "styles": {
     "scandinavian": "Scandinavian",

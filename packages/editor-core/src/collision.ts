@@ -103,8 +103,35 @@ function ceilingClash(
   return top > low + 1e-3 ? room.id : undefined;
 }
 
+/** Pieces thinner than this are floor coverings (rugs): furniture stands on them (M9). */
+export const FLOOR_COVERING_HEIGHT = 0.03;
+
+/** Bottom and top of a piece above its floor. */
+export function verticalExtent(item: Pick<FurnitureItem, 'position' | 'dimensions' | 'scale'>): {
+  bottom: number;
+  top: number;
+} {
+  return { bottom: item.position.y, top: item.position.y + item.dimensions.y * item.scale.y };
+}
+
+/**
+ * Whether two pieces can occupy the same spot on the plan: one above the other (a wall unit over
+ * a base unit, a hood over the hob), or one of them a rug.
+ */
+export function stacksWith(
+  a: Pick<FurnitureItem, 'position' | 'dimensions' | 'scale'>,
+  b: Pick<FurnitureItem, 'position' | 'dimensions' | 'scale'>,
+  tolerance = 1e-3,
+): boolean {
+  const ea = verticalExtent(a);
+  const eb = verticalExtent(b);
+  if (ea.top - ea.bottom < FLOOR_COVERING_HEIGHT || eb.top - eb.bottom < FLOOR_COVERING_HEIGHT)
+    return true;
+  return Math.min(ea.top, eb.top) - Math.max(ea.bottom, eb.bottom) <= tolerance;
+}
+
 /** All furniture/furniture and furniture/wall overlaps on the same floor, and furniture taller
- *  than the ceiling above it (attics). */
+ *  than the ceiling above it (attics). Pieces collide only if they also overlap in height. */
 export function findCollisions(scene: HomeScene): Collision[] {
   const out: Collision[] = [];
   const items = scene.variant.furniture;
@@ -113,7 +140,7 @@ export function findCollisions(scene: HomeScene): Collision[] {
     const oa = furnitureObb(a);
     for (let j = i + 1; j < items.length; j++) {
       const b = items[j] as FurnitureItem;
-      if (a.floorId === b.floorId && obbIntersects(oa, furnitureObb(b))) {
+      if (a.floorId === b.floorId && !stacksWith(a, b) && obbIntersects(oa, furnitureObb(b))) {
         out.push({ a: a.id, b: b.id, kind: 'furniture' });
       }
     }

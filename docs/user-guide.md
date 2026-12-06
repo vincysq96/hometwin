@@ -50,6 +50,9 @@ busy or fails, the reading carries on without it and the page tells you.
 - **Change a room's shape**: select the room, drag a corner (corners shared with other rooms move
   together), click **+** on a side to add a corner, double-click a corner to remove it.
 - **Draw walls** with the wall tool (click the start and end points; Esc cancels).
+- **French windows**: select a wall and click **Add French window** (1.2 × 2.2 m, down to the
+  floor), or write `portafinestra` in a room description. In Properties an opening can be turned
+  into a door, window, French window or passage.
 - **From photos** ("Room from photos"): stand near the middle of the room, phone upright, wide
   (0.5x) lens; one photo per wall, starting with the wall at the top of your plan, then turning to
   your right. Type one known measurement (e.g. `altezza 2,70`) to get metres. Check the proposed
@@ -78,9 +81,19 @@ busy or fails, the reading carries on without it and the page tells you.
 
 ## 4. Furniture
 
-- **Catalogue**: search, filter by category or style, **Add**. Select a room first and the piece
-  lands in it. Move with the mouse or the arrow keys, rotate with `R`, snap to the nearest wall.
-  Pieces that overlap are outlined in red.
+- **Catalogue**: search (in Italian or English), filter by category or style, **Add**. Select a
+  room first and the piece lands in it. Move with the mouse or the arrow keys, rotate with `R`,
+  snap to the nearest wall. Pieces that overlap are outlined in red; pieces at different heights
+  (a wall unit over a base unit, a hood over the hob) and rugs do not count as overlapping.
+- **What is in it**: kitchen units in four finishes (white, oak, anthracite, cream: base, drawers,
+  sink, hob, corner, dishwasher, wall units, oven and fridge columns, pantry, island) and hoods;
+  fridges, dishwasher, washer, dryer; toilets, bidet, washbasins, vanity units, showers, straight
+  and corner bathtubs, towel radiator; beds, wardrobes, chests, dressers, shoe cabinet, coat
+  stand; sofas, TV units, television, bookcases, rugs, lamps, plants, desks, office and gaming
+  chairs, tables and kitchen chairs.
+- **Kitchen runs**: drag a unit against a wall, next to another unit on the same wall: it snaps
+  side by side. Wall units and hoods are placed at their usual height (1.45 m, 1.55 m) and can be
+  raised or lowered in Properties.
 - **From photos**: tick "Also look for furniture" before estimating. The proposal lists what was
   found with its confidence and the photo it came from; tick what to keep and pick the catalogue
   model (any model, if the guess is wrong). Room and pieces are added in one step.
@@ -135,4 +148,7 @@ Rooms from photos are rectangular with a flat ceiling; doors, windows, sloped ce
 skylights come from your description or editing. Walls are straight (no curves). The slab between
 floors is not drawn.
 Furniture recognition knows the catalogue's 12 floor categories and can confuse look-alikes
-(armchair vs sofa). The catalogue has 28 models, so some styles cannot restyle every piece.
+(armchair vs sofa); it does not know kitchen units, appliances or bathroom pieces yet. Styles swap
+a piece only for one of the same kind (a base unit for a base unit), so some pieces keep their
+look. Pieces stand on the floor or hang on a wall: a lamp cannot be put on a table. Generated
+pieces have fixed standard sizes.

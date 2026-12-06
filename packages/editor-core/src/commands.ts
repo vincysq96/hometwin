@@ -211,6 +211,15 @@ export const OPENING_DEFAULTS: Record<
   passage: { width: 0.9, height: 2.1, sillHeight: 0 },
 };
 
+/**
+ * French window ("porta finestra", M9, ADR 0021): a window down to the floor. No schema change,
+ * it is a window with a sill under 5 cm; the 2D and 3D views draw it as a glazed door.
+ */
+export const FRENCH_WINDOW = { width: 1.2, height: 2.2, sillHeight: 0 } as const;
+
+export const isFrenchWindow = (o: Pick<Opening, 'kind' | 'sillHeight'>): boolean =>
+  o.kind === 'window' && o.sillHeight < 0.05;
+
 export function addOpening(spec: OpeningSpec, created?: (id: string) => void): Command {
   return {
     label: `Add ${spec.kind}`,
