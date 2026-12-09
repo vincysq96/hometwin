@@ -18,6 +18,9 @@ export interface AssetLike {
   name: string;
   category: string;
   dimensions: { x: number; y: number; z: number };
+  /** Mounting height above the floor (wall units, radiators, televisions; M10). */
+  elevation?: number;
+  names?: { it?: string };
 }
 
 /**
@@ -111,7 +114,7 @@ export function addRoomWithFurniture(spec: RoomWithFurnitureSpec): Command {
           floorId: spec.floorId,
           roomId,
           label: asset.name,
-          position: { x: spec.origin.x + p.x, y: 0, z: spec.origin.z + p.z },
+          position: { x: spec.origin.x + p.x, y: asset.elevation ?? 0, z: spec.origin.z + p.z },
           rotationY: piece.rotationY,
           dimensions: asset.dimensions,
           provenance: { source: 'ai', confidence: piece.confidence, reviewed: true },

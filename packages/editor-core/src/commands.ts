@@ -10,6 +10,7 @@ import type {
 import { applyPreset, flatCeiling } from './ceiling';
 import { mm, normalizeAngle, rectangle, roundP, type P2 } from './geometry';
 import type { IdGenerator } from './ids';
+import { fitOpening } from './openings';
 
 /**
  * A user action. Commands are pure: they return a new scene and never mutate their input.
@@ -227,9 +228,13 @@ export function addOpening(spec: OpeningSpec, created?: (id: string) => void): C
       const floor = floorOfWall(scene, spec.wallId);
       const id = ids();
       created?.(id);
+      // Fitted under the wall top, which follows sloped ceilings (M10).
       return mapFloor(scene, floor.id, (f) => ({
         ...f,
-        openings: [...f.openings, { ...spec, offset: mm(spec.offset), id, provenance: manual }],
+        openings: [
+          ...f.openings,
+          fitOpening(f, { ...spec, offset: mm(spec.offset), id, provenance: manual }),
+        ],
       }));
     },
   };
@@ -248,7 +253,9 @@ export function updateOpening(
       if (!floor) throw new CommandError(`Unknown opening "${openingId}"`);
       return mapFloor(scene, floor.id, (f) => ({
         ...f,
-        openings: f.openings.map((o) => (o.id === openingId ? { ...o, ...patch } : o)),
+        openings: f.openings.map((o) =>
+          o.id === openingId ? fitOpening(f, { ...o, ...patch }) : o,
+        ),
       }));
     },
   };

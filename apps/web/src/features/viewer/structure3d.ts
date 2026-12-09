@@ -2,6 +2,8 @@ import {
   ceilingRegion,
   centroid,
   pointInPolygon,
+  roofFaces,
+  type RoofFace,
   wallHeightAt,
   wallPieces,
   wallTopProfile,
@@ -221,4 +223,49 @@ export function stairBoxes(geometry: HomeGeometry, floor: Floor, stair: Stair) {
     rotationY: -b.rotationY,
     size: [b.size.x, b.size.y, b.size.z] as [number, number, number],
   }));
+}
+
+/**
+ * A roof slab (M10) as one closed solid: the underside on the ceiling plane, the top `thickness`
+ * above it, and the edges (eaves and verges) closing them.
+ */
+export function roofSolid(face: RoofFace, elevation: number): Surface | undefined {
+  const under = (p: P2) => elevation + face.plane.a * p.x + face.plane.b * p.z + face.plane.c;
+  const bottom = triangulate(`${face.key}-under`, face.outline, [], under, 'down');
+  const top = triangulate(
+    `${face.key}-top`,
+    face.outline,
+    [],
+    (p) => under(p) + face.thickness,
+    'up',
+  );
+  if (!bottom || !top) return undefined;
+  const positions = [...bottom.positions, ...top.positions];
+  const indices = [...bottom.indices, ...top.indices.map((i) => i + bottom.positions.length / 3)];
+  const n = face.outline.length;
+  face.outline.forEach((a, i) => {
+    const b = face.outline[(i + 1) % n] as P2;
+    const base = positions.length / 3;
+    positions.push(
+      a.x,
+      under(a),
+      a.z,
+      b.x,
+      under(b),
+      b.z,
+      b.x,
+      under(b) + face.thickness,
+      b.z,
+      a.x,
+      under(a) + face.thickness,
+      a.z,
+    );
+    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  });
+  return { key: face.key, positions, indices };
+}
+
+/** The roof slabs over the floor's attic rooms (none on flat-ceiling rooms or covered ones). */
+export function roofSurfaces(geometry: HomeGeometry, floor: Floor): Surface[] {
+  return roofFaces(geometry, floor).flatMap((f) => roofSolid(f, floor.elevation) ?? []);
 }

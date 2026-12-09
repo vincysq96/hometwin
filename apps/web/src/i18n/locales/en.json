@@ -75,14 +75,14 @@
     "newVariantName": "{{name}} copy",
     "plan": "Floor plan",
     "planHelp": "Click to select. Drag furniture to move it. Mouse wheel zooms, drag empty space to pan.",
-    "wallToolHelp": "Click the start and end points of the wall. Esc cancels.",
+    "wallToolHelp": "Click the start and end points of the wall; it snaps to corners, walls and right angles (hold Alt to place freely). Esc cancels.",
     "scene3d": "3D view of the home",
     "loading3d": "Loading 3D view…",
     "collisions_one": "{{count}} item overlaps something",
     "collisions_other": "{{count}} items overlap something",
     "shortcuts": "Keyboard: arrows move (Shift = 1 cm), R / Shift+R rotate 15°, Ctrl+D duplicate, Delete removes, Ctrl+Z / Ctrl+Shift+Z undo / redo, Esc deselects.",
     "roomTool": "Draw room",
-    "roomToolHelp": "Click the corners of the room; click the first corner or press Enter to close, Esc to cancel.",
+    "roomToolHelp": "Click the corners of the room; they snap to corners, walls and right angles (hold Alt to place freely). Click the first corner or press Enter to close, Esc to cancel.",
     "cornersHelp": "Drag a corner to move it (shared corners move together). Click + on a side to add a corner; double-click a corner to remove it.",
     "newRoomName": "Room {{n}}",
     "roomToolInvalid": "That shape is not valid (sides crossing, or too small). Keep clicking corners, or press Esc to start again."
@@ -148,7 +148,10 @@
     "ceiling": "Ceiling height (m)",
     "area": "Area: {{value}} m²",
     "addFrenchWindow": "Add French window",
-    "frenchWindow": "French window"
+    "frenchWindow": "French window",
+    "openingLimit": "Under the sloped ceiling the top of the opening can reach {{value}}.",
+    "openingAboveCeiling": "This opening goes above the sloped ceiling: its top can reach {{value}}.",
+    "fitOpening": "Fit under the ceiling"
   },
   "roomTypes": {
     "living": "Living room",

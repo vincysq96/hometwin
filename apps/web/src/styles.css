@@ -1262,6 +1262,20 @@ label.checkbox,
   stroke-width: 0.1;
   stroke-dasharray: 0.2 0.1;
 }
+/* Drawing snaps (M10): right-angle guides and the corner or wall point caught. */
+.plan-snap-guide {
+  stroke: var(--plan-select);
+  stroke-width: 0.03;
+  stroke-dasharray: 0.08 0.08;
+  opacity: 0.8;
+  pointer-events: none;
+}
+.plan-snap-point {
+  fill: none;
+  stroke: var(--plan-select);
+  stroke-width: 0.05;
+  pointer-events: none;
+}
 .scene3d {
   height: min(60vh, 34rem);
   border-radius: var(--radius-l);

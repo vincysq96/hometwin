@@ -35,6 +35,7 @@ packages/catalog/.cache/
 # Generated datasets and downloaded models
 apps/worker/datasets/synthetic/out/
 apps/worker/datasets/synthetic/out-furniture/
+apps/worker/datasets/synthetic/out-home/
 apps/worker/.models/
 
 # OWASP ZAP reports (rules.tsv is source)

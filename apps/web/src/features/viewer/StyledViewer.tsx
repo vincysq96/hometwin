@@ -188,6 +188,7 @@ export default function StyledViewer({
                 cut: floor.id === active.id ? cut : undefined,
                 slab: floor.elevation <= lowest + 1e-6 ? PLINTH : SLAB,
                 frames: true,
+                roof: true,
               }}
             />
           ))}

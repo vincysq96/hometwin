@@ -1,5 +1,5 @@
 import type { CatalogAsset } from '@hometwin/catalog';
-import { updateFurniture } from '@hometwin/editor-core';
+import { updateFurniture, walkStep, type WalkState } from '@hometwin/editor-core';
 import type { FurnitureItem } from '@hometwin/scene-schema';
 import {
   KeyboardControls,
@@ -71,14 +71,28 @@ const WALK_KEYS = [
   { name: 'right', keys: ['KeyD', 'ArrowRight'] },
 ];
 
-function Walker({ start, floorY }: { start: [number, number]; floorY: number }) {
+/**
+ * Walk mode (M10): the camera moves on the plan through `walkStep`, which follows stair steps,
+ * changes floor at the top or bottom of a stair (the active floor follows, so the floor above
+ * appears) and stops at walls except through doors.
+ */
+function Walker({
+  start,
+  floorId,
+  floorY,
+}: {
+  start: [number, number];
+  floorId: string;
+  floorY: number;
+}) {
   const camera = useThree((s) => s.camera);
+  const store = useEditorStore();
   const [, get] = useKeyboardControls();
-  const initialised = useRef(false);
+  const walk = useRef<WalkState | null>(null);
   useFrame((_, dt) => {
-    if (!initialised.current) {
+    if (!walk.current) {
+      walk.current = { floorId, position: { x: start[0], z: start[1] }, feet: floorY };
       camera.position.set(start[0], floorY + EYE_HEIGHT, start[1]);
-      initialised.current = true;
     }
     const k = get() as Record<string, boolean>;
     const dir = new Vector3();
@@ -86,12 +100,30 @@ function Walker({ start, floorY }: { start: [number, number]; floorY: number }) 
     dir.y = 0;
     dir.normalize();
     const side = new Vector3(-dir.z, 0, dir.x);
-    const speed = 1.4 * dt;
-    if (k['forward']) camera.position.addScaledVector(dir, speed);
-    if (k['back']) camera.position.addScaledVector(dir, -speed);
-    if (k['right']) camera.position.addScaledVector(side, speed);
-    if (k['left']) camera.position.addScaledVector(side, -speed);
-    camera.position.y = floorY + EYE_HEIGHT;
+    const speed = 1.4 * Math.min(dt, 0.1);
+    const move = new Vector3();
+    if (k['forward']) move.addScaledVector(dir, speed);
+    if (k['back']) move.addScaledVector(dir, -speed);
+    if (k['right']) move.addScaledVector(side, speed);
+    if (k['left']) move.addScaledVector(side, -speed);
+    const state = store.getState();
+    let w = walk.current;
+    if (move.lengthSq() > 0) {
+      const from = w.position;
+      w = walkStep(state.history.present, w, { x: from.x + move.x, z: from.z + move.z });
+      // Slide along a wall when the straight move is blocked.
+      if (w === walk.current)
+        w = walkStep(state.history.present, w, { x: from.x + move.x, z: from.z });
+      if (w === walk.current)
+        w = walkStep(state.history.present, w, { x: from.x, z: from.z + move.z });
+      walk.current = w;
+      if (w.floorId !== state.floorId) state.setFloor(w.floorId);
+    }
+    camera.position.x = w.position.x;
+    camera.position.z = w.position.z;
+    // Eyes follow the ground smoothly (a step is about 18 cm).
+    const target = w.feet + EYE_HEIGHT;
+    camera.position.y += (target - camera.position.y) * Math.min(1, dt * 12);
   });
   return <PointerLockControls />;
 }
@@ -210,6 +242,7 @@ export default function Scene3D() {
               cut: f.id === floor.id ? cut : undefined,
               slab: f.elevation <= lowest + 1e-6 ? PLINTH : SLAB,
               frames: true,
+              roof: true,
             }}
             wallHighlight={(id) => (selection?.id === id ? '#c9d8f5' : undefined)}
             onWallClick={
@@ -237,7 +270,7 @@ export default function Scene3D() {
           ))}
       </group>
       {camera === 'walk' ? (
-        <Walker start={[bounds.cx, bounds.cz]} floorY={floor.elevation} />
+        <Walker start={[bounds.cx, bounds.cz]} floorId={floor.id} floorY={floor.elevation} />
       ) : (
         <OrbitControls
           makeDefault

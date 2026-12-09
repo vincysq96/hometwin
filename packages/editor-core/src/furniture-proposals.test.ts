@@ -143,3 +143,37 @@ describe('addRoomWithFurniture', () => {
     expect(cmd.label).toBe('Add room Hall');
   });
 });
+
+describe('wall pieces from photos (M10)', () => {
+  it('are placed at their catalogue mounting height', () => {
+    const scene = composeScene(emptyGeometry('f0'), emptyVariant());
+    const wallUnit: AssetLike = {
+      id: 'kitchen-wall-60-white',
+      name: 'Wall unit',
+      category: 'kitchen',
+      elevation: 1.45,
+      dimensions: { x: 0.6, y: 0.72, z: 0.35 },
+    };
+    const r = execute(
+      createHistory(scene),
+      addRoomWithFurniture({
+        floorId: 'f0',
+        name: 'Kitchen',
+        type: 'kitchen',
+        origin: { x: 0, z: 0 },
+        width: 4,
+        depth: 3,
+        height: 2.7,
+        proposed: { width: 4, depth: 3 },
+        confidence: 0.7,
+        pieces: [
+          { piece: piece({ category: 'kitchen', position: [1, 0.2] }), asset: wallUnit },
+          { piece: piece(), asset: ASSETS[1] as AssetLike },
+        ],
+      }),
+      { ids: counterIds() },
+    );
+    if (!r.ok) throw new Error(r.error);
+    expect(r.history.present.variant.furniture.map((f) => f.position.y)).toEqual([1.45, 0]);
+  });
+});

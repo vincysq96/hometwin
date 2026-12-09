@@ -246,6 +246,11 @@ function ProposalCard({
  * Photo + text → room proposal (M2). The AI proposes, the user checks and corrects the numbers,
  * then adds the room to the plan as an ordinary undoable command.
  */
+/** Accepted pieces named in the app's language, as pieces added from the catalogue are (M10). */
+export function localisedPieces(pieces: AcceptedPiece[], language: string): AcceptedPiece[] {
+  return pieces.map((x) => ({ ...x, asset: { ...x.asset, name: assetName(x.asset, language) } }));
+}
+
 export function PhotosPanel({
   homeId,
   api = httpReconstructionApi,
@@ -253,7 +258,7 @@ export function PhotosPanel({
   homeId: string;
   api?: ReconstructionApi;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const store = useEditorStore();
   const catalog = useCatalogIndex();
   const textId = useId();
@@ -337,7 +342,7 @@ export function PhotosPanel({
           ...dims,
           proposed: { width: p.width.value, depth: p.depth.value },
           confidence: Math.min(p.width.confidence, p.depth.confidence, p.height.confidence),
-          pieces,
+          pieces: localisedPieces(pieces, i18n.language),
         }),
       )
     ) {

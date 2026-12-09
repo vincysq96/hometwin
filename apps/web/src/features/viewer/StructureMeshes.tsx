@@ -27,6 +27,7 @@ import {
   floorHoles,
   skylightGlass,
   skylightOutline,
+  roofSurfaces,
   stairBoxes,
   stairwellsAbove,
   wallFrame,
@@ -43,6 +44,7 @@ const STAIR_COLOR = '#c9b393';
 // M7 dollhouse look (ADR 0018): charcoal caps and slab sides, warm white frames.
 const CAP_COLOR = '#2f3133';
 const SLAB_COLOR = '#3a3c3f';
+const ROOF_COLOR = '#8c6a5d';
 const FRAME_COLOR = '#f2efe9';
 const LEAF_COLOR = '#e6dfd3';
 
@@ -56,6 +58,8 @@ export interface StructureLook {
   slab?: number | undefined;
   frames?: boolean;
   shadows?: boolean;
+  /** Roofs over the attic rooms (M10); drawn only when the walls are whole. */
+  roof?: boolean;
 }
 
 function useDisposed(value: { dispose(): void }) {
@@ -83,6 +87,16 @@ function CeilingMesh({ surface }: { surface: Surface }) {
   const geometry = useSurfaceGeometry(surface);
   const finish = useFinish(undefined, CEILING_COLOR);
   return <mesh geometry={geometry} material={finish} name="ceiling" />;
+}
+
+function RoofMesh({ surface }: { surface: Surface }) {
+  const geometry = useSurfaceGeometry(surface);
+  const finish = useMemo(
+    () => new MeshStandardMaterial({ color: ROOF_COLOR, roughness: 0.85, side: DoubleSide }),
+    [],
+  );
+  useDisposed(finish);
+  return <mesh geometry={geometry} material={finish} name="roof" />;
 }
 
 function GlassMesh({ surface }: { surface: Surface }) {
@@ -253,6 +267,7 @@ export function FloorStructure({
     () => (floor.stairs ?? []).flatMap((st) => stairBoxes(geometry, floor, st)),
     [geometry, floor],
   );
+  const roofs = useMemo(() => roofSurfaces(geometry, floor), [geometry, floor]);
   const beamFinish = useFinish(undefined, BEAM_COLOR);
   const stairFinish = useFinish(undefined, STAIR_COLOR);
   const capFinish = useColor(CAP_COLOR);
@@ -353,6 +368,7 @@ export function FloorStructure({
           ))}
         </group>
       ))}
+      {look?.roof && inside && roofs.map((s) => <RoofMesh key={s.key} surface={s} />)}
       {stairs.map((b) => (
         <mesh
           key={b.key}

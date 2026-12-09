@@ -1,0 +1,14 @@
+{
+  "fixed": "2026-12-06, before the first measurement (M10 plan)",
+  "dataset": "out-home (profile home, seed 13, 64 rooms: train h00-h31, held-out h32-h63)",
+  "new_categories": ["kitchen", "appliance", "sanitary", "basin", "shower", "bathtub", "wardrobe", "dresser", "entryway", "media", "rug", "lamp", "plant", "radiator"],
+  "home_oracle": {
+    "recall_per_new_category_min": 0.6,
+    "min_pieces_to_judge": 5
+  },
+  "m3_oracle_no_regression": {
+    "precision_min": 0.8,
+    "recall_min": 0.8
+  },
+  "rule": "Tuned on train only. A new category below its recall target on train is removed from the prompt before the held-out run. Held-out run once, after the code is frozen."
+}

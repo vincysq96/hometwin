@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import math
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -33,10 +33,16 @@ STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
 @dataclass(frozen=True, slots=True)
 class Category:
-    id: str  # catalogue category
+    id: str  # detector category (the catalogue category unless `catalog` says otherwise)
     phrase: str  # text prompt for the detector
     size: tuple[float, float, float]  # typical width, depth, height in metres (catalogue-like)
     against_wall: bool  # usually placed with its back to a wall
+    catalog: str = ""  # catalogue category of the proposal (default: id); M10
+    mount: float = 0.0  # height of the piece's bottom above the floor (wall units, TVs); M10
+
+    @property
+    def catalogue(self) -> str:
+        return self.catalog or self.id
 
 
 # Typical sizes are rounded medians of common furniture (and of the CC0 catalogue). The score
@@ -54,8 +60,46 @@ CATEGORIES: tuple[Category, ...] = (
     Category("side-table", "side table", (0.55, 0.45, 0.55), False),
     Category("desk", "desk", (1.4, 0.7, 0.78), True),
     Category("cabinet", "cabinet", (1.6, 0.5, 0.8), True),
+    # M10: the M9 catalogue. Several detector categories can feed one catalogue category (a
+    # kitchen has base units on the floor and wall units at 1.45 m); `mount` places the piece's
+    # bottom edge on the right plane.
+    Category("kitchen", "kitchen counter", (0.6, 0.62, 0.9), True),
+    Category("kitchen-wall", "wall cabinet", (0.6, 0.35, 0.72), True, "kitchen", 1.45),
+    Category("hood", "range hood", (0.9, 0.5, 0.9), True, "kitchen", 1.55),
+    Category("fridge", "refrigerator", (0.6, 0.66, 1.85), True, "appliance"),
+    Category("washer", "washing machine", (0.6, 0.6, 0.85), True, "appliance"),
+    Category("sanitary", "toilet", (0.37, 0.65, 0.8), True),
+    Category("basin", "sink", (0.6, 0.47, 0.9), True),
+    Category("shower", "shower enclosure", (0.9, 0.9, 2.0), True),
+    Category("bathtub", "bathtub", (1.7, 0.7, 0.68), True),
+    Category("wardrobe", "wardrobe", (1.5, 0.6, 2.36), True),
+    Category("dresser", "chest of drawers", (0.9, 0.45, 0.9), True),
+    Category("entryway", "coat rack", (0.5, 0.5, 1.8), False),
+    Category("media", "tv stand", (1.8, 0.42, 0.45), True),
+    Category("tv", "television", (1.23, 0.05, 0.71), True, "media", 1.0),
+    Category("rug", "carpet", (1.6, 2.3, 0.2), False),
+    Category("lamp", "floor lamp", (0.42, 0.42, 1.6), False),
+    Category("plant", "houseplant", (0.6, 0.6, 1.0), False),
+    Category("radiator", "radiator", (0.8, 0.1, 0.6), True, "", 0.12),
 )
 BY_ID = {c.id: c for c in CATEGORIES}
+# M10, tuned on the training half of the synthetic homes (docs/plan/m10-report.md). Categories
+# below their recall target are left out of the prompt; with them in it, the detector reads
+# nightstands and coffee tables as kitchen counters and TV units. Removing them changes what it
+# sees for the rest: fridges, washers and toilets then fall below target too, so their
+# detections are dropped. The definitions stay so the measurement can be repeated.
+NOT_IN_PROMPT = frozenset(
+    {"kitchen", "kitchen-wall", "hood", "basin", "shower", "media", "tv", "rug", "plant"}
+)
+NOT_DETECTED = NOT_IN_PROMPT | {"fridge", "washer", "sanitary"}
+PROMPT = tuple(c for c in CATEGORIES if c.id not in NOT_IN_PROMPT)
+
+
+def proposed(detections: list[Detection]) -> list[Detection]:
+    """The detections that become proposals."""
+    return [d for d in detections if d.category not in NOT_DETECTED]
+
+
 # The detector confuses look-alike categories (an armchair is "a small sofa"). For each detector
 # label, the categories it may really be; the measured size decides among them.
 LOOKALIKES: dict[str, tuple[str, ...]] = {
@@ -67,14 +111,35 @@ LOOKALIKES: dict[str, tuple[str, ...]] = {
     "coffee-table": ("coffee-table", "dining-table", "side-table", "stool"),
     "side-table": ("side-table", "nightstand", "stool", "coffee-table"),
     "desk": ("desk", "dining-table"),
-    "shelf": ("shelf", "cabinet", "nightstand"),
-    "cabinet": ("cabinet", "shelf", "nightstand"),
-    "nightstand": ("nightstand", "cabinet", "side-table"),
+    "shelf": ("shelf", "cabinet", "nightstand", "wardrobe"),
+    "cabinet": ("cabinet", "shelf", "nightstand", "dresser", "wardrobe"),
+    "nightstand": ("nightstand", "cabinet", "side-table", "dresser"),
     "bed": ("bed",),
+    "kitchen": ("kitchen", "dresser", "cabinet", "washer"),
+    "kitchen-wall": ("kitchen-wall", "cabinet"),
+    "hood": ("hood",),
+    "fridge": ("fridge", "wardrobe"),
+    "washer": ("washer", "kitchen"),
+    "sanitary": ("sanitary",),
+    "basin": ("basin",),
+    "shower": ("shower",),
+    "bathtub": ("bathtub",),
+    "wardrobe": ("wardrobe", "cabinet", "shelf", "fridge"),
+    "dresser": ("dresser", "nightstand", "cabinet"),
+    "entryway": ("entryway", "lamp"),
+    "media": ("media", "cabinet", "dresser", "coffee-table"),
+    "tv": ("tv",),
+    "rug": ("rug",),
+    "lamp": ("lamp", "entryway"),
+    "plant": ("plant",),
+    "radiator": ("radiator",),
 }
 SCORE_THRESHOLD = 0.25
 NMS_IOU = 0.6
 MAX_BOX_WIDTH = 0.9  # wider boxes are floor or wall surfaces, not furniture
+MOUNT_APART = 0.5  # metres between bottoms for two proposals not to be the same piece
+UNIT_WIDTH = 0.6  # kitchen unit module
+RUN_MIN = 0.9  # a kitchen box wider than this is a row of units
 WALL_SNAP = 0.45  # metres between a piece's back and a wall to treat it as against that wall
 
 
@@ -143,7 +208,7 @@ def postprocess(
     logits: FloatArray,
     boxes: FloatArray,
     spans: list[tuple[int, int]],
-    categories: tuple[Category, ...] = CATEGORIES,
+    categories: tuple[Category, ...] = PROMPT,
     threshold: float = SCORE_THRESHOLD,
 ) -> list[Detection]:
     """Per query: best phrase (max token probability inside the phrase span), threshold,
@@ -200,9 +265,7 @@ class Detector:
         self._session = ort.InferenceSession(
             str(model_path), opts, providers=["CPUExecutionProvider"]
         )
-        self._ids, self._spans = encode_prompt(
-            [c.phrase for c in CATEGORIES], load_vocab(vocab_path)
-        )
+        self._ids, self._spans = encode_prompt([c.phrase for c in PROMPT], load_vocab(vocab_path))
 
     def detect(self, img: Image.Image) -> list[Detection]:
         n = self._ids.shape[1]
@@ -216,7 +279,7 @@ class Detector:
                 "pixel_mask": np.ones((1, INPUT_SIZE, INPUT_SIZE), dtype=np.int64),
             },
         )
-        return postprocess(logits[0], boxes[0], self._spans, threshold=self.threshold)
+        return postprocess(logits[0], boxes[0], self._spans, PROMPT, self.threshold)
 
 
 def default_detector() -> Detector:
@@ -288,15 +351,17 @@ class FurnitureProposal:
     confidence: float
     photo_index: int
     box: tuple[float, float, float, float]
+    mount: float = 0.0  # height of the bottom above the floor (wall units, hoods, radiators)
 
 
 def _floor_hit(
     u: float, v: float, k: Intrinsics, pitch: float, camera_h: float
 ) -> tuple[float, float] | None:
-    """Pixel → (X right, Z forward) on the floor in metres, camera level frame; None above the
-    horizon or implausibly far."""
+    """Pixel → (X right, Z forward) on the horizontal plane `camera_h` metres below the camera
+    (the floor, or the bottom of a wall-mounted piece; negative when that plane is above the
+    camera), camera level frame; None when the ray does not reach it or is implausibly far."""
     r = level_ray(u, v, k, pitch)
-    if r[1] >= -1e-3:
+    if abs(r[1]) < 1e-3 or (camera_h > 0) != (r[1] < 0):
         return None
     t = camera_h / -r[1]
     x, z = r[0] * t, r[2] * t
@@ -337,9 +402,12 @@ def place(
     pitch = math.radians(pose.pitch_deg)
     x0, y0, x1, y1 = det.box
     bottom = y1 * h_px
-    centre = _floor_hit((x0 + x1) / 2 * w_px, bottom, k, pitch, pose.height)
-    left = _floor_hit(x0 * w_px, bottom, k, pitch, pose.height)
-    right = _floor_hit(x1 * w_px, bottom, k, pitch, pose.height)
+    # The bottom edge lies on the floor, or at the mounting height of wall pieces (M10).
+    mount = BY_ID[det.category].mount if det.category in BY_ID else 0.0
+    below = pose.height - mount
+    centre = _floor_hit((x0 + x1) / 2 * w_px, bottom, k, pitch, below)
+    left = _floor_hit(x0 * w_px, bottom, k, pitch, below)
+    right = _floor_hit(x1 * w_px, bottom, k, pitch, below)
     if centre is None or left is None or right is None:
         return None
     cx, cz = centre
@@ -347,7 +415,7 @@ def place(
     # Height: the top edge at the same horizontal distance as the floor contact.
     top = level_ray((x0 + x1) / 2 * w_px, y0 * h_px, k, pitch)
     rng = math.hypot(cx, cz)
-    measured_height = pose.height + top[1] * rng / max(1e-6, math.hypot(top[0], top[2]))
+    measured_height = below + top[1] * rng / max(1e-6, math.hypot(top[0], top[2]))
     measured_width = min(max(measured_width, 0.2), 4.0)
     measured_height = min(max(measured_height, 0.2), 3.0)
     cat = BY_ID[refine_category(det.category, measured_width, measured_height)]
@@ -387,7 +455,7 @@ def place(
     z = min(max(z, 0.05), room_d - 0.05)
     truncated = x0 < 0.01 or x1 > 0.99 or y1 > 0.99
     return FurnitureProposal(
-        category=cat.id,
+        category=cat.catalogue,
         x=round(x, 3),
         z=round(z, 3),
         rotation_y=round(rot, 4),
@@ -397,14 +465,40 @@ def place(
         confidence=round(det.score * (0.7 if truncated else 1.0), 3),
         photo_index=photo_index,
         box=tuple(round(v, 4) for v in det.box),  # type: ignore[arg-type]
+        mount=cat.mount,
     )
 
 
 def merge(proposals: list[FurnitureProposal]) -> list[FurnitureProposal]:
     """Adjacent photos overlap at their edges: the same piece can be seen twice. Keep the most
-    confident proposal among those closer than half the larger width (plus 0.3 m)."""
+    confident proposal among those closer than half the larger width (plus 0.3 m). Pieces at
+    different heights (a wall unit over a base unit) are not duplicates (M10)."""
     kept: list[FurnitureProposal] = []
     for p in sorted(proposals, key=lambda p: -p.confidence):
-        if all(math.hypot(p.x - q.x, p.z - q.z) >= 0.5 * max(p.width, q.width) + 0.3 for q in kept):
+        if all(
+            abs(p.mount - q.mount) >= MOUNT_APART
+            or math.hypot(p.x - q.x, p.z - q.z) >= 0.5 * max(p.width, q.width) + 0.3
+            for q in kept
+        ):
             kept.append(p)
     return kept
+
+
+def split_runs(proposals: list[FurnitureProposal]) -> list[FurnitureProposal]:
+    """A row of kitchen units is seen as one box; the catalogue sells units. A kitchen proposal
+    wider than RUN_MIN becomes the nearest whole number of units along its width (M10)."""
+    out: list[FurnitureProposal] = []
+    for p in proposals:
+        n = round(p.width / UNIT_WIDTH)
+        if p.category != "kitchen" or p.width < RUN_MIN or n < 2:
+            out.append(p)
+            continue
+        w = p.width / n
+        # The width axis of a piece turned by rotation_y (three.js yaw: +X → (cos, -sin)).
+        ux, uz = math.cos(p.rotation_y), -math.sin(p.rotation_y)
+        for i in range(n):
+            t = (i - (n - 1) / 2) * w
+            out.append(
+                replace(p, x=round(p.x + ux * t, 3), z=round(p.z + uz * t, 3), width=round(w, 3))
+            )
+    return out

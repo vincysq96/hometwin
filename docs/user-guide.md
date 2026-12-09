@@ -47,6 +47,10 @@ busy or fails, the reading carries on without it and the page tells you.
   half the room is cut out and a warning says so).
 - **Draw a room of any shape** with **Draw room**: click its corners, then click the first corner
   again or press Enter (Esc starts again). One wall is made for each side.
+- **Snapping while drawing** (rooms and walls): within 25 cm the point catches an existing corner
+  (a ring shows it), the horizontal or vertical through the previous corner (a dashed guide shows
+  the right angle) or the line of an existing wall; otherwise it follows the grid. Hold **Alt** to
+  place a point freely.
 - **Change a room's shape**: select the room, drag a corner (corners shared with other rooms move
   together), click **+** on a side to add a corner, double-click a corner to remove it.
 - **Draw walls** with the wall tool (click the start and end points; Esc cancels).
@@ -78,6 +82,15 @@ busy or fails, the reading carries on without it and the page tells you.
   properties show riser, tread and the comfort rule (2 risers + tread between 58 and 66 cm), with a
   suggested number of risers. The stairwell is cut in the floor above automatically.
 - Furniture taller than the ceiling above it (under a slope) is outlined in red, like overlaps.
+- **Doors and windows under a slope** cannot go above the ceiling: their height (then the sill) is
+  reduced to stay 5 cm under the wall top, and Properties shows the limit. If you lower a ceiling
+  afterwards, an opening left above it is flagged with a **Fit under the ceiling** button.
+- **Roof**: rooms with a sloped ceiling and nothing above get a roof in 3D, one slab per slope,
+  overhanging the walls by 30 cm. It shows with **Full height**, when walking and from the floors
+  below, and is included in the GLB export.
+- **Walking up and down**: in walk mode, walk onto a stair to climb it; at the top you are on the
+  upper floor (the floor list follows). Walls stop you except across doors, passages and French
+  windows.
 
 ## 4. Furniture
 
@@ -94,9 +107,13 @@ busy or fails, the reading carries on without it and the page tells you.
 - **Kitchen runs**: drag a unit against a wall, next to another unit on the same wall: it snaps
   side by side. Wall units and hoods are placed at their usual height (1.45 m, 1.55 m) and can be
   raised or lowered in Properties.
+- **On top of furniture**: drag a small piece (a lamp, a plant, a television) onto a table, chest,
+  desk or unit whose top is between 0.3 and 1.3 m: it rests on it. Drag it off and it goes back to
+  the floor. One level only (nothing on top of a piece that is already on another).
 - **From photos**: tick "Also look for furniture" before estimating. The proposal lists what was
   found with its confidence and the photo it came from; tick what to keep and pick the catalogue
-  model (any model, if the guess is wrong). Room and pieces are added in one step.
+  model (any model, if the guess is wrong). Room and pieces are added in one step, named in the
+  app's language; a radiator is placed at its usual height.
 
 ## 5. Variants and styles
 
@@ -145,10 +162,12 @@ measurements written on the paper are not read (you are asked instead). Measured
 sketches, about 9 rooms in 10 come out right; always look at the proposal before creating it.
 
 Rooms from photos are rectangular with a flat ceiling; doors, windows, sloped ceilings, beams and
-skylights come from your description or editing. Walls are straight (no curves). The slab between
-floors is not drawn.
-Furniture recognition knows the catalogue's 12 floor categories and can confuse look-alikes
-(armchair vs sofa); it does not know kitchen units, appliances or bathroom pieces yet. Styles swap
+skylights come from your description or editing. Walls are straight (no curves). The roof is
+plain (one colour) and only over sloped ceilings.
+Furniture recognition knows the catalogue's 12 floor categories plus wardrobes, chests of drawers
+and radiators (bathtubs, coat stands and floor lamps are tried too), and can confuse look-alikes
+(armchair vs sofa, nightstand vs chest of drawers). It does not propose kitchen units, appliances,
+toilets, washbasins, showers, TV units, rugs or plants: add those from the catalogue. Styles swap
 a piece only for one of the same kind (a base unit for a base unit), so some pieces keep their
-look. Pieces stand on the floor or hang on a wall: a lamp cannot be put on a table. Generated
-pieces have fixed standard sizes.
+look. Pieces can rest on one piece of furniture, not on a stack. Generated pieces have fixed
+standard sizes.

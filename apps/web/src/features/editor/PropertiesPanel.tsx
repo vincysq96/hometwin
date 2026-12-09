@@ -6,8 +6,10 @@ import {
   deleteWall,
   duplicateFurniture,
   FRENCH_WINDOW,
+  HEAD_CLEARANCE,
   isFrenchWindow,
   OPENING_DEFAULTS,
+  openingTop,
   polygonArea,
   snapToWall,
   updateFurniture,
@@ -268,6 +270,15 @@ function OpeningProps({ opening }: { opening: Opening }) {
       s.history.present.geometry.floors.flatMap((f) => f.walls).find((w) => w.id === opening.wallId)
         ?.height ?? 2.7,
   );
+  // Lowest wall top over the opening: lower than the wall under a sloped ceiling (M10).
+  const top = useEditor((s) => {
+    const floor = s.history.present.geometry.floors.find((f) =>
+      f.openings.some((o) => o.id === opening.id),
+    );
+    return floor ? openingTop(floor, opening) : Infinity;
+  });
+  const underSlope = Number.isFinite(top) && top < wallHeight - 1e-6;
+  const above = opening.sillHeight + opening.height > top - HEAD_CLEARANCE + 1e-6;
   return (
     <section aria-labelledby="props-opening">
       <h3 id="props-opening">{t('props.opening')}</h3>
@@ -312,6 +323,23 @@ function OpeningProps({ opening }: { opening: Opening }) {
         min={0}
         onCommit={(sillHeight) => dispatch(updateOpening(opening.id, { sillHeight }))}
       />
+      {underSlope && !above && (
+        <p className="hint" data-testid="opening-limit">
+          {t('props.openingLimit', { value: formatMetres(top - HEAD_CLEARANCE) })}
+        </p>
+      )}
+      {above && (
+        <div role="alert" className="warning" data-testid="opening-above-ceiling">
+          <p>{t('props.openingAboveCeiling', { value: formatMetres(top - HEAD_CLEARANCE) })}</p>
+          <button
+            type="button"
+            className="button"
+            onClick={() => dispatch(updateOpening(opening.id, {}))}
+          >
+            {t('props.fitOpening')}
+          </button>
+        </div>
+      )}
       <button
         type="button"
         className="button danger"
