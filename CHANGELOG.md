@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.1.0](https://github.com/vincysq96/hometwin/compare/v0.1.0...v0.1.0) (2026-12-09)
+
+
+### Features
+
+* M10 M6 debt, roofs, pieces on furniture and new photo detections ([8a07935](https://github.com/vincysq96/hometwin/commit/8a07935f4d5bc214835c66793cdb97a6fbd43373))
+* M6 attics, exposed beams, skylights, any room shape, floors and stairs ([734d6a8](https://github.com/vincysq96/hometwin/commit/734d6a81d6ec74b371a2394d761c7e510e3a60ba))
+* M6 attics, exposed beams, skylights, any room shape, floors and stairs ([14084d1](https://github.com/vincysq96/hometwin/commit/14084d1e091870a0711b9025506ad7c078455b22))
+* M7 dollhouse 3D look and a new web design ([51e7ddc](https://github.com/vincysq96/hometwin/commit/51e7ddc734244f685c6366713c16349fccbfafe3))
+* M8 start a home from a floor plan drawing ([2f623cb](https://github.com/vincysq96/hometwin/commit/2f623cba8fd92ff1e488e00fd8bc5e85dcbf527c))
+* M9 furniture for a whole home and the French window ([8dad2c5](https://github.com/vincysq96/hometwin/commit/8dad2c59a2a34e9b098f6eb97ed8bfd734db5738))
+
+
+### Bug Fixes
+
+* save race, lazy home thumbnails and WCAG fixes found by e2e ([1d0cfe4](https://github.com/vincysq96/hometwin/commit/1d0cfe4378102f1db890704fb9f28abbd6498d00))
+* **schema:** refresh the generated Python copy of the v2 schema ([54daba7](https://github.com/vincysq96/hometwin/commit/54daba75c7877878ec5e1a559722836989cf5491))
+* **security:** match the Trivy secret ignore on the image's absolute path ([779bf07](https://github.com/vincysq96/hometwin/commit/779bf076e07b65cee18f0a37794443e41c3e400d))
+* **security:** patch transitive npm advisories and Alpine base packages ([58f2d39](https://github.com/vincysq96/hometwin/commit/58f2d3955912eacd1edd99f21729f479a078d97b))
+
 ## 0.1.0 (2026-11-30)
 
 
