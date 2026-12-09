@@ -10,17 +10,16 @@ const piece = (
   size: [number, number, number],
   y = 0,
   rotationY = 0,
-): FurnitureItem =>
-  ({
-    id,
-    assetId: id,
-    floorId: 'f0',
-    position: { x, y, z },
-    rotationY,
-    scale: { x: 1, y: 1, z: 1 },
-    dimensions: { x: size[0], y: size[1], z: size[2] },
-    provenance: { source: 'manual' },
-  });
+): FurnitureItem => ({
+  id,
+  assetId: id,
+  floorId: 'f0',
+  position: { x, y, z },
+  rotationY,
+  scale: { x: 1, y: 1, z: 1 },
+  dimensions: { x: size[0], y: size[1], z: size[2] },
+  provenance: { source: 'manual' },
+});
 
 const nightstand = piece('nightstand', 1, 1, [0.5, 0.55, 0.4]);
 const tvUnit = piece('tv-unit', 3, 0.3, [1.8, 0.45, 0.42]);

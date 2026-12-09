@@ -1,8 +1,7 @@
 # M10 report — M6 debt, roofs, pieces on furniture, new detections
 
-Date: 2026-12-09 · Status: **built, unit-verified, detector measured (held-out run once); roof
-checked in the browser on the two-floor attic sample with the API mocked; API and end-to-end
-tests not run (Docker Desktop still does not start on the reference machine)**. Plan:
+Date: 2026-12-09 · Status: **built and verified: unit, API integration and end-to-end tests
+pass (end-to-end on the production-like stack); detector measured (held-out run once)**. Plan:
 [m10-plan.md](m10-plan.md) (accepted 2026-12-06: M6 debt plus three extras — pieces on
 furniture, a roof from the attic slopes, Italian names for pieces from photos — and every new
 detector category). Design: [ADR 0022](../adr/0022-m10-editor-debt-roofs-and-new-detections.md).
@@ -100,7 +99,26 @@ added.
 | Browser | editor on the v2 two-floor attic sample (API mocked in Playwright, no Docker): roof at full height, gone with the 1.2 m cut, no page errors |
 | Lint, format, tsc strict | clean |
 | Bundle budgets | within limits |
-| API integration, end-to-end | **not run** (Docker) |
+| API integration | 119 passed against Postgres and Valkey (Testcontainers), none skipped; coverage 91.8 %. Scene schema 47 passed (100 %) |
+| End-to-end, production-like stack (`compose.prod.yaml`, Caddy, real GPU via `E2E_GPU=1`) | **14 of 14 passed**: sign-in, M1, photos, furniture, M4 styles and compare, M6 attic and stair, axe in light and dark, keyboard only, reflow at 320 px. Perf (6 rooms, 80 items): editor ready 1.0–5.1 s, all models 4.7–8.3 s, 33–35 fps on Iris Xe headless (M5: 0.9 s, 60 fps headed, before the M7 shadows and occlusion) |
+| End-to-end, dev stack (SwiftShader) | 12 of 14: compare and perf time out with CPU rendering (1 fps) and the unbundled dev server in Docker on Windows (1–3 s per module); both pass on the GPU |
+
+## Found by the first end-to-end run since M7, and fixed
+
+The end-to-end suite had not run since M6 (Docker). Running it found real problems, now fixed
+and covered by tests:
+
+- **Self-conflict when saving**: an edit made while a save was in flight started a second save
+  with the old version; the server answered 412 and the editor said the home had been changed
+  elsewhere. Saves are now serialised per editor (unit test reproduces the race).
+- **Home gallery (M7) slowed everything**: it downloaded and validated every home's geometry at
+  once for the thumbnails (with 144 homes, ~45 s of queued requests, delaying "New home" and the
+  editor). Thumbnails now load when their card scrolls into view and are cancelled when the page
+  is left.
+- **Reflow at 320 px (WCAG 1.4.10)**: the M7 top bar overflowed by 108 px; it now wraps.
+- **Target size (WCAG 2.5.8)**: the "Room / Wall / Furniture" disclosure was 22.5 px high; now 24.
+- Specs updated for M7–M9 (tour dismissed for returning users, draw points outside the floating
+  panels, exact "Add floor" next to "Add Floor lamp"); assertions wait 15 s for the dev stack.
 
 ## Known limits
 

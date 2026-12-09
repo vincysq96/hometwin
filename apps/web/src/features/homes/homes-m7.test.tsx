@@ -1,9 +1,12 @@
 import { validateScene } from '@hometwin/scene-schema';
 import sampleScene from '@hometwin/scene-schema/fixtures/valid/three-rooms.json';
 import attic from '@hometwin/scene-schema/fixtures/valid/v2-two-floors-attic.json';
-import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FakeSceneApi } from '../editor/testing';
+import HomeThumb from './HomeThumb';
 import { isoThumb, project } from './iso-thumb';
 import Tour from './Tour';
 import { tourDone } from './tour-state';
@@ -80,5 +83,41 @@ describe('first-run tour', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Skip' }));
     expect(screen.queryByRole('region')).toBeNull();
     expect(tourDone()).toBe(true);
+  });
+});
+
+describe('gallery thumbnail', () => {
+  let observed: ((entries: { isIntersecting: boolean }[]) => void) | undefined;
+  beforeEach(() => {
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(cb: (entries: { isIntersecting: boolean }[]) => void) {
+          observed = cb;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('loads the home only once its card is in view', async () => {
+    const api = new FakeSceneApi();
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <HomeThumb homeId="h1" api={api} />
+      </QueryClientProvider>,
+    );
+    expect(container.querySelector('.thumb')).not.toBeNull();
+    expect(api.calls).toEqual([]);
+    act(() => {
+      observed?.([{ isIntersecting: true }]);
+    });
+    await waitFor(() => {
+      expect(api.calls).toEqual(['loadGeometry']);
+    });
   });
 });

@@ -55,10 +55,11 @@ test('M6 acceptance: L room from text, attic with beams and skylight, two floors
   await page.getByRole('radio', { name: 'Draw room' }).click();
   const box = await plan.boundingBox();
   if (!box) throw new Error('plan not laid out');
+  // Points in the part of the plan not covered by the floating panels (M7 layout).
   for (const [fx, fy] of [
-    [0.1, 0.1],
-    [0.3, 0.1],
-    [0.1, 0.35],
+    [0.6, 0.4],
+    [0.9, 0.4],
+    [0.6, 0.7],
   ] as const) {
     await page.mouse.click(box.x + box.width * fx, box.y + box.height * fy);
   }
@@ -68,7 +69,7 @@ test('M6 acceptance: L room from text, attic with beams and skylight, two floors
 
   // 3. A second floor with an attic: gable ceiling, rafters and a skylight.
   const floors = page.getByRole('radiogroup', { name: 'Floors' });
-  await page.getByRole('button', { name: 'Add floor' }).click();
+  await page.getByRole('button', { name: 'Add floor', exact: true }).click();
   await expect(floors.getByRole('radio', { name: 'Floor 1' })).toHaveAttribute(
     'aria-checked',
     'true',

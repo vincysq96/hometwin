@@ -1102,6 +1102,12 @@ label.checkbox,
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
+/* WCAG 2.5.8: the disclosure is a 24 px target. */
+.objects > summary {
+  min-height: 24px;
+  padding-block: 2px;
+  cursor: pointer;
+}
 .objects ul {
   list-style: none;
   padding: 0;
@@ -1575,6 +1581,20 @@ ul.plain {
   }
   .dock {
     flex-wrap: wrap;
+  }
+}
+/* 400 % zoom (320 CSS px, WCAG 1.4.10): the bar's controls wrap instead of scrolling sideways. */
+@media (max-width: 480px) {
+  .topbar {
+    height: auto;
+    min-height: 56px;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 6px 6px 6px 12px;
+  }
+  .topbar-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 }
 @media (pointer: coarse) {

@@ -141,6 +141,38 @@ describe('persistence', () => {
     expect(isDirty(store.getState())).toBe(false);
   });
 
+  it('an edit during a save is saved after it, with the new version (no self-conflict)', async () => {
+    const api = new FakeSceneApi();
+    const store = makeStore();
+    const sent: number[] = [];
+    const held: (() => void)[] = [];
+    const save = api.saveGeometry.bind(api);
+    api.saveGeometry = (home, geometry, version) => {
+      sent.push(version);
+      return new Promise((resolve, reject) => {
+        held.push(() => {
+          save(home, geometry, version).then(resolve, reject);
+        });
+      });
+    };
+    store.getState().dispatch(room);
+    const first = saveNow(store, api);
+    store.getState().dispatch(addWall('f0', { x: 0, z: 6 }, { x: 3, z: 6 }));
+    const second = saveNow(store, api); // e.g. the autosave timer or leaving the page
+    await Promise.resolve();
+    expect(sent).toEqual([1]); // the second waits for the first
+    held.shift()?.();
+    await first;
+    await vi.waitFor(() => {
+      expect(sent).toEqual([1, 2]);
+    });
+    held.shift()?.();
+    await second;
+    expect(api.calls).toEqual(['saveGeometry@1', 'saveGeometry@2']);
+    expect(store.getState().saveState).toBe('saved');
+    expect(isDirty(store.getState())).toBe(false);
+  });
+
   it('a 412 enters conflict; reload discards local edits, overwrite wins', async () => {
     const api = new FakeSceneApi();
     const store = makeStore();
