@@ -34,6 +34,7 @@ const ComparePage = lazy(() => import('../features/viewer/ComparePage'));
 const EditorPage = lazy(() => import('../features/editor/EditorPage'));
 const ThumbnailPage = lazy(() => import('../features/viewer/ThumbnailPage'));
 const SyntheticPage = lazy(() => import('../features/viewer/SyntheticPage'));
+const StartPage = lazy(() => import('../features/start/StartPage'));
 
 function NotFound() {
   const { t } = useTranslation();
@@ -69,6 +70,14 @@ export const routes: RouteObject[] = [
         element: (
           <Suspense fallback={<p aria-busy="true">…</p>}>
             <DemoPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'start',
+        element: (
+          <Suspense fallback={<p aria-busy="true">…</p>}>
+            <StartPage />
           </Suspense>
         ),
       },

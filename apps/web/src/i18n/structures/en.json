@@ -95,5 +95,13 @@
     "addStair": "Add stair to {{name}}",
     "newName": "Floor {{n}}",
     "copyName": "{{name}} (copy)"
+  },
+  "editorShell": {
+    "panelsHide": "Hide panels",
+    "panelsShow": "Show panels",
+    "cmdGroup": "Editor",
+    "cmdRoom": "Select room: {{name}}",
+    "cmdFloor": "Go to floor: {{name}}",
+    "lookDock": "3D view settings"
   }
 }

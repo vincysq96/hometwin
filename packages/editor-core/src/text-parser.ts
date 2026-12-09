@@ -13,6 +13,8 @@ export type Side = 'north' | 'south' | 'east' | 'west';
 
 export interface ParsedOpening {
   kind: 'door' | 'window';
+  /** "portafinestra": a window down to the floor (M9). */
+  french?: true;
   side: Side;
   width?: number;
   height?: number;
@@ -60,6 +62,13 @@ const ROOM_WORDS: [RegExp, RoomType, string][] = [
   [/\b(lavanderia|laundry)\b/, 'laundry', 'Laundry'],
   [/\b(balcone|terrazzo|terrazza|balcony|terrace)\b/, 'balcony', 'Balcony'],
 ];
+
+/** Room type and English default name for a free label ("Cucina", "camera 2", "WC"). */
+export function roomTypeFromName(label: string): { type: RoomType; name: string } | undefined {
+  const text = label.toLowerCase();
+  const hit = ROOM_WORDS.find(([re]) => re.test(text));
+  return hit ? { type: hit[1], name: hit[2] } : undefined;
+}
 
 const SIDES: [RegExp, Side][] = [
   [/\b(nord|north|n)\b/, 'north'],
@@ -130,7 +139,11 @@ function parseOpenings(part: string, warnings: string[]): ParsedOpening[] {
   const heightMatch = new RegExp(
     String.raw`\b(?:alt[ao]|high|tall|height)\s*(?:di\s*)?${NUM}${UNIT}`,
   ).exec(part);
-  const opening: ParsedOpening = { kind, side };
+  const opening: ParsedOpening = {
+    kind,
+    ...(/^(portafinestr|porta-finestra)/.test(word) ? { french: true as const } : {}),
+    side,
+  };
   if (widthMatch?.[1]) {
     const w = toMetres(
       widthMatch[1],

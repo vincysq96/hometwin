@@ -109,6 +109,58 @@ async def start_reconstruction(
     return ReconstructionOut.of(job)
 
 
+class PlanReadingIn(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+    photo_id: UUID = Field(alias="photoId", description="The uploaded picture of the drawing")
+    use_model: bool = Field(
+        default=False,
+        alias="useModel",
+        description="Also ask the optional vision model, when the administrator enabled one.",
+    )
+
+
+class FeaturesOut(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+    plan_model: bool = Field(
+        alias="planModel",
+        description="An external vision model can read drawings (the drawing leaves the server).",
+    )
+
+
+@router.get("/features", response_model=FeaturesOut, responses=ERRORS)
+async def features(actor: ActorDep, container: ContainerDep) -> FeaturesOut:
+    """Optional capabilities of this installation (M8)."""
+    return FeaturesOut(plan_model=container.settings.plan_model != "off")
+
+
+@router.post(
+    "/homes/{home_id}/plan-readings",
+    response_model=ReconstructionOut,
+    status_code=status.HTTP_202_ACCEPTED,
+    responses=WRITE_ERRORS,
+)
+async def start_plan_reading(
+    home_id: UUID,
+    body: PlanReadingIn,
+    actor: ActorDep,
+    uow: UowDep,
+    container: ContainerDep,
+    response: Response,
+) -> ReconstructionOut:
+    """Read a floor-plan drawing (M8). Follow it like a reconstruction (GET or events)."""
+    job = await cases.start_plan_reading(
+        uow,
+        container.clock,
+        container.queue,
+        actor.user_id,
+        home_id,
+        body.photo_id,
+        use_model=body.use_model and container.settings.plan_model != "off",
+    )
+    response.headers["Location"] = f"/api/v1/reconstructions/{job.id}"
+    return ReconstructionOut.of(job)
+
+
 @router.get("/reconstructions/{job_id}", response_model=ReconstructionOut, responses=ERRORS)
 async def get_reconstruction(job_id: UUID, actor: ActorDep, uow: UowDep) -> ReconstructionOut:
     return ReconstructionOut.of(await cases.get_reconstruction(uow, actor.user_id, job_id))

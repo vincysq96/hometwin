@@ -26,7 +26,8 @@ import {
 import validator from 'gltf-validator';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
-import { validateMaterialSources, validateStyles } from '../src/catalog.ts';
+import { validateMaterialSources, validateSources, validateStyles } from '../src/catalog.ts';
+import { generate, toDocument, validateParams } from '../src/procedural/index.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -47,6 +48,14 @@ const materialSources = JSON.parse(
   readFileSync(join(root, 'materials.sources.json'), 'utf8'),
 ).materials;
 const styles = JSON.parse(readFileSync(join(root, 'styles.json'), 'utf8')).styles;
+const sourceProblems = validateSources(sources, validateParams);
+if (sourceProblems.length) throw new Error(`catalog.sources.json: ${sourceProblems.join('; ')}`);
+// Parametric pieces (M9, ADR 0021) are our own work, dedicated to the public domain like the paints.
+const PROCEDURAL = {
+  license: 'CC0-1.0',
+  authors: ['HomeTwin contributors'],
+  sourceUrl: 'https://github.com/vincysq96/hometwin/tree/main/packages/catalog/src/procedural',
+};
 const TEXTURE_PX = 512;
 
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
@@ -86,15 +95,23 @@ let warnings = 0;
 
 for (const src of sources) {
   if (only && !only.includes(src.id)) continue;
-  const locked = lock.assets[src.id];
-  if (!locked) throw new Error(`${src.id} is not in catalog.lock.json: run "pnpm lock"`);
-  if (locked.license !== 'CC0-1.0')
-    throw new Error(`${src.id}: licence ${locked.license} not allowed`);
+  let doc;
+  let locked;
+  if (src.source === 'procedural') {
+    doc = toDocument(src.id, generate(src.generator, src.params));
+    doc.setLogger(new Logger(Logger.Verbosity.WARN));
+    locked = PROCEDURAL;
+  } else {
+    locked = lock.assets[src.id];
+    if (!locked) throw new Error(`${src.id} is not in catalog.lock.json: run "pnpm lock"`);
+    if (locked.license !== 'CC0-1.0')
+      throw new Error(`${src.id}: licence ${locked.license} not allowed`);
 
-  const srcDir = join(cacheDir, src.id);
-  for (const f of locked.files) await fetchVerified(f, join(srcDir, f.path));
+    const srcDir = join(cacheDir, src.id);
+    for (const f of locked.files) await fetchVerified(f, join(srcDir, f.path));
 
-  const doc = await io.read(join(srcDir, locked.files[0].path));
+    doc = await io.read(join(srcDir, locked.files[0].path));
+  }
   if (src.yawDegrees || src.scaleFactor) {
     // Correct facing (front = +Z, ADR 0003) and unit errors with a root node. Both corrections
     // are verified below against the published real-world dimensions.
@@ -127,7 +144,16 @@ for (const src of sources) {
     z: round(max[2] - min[2]),
   };
   const published = locked.publishedDimensionsMm;
-  if (published) {
+  if (src.source === 'procedural') {
+    // A generated piece must measure what its parameters say (x and z; y may include taps,
+    // hobs and lids standing on top), within 1 mm.
+    const p = src.params;
+    const off = Math.max(Math.abs(dimensions.x - p.width), Math.abs(dimensions.z - p.depth));
+    if (off > 0.001 || dimensions.y < p.height - 0.001)
+      throw new Error(
+        `${src.id}: measured ${JSON.stringify(dimensions)} differs from its parameters`,
+      );
+  } else if (published) {
     const ref = { x: published[0] / 1000, y: published[2] / 1000, z: published[1] / 1000 };
     const err = Math.max(...['x', 'y', 'z'].map((k) => Math.abs(dimensions[k] - ref[k]) / ref[k]));
     if (err > SIZE_TOLERANCE) {
@@ -143,6 +169,7 @@ for (const src of sources) {
   }
 
   const lod1Doc = cloneDocument(doc);
+  lod1Doc.setLogger(new Logger(Logger.Verbosity.WARN));
   await lod1Doc.transform(
     weld(),
     simplify({ simplifier: MeshoptSimplifier, ratio: 0.25, error: 0.005 }),
@@ -168,6 +195,9 @@ for (const src of sources) {
     category: src.category,
     styles: src.styles,
     placement: src.placement ?? 'floor',
+    ...(src.elevation !== undefined ? { elevation: src.elevation } : {}),
+    group: src.group ?? src.category,
+    ...(src.names ? { names: src.names } : {}),
     dimensions,
     license: locked.license,
     authors: locked.authors,
@@ -211,10 +241,28 @@ for (const m of materialSources) {
     .slice(0, 3)
     .map((c) => Math.round(c.mean).toString(16).padStart(2, '0'))
     .join('');
+  // M7: roughness and normal maps, same size; the normal map keeps its exact values (lossless).
+  const extra = {};
+  for (const [name, field] of [
+    ['rough', 'roughnessMap'],
+    ['normal', 'normalMap'],
+  ]) {
+    const map = locked.maps?.[name];
+    if (!map) continue;
+    const mapSrc = join(cacheDir, 'materials', m.id, map.path);
+    await fetchVerified(map, mapSrc);
+    const out = await sharp(mapSrc)
+      .resize(TEXTURE_PX, TEXTURE_PX, { fit: 'cover' })
+      .webp(name === 'normal' ? { lossless: true } : { quality: 80 })
+      .toBuffer();
+    writeFileSync(join(outDir, 'materials', `${m.id}-${name}.webp`), out);
+    extra[field] = `materials/${m.id}-${name}.webp`;
+  }
   materials.push({
     ...base,
     color: `#${hex}`,
     texture: `materials/${m.id}.webp`,
+    ...extra,
     tileSize: round((locked.tileSizeMm ?? 2000) / 1000),
     authors: locked.authors,
     sourceUrl: locked.sourceUrl,

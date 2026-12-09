@@ -1,3 +1,8 @@
 packages:
   - 'apps/web'
   - 'packages/*'
+
+# Security fixes for transitive dependencies (make audit); drop when the parents update.
+overrides:
+  'cross-spawn@>=7.0.0 <7.1.1': '^7.1.1' # GHSA-w3gc-668g-rf8f, via @react-three/drei > cross-env
+  'minimatch@>=11.0.6 <=11.0.9': '^11.0.10' # GHSA-3924-r96c-gp9w, via eslint

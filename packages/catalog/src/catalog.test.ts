@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
+  assetName,
   filterAssets,
   parseCatalog,
   polyhavenDimensions,
@@ -16,6 +17,7 @@ import {
   type SourceEntry,
   type Style,
 } from './catalog';
+import { validateParams } from './procedural/index.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sources = (
@@ -29,13 +31,19 @@ const lock = JSON.parse(readFileSync(join(root, 'catalog.lock.json'), 'utf8')) a
 };
 
 describe('curated sources and lockfile', () => {
-  it('the source list is valid', () => {
-    expect(validateSources(sources)).toEqual([]);
-    expect(sources.length).toBeGreaterThanOrEqual(20);
+  it('the source list is valid, parametric parameters included', () => {
+    expect(validateSources(sources, validateParams)).toEqual([]);
+    expect(sources.length).toBeGreaterThanOrEqual(28 + 80);
   });
 
-  it('every source is locked, CC0, pinned by SHA-256 over HTTPS, with authors', () => {
-    for (const s of sources) {
+  it('every piece has an Italian name and unique names in both languages', () => {
+    for (const s of sources) expect(s.names?.it, s.id).toBeTruthy();
+    expect(new Set(sources.map((s) => s.name)).size).toBe(sources.length);
+    expect(new Set(sources.map((s) => s.names?.it)).size).toBe(sources.length);
+  });
+
+  it('every downloaded source is locked, CC0, pinned by SHA-256 over HTTPS, with authors', () => {
+    for (const s of sources.filter((x) => x.source === 'polyhaven')) {
       const l = lock.assets[s.id];
       expect(l, s.id).toBeDefined();
       expect(l?.license).toBe('CC0-1.0');
@@ -57,9 +65,56 @@ describe('curated sources and lockfile', () => {
       'nightstand',
       'shelf',
       'coffee-table',
+      // M9: every room of a home.
+      'kitchen',
+      'appliance',
+      'sanitary',
+      'basin',
+      'shower',
+      'bathtub',
+      'wardrobe',
+      'dresser',
+      'entryway',
+      'media',
+      'rug',
+      'lamp',
+      'plant',
+      'radiator',
     ]) {
       expect(categories).toContain(c);
     }
+  });
+
+  it('has every piece the product owner asked for (M9)', () => {
+    const ids = new Set(sources.map((s) => s.id));
+    for (const id of [
+      'kitchen-base-60-white', // kitchen units
+      'kitchen-oven-column-60-oak', // unit with oven
+      'fridge-combi-white', // fridge
+      'sofa-3-seat-grey',
+      'cabinet-painted-wood', // wooden cabinet
+      'coffee-table-gallinera', // low table
+      'washer-white',
+      'kitchen-sink-120-white', // kitchen sink
+      'basin-pedestal', // bathroom basin
+      'toilet',
+      'shower-corner-90',
+      'bathtub-corner-140',
+      'desk-120-white',
+      'chair-kitchen-oak',
+      'chair-gaming',
+      'bed-double-oak',
+      'table-kitchen-120-white',
+    ])
+      expect(ids, id).toContain(id);
+  });
+
+  it('kitchen units come in four finishes for each type, wall units hang at 1.45 m', () => {
+    const kitchen = sources.filter((s) => s.generator === 'kitchen');
+    const groups = new Map<string, number>();
+    for (const s of kitchen) groups.set(s.group ?? '', (groups.get(s.group ?? '') ?? 0) + 1);
+    for (const [g, n] of groups) expect(n, g).toBe(4);
+    for (const s of kitchen.filter((x) => x.placement === 'wall')) expect(s.elevation).toBe(1.45);
   });
 });
 
@@ -81,8 +136,46 @@ describe('validateSources', () => {
     [{ ...ok, name: ' ' }, /name required/],
     [{ ...ok, yawDegrees: 45 }, /yawDegrees/],
     [{ ...ok, scaleFactor: 0 }, /scaleFactor/],
+    [
+      {
+        id: ok.id,
+        name: ok.name,
+        category: ok.category,
+        styles: ok.styles,
+        source: 'polyhaven' as const,
+      },
+      /sourceId required/,
+    ],
+    [{ ...ok, source: 'sketchfab' as 'polyhaven' }, /unknown source "sketchfab"/],
+    [{ ...ok, elevation: 4 }, /elevation/],
+    [{ ...ok, group: 'Bad Group' }, /invalid group/],
+    [{ ...ok, names: { it: ' ' } }, /empty Italian name/],
+    [
+      {
+        id: ok.id,
+        name: ok.name,
+        category: ok.category,
+        styles: ok.styles,
+        source: 'procedural' as const,
+      },
+      /generator required/,
+    ],
   ])('rejects %j', (entry, msg) => {
     expect(validateSources([entry]).join()).toMatch(msg);
+  });
+
+  it('checks procedural parameters with the given checker', () => {
+    const piece: SourceEntry = {
+      id: 'base-60',
+      source: 'procedural',
+      generator: 'kitchen',
+      params: { kind: 'base', finish: 'gold', width: 0.6, height: 0.9, depth: 0.62 },
+      name: 'Base',
+      category: 'kitchen',
+      styles: ['modern'],
+    };
+    expect(validateSources([piece])).toEqual([]);
+    expect(validateSources([piece], validateParams).join()).toMatch(/base-60: finish must be/);
   });
 
   it('rejects duplicates', () => {
@@ -128,6 +221,21 @@ describe('filterAssets', () => {
     expect(filterAssets(all, { category: 'chair' }).map((a) => a.id)).toEqual(['chair-b']);
     expect(filterAssets(all, { style: 'modern' }).map((a) => a.id)).toEqual(['sofa-a']);
     expect(filterAssets(all, { category: '', style: '' }).length).toBe(2);
+  });
+
+  it('finds pieces by their Italian name too', () => {
+    const it = [asset({ names: { it: 'Divano in pelle' } }), asset({ id: 'x-b', name: 'Lamp' })];
+    expect(filterAssets(it, { text: 'divano' }).map((a) => a.id)).toEqual(['sofa-a']);
+  });
+});
+
+describe('assetName', () => {
+  it('uses the Italian name in Italian, English otherwise', () => {
+    const a = asset({ names: { it: 'Divano in pelle' } });
+    expect(assetName(a, 'it')).toBe('Divano in pelle');
+    expect(assetName(a, 'it-IT')).toBe('Divano in pelle');
+    expect(assetName(a, 'en')).toBe('Leather sofa');
+    expect(assetName(asset({}), 'it')).toBe('Leather sofa');
   });
 });
 
@@ -227,13 +335,26 @@ describe('parseCatalog', () => {
     assets: [asset({})],
     materials: [
       ...MATS,
-      material({ id: 'floor-t', texture: 'materials/floor-t.webp', tileSize: 2 }),
+      material({
+        id: 'floor-t',
+        texture: 'materials/floor-t.webp',
+        tileSize: 2,
+        roughnessMap: 'materials/floor-t-rough.webp',
+        normalMap: 'materials/floor-t-normal.webp',
+      }),
     ],
     styles: [style()],
   };
 
   it('accepts a well-formed catalog', () => {
     expect(parseCatalog(good).assets).toHaveLength(1);
+    const wall = asset({
+      placement: 'wall',
+      elevation: 1.45,
+      group: 'kitchen-wall-60',
+      names: { it: 'Pensile' },
+    });
+    expect(parseCatalog({ ...good, assets: [wall] }).assets[0]?.elevation).toBe(1.45);
   });
 
   it.each([
@@ -247,6 +368,10 @@ describe('parseCatalog', () => {
       { ...good, assets: [asset({ files: { lod0: 'https://evil/x.glb', lod1: 'a.glb' } })] },
       /file paths/,
     ],
+    [{ ...good, assets: [asset({ elevation: 9 })] }, /elevation/],
+    [{ ...good, assets: [asset({ elevation: '1' as never })] }, /elevation/],
+    [{ ...good, assets: [asset({ group: '<script>' })] }, /group/],
+    [{ ...good, assets: [asset({ names: { it: 3 as never } })] }, /names/],
     [{ ...good, styles: undefined }, /no materials or styles/],
     [{ ...good, materials: [material({ id: 'floor-a', color: 'red' })] }, /color/],
     [
@@ -256,6 +381,28 @@ describe('parseCatalog', () => {
     [
       { ...good, materials: [...MATS, material({ id: 'x-1', texture: '../../etc/passwd' })] },
       /texture path/,
+    ],
+    [
+      {
+        ...good,
+        materials: [
+          ...MATS,
+          material({
+            id: 'x-1',
+            texture: 'materials/x-1.webp',
+            tileSize: 1,
+            normalMap: 'https://evil/n.webp',
+          }),
+        ],
+      },
+      /texture path/,
+    ],
+    [
+      {
+        ...good,
+        materials: [...MATS, material({ id: 'x-1', roughnessMap: 'materials/x-1-rough.webp' })],
+      },
+      /maps without a texture/,
     ],
     [
       { ...good, materials: [...MATS, material({ id: 'x-1', texture: 'materials/x-1.webp' })] },

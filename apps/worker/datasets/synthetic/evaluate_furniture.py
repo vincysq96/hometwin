@@ -39,7 +39,26 @@ from hometwin_worker.reconstruction import furniture, room  # noqa: E402
 MATCH_RADIUS = 1.0  # metres on the plan
 ROTATION_TOLERANCE = math.radians(45)
 # Pieces whose front matters (a round stool or table looks the same from every side).
-DIRECTIONAL = {"sofa", "armchair", "chair", "bed", "shelf", "cabinet", "nightstand", "desk"}
+DIRECTIONAL = {
+    "sofa",
+    "armchair",
+    "chair",
+    "bed",
+    "shelf",
+    "cabinet",
+    "nightstand",
+    "desk",
+    # M10
+    "kitchen",
+    "appliance",
+    "sanitary",
+    "basin",
+    "bathtub",
+    "wardrobe",
+    "dresser",
+    "media",
+    "radiator",
+}
 FAMILIES = {
     "sofa": "seating",
     "armchair": "seating",
@@ -53,13 +72,26 @@ FAMILIES = {
     "cabinet": "storage",
     "desk": "table",
     "bed": "bed",
+    # M10
+    "kitchen": "kitchen",
+    "appliance": "kitchen",
+    "sanitary": "bath",
+    "basin": "bath",
+    "shower": "bath",
+    "bathtub": "bath",
+    "wardrobe": "storage",
+    "dresser": "storage",
+    "entryway": "storage",
+    "media": "storage",
+    "rug": "rug",
+    "lamp": "decor",
+    "plant": "decor",
+    "radiator": "radiator",
 }
 
 
 def detections(photo: dict, images: Path, detector: furniture.Detector | None) -> list[dict]:
-    key = hashlib.sha256(json.dumps([c.phrase for c in furniture.CATEGORIES]).encode()).hexdigest()[
-        :10
-    ]
+    key = hashlib.sha256(json.dumps([c.phrase for c in furniture.PROMPT]).encode()).hexdigest()[:10]
     cache = images.parent / "det-cache" / key / f"{photo['id']}.json"
     if cache.exists():
         return json.loads(cache.read_text("utf8"))
@@ -251,10 +283,12 @@ def predict(
             if d["score"] < threshold:
                 continue
             det = furniture.Detection(d["category"], d["score"], tuple(d["box"]))
+            if not furniture.proposed([det]):
+                continue
             p = furniture.place(det, pose, (ph["width"], ph["height"]), f35, dims, j)
             if p is not None:
                 placed.append(p)
-    return furniture.merge(placed)
+    return furniture.split_runs(furniture.merge(placed))
 
 
 def main() -> None:
@@ -268,7 +302,8 @@ def main() -> None:
     specs = json.loads((a.out / "specs.json").read_text("utf8"))
     rooms = specs["rooms"]
     if a.split != "all":
-        rooms = rooms[:24] if a.split == "train" else rooms[24:]
+        half = len(rooms) // 2  # first half train, second half held-out (24/24 on M3)
+        rooms = rooms[:half] if a.split == "train" else rooms[half:]
     images = a.out / "images"
     catalog = HERE.parents[3] / "apps/web/public/catalog/catalog.json"
     assets = {x["id"]: x for x in json.loads(catalog.read_text("utf8"))["assets"]}

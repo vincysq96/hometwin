@@ -1,5 +1,5 @@
 import type { CatalogAsset } from '@hometwin/catalog';
-import { updateFurniture } from '@hometwin/editor-core';
+import { updateFurniture, walkStep, type WalkState } from '@hometwin/editor-core';
 import type { FurnitureItem } from '@hometwin/scene-schema';
 import {
   KeyboardControls,
@@ -15,7 +15,11 @@ import { Vector3, type Group } from 'three';
 import { FurnitureModel } from '../viewer/FurnitureModel';
 import { resolveSurfaces } from '../viewer/surfaces';
 import { FloorStructure } from '../viewer/StructureMeshes';
-import { StyleLights } from '../viewer/SurfaceMeshes';
+import { useBackdrop } from '../design/theme';
+import { qualitySettings } from '../viewer/modern3d';
+import { Studio } from '../viewer/ModernStage';
+import { cutHeight, useRenderPrefs } from '../viewer/render-prefs';
+import { PLINTH, presetPose, SLAB } from '../viewer/studio-frame';
 import { useCatalogIndex, useEditor, useEditorStore, useSurfaceCatalog } from './context';
 import { EYE_HEIGHT, itemBox } from './scene3d-math';
 
@@ -67,14 +71,28 @@ const WALK_KEYS = [
   { name: 'right', keys: ['KeyD', 'ArrowRight'] },
 ];
 
-function Walker({ start, floorY }: { start: [number, number]; floorY: number }) {
+/**
+ * Walk mode (M10): the camera moves on the plan through `walkStep`, which follows stair steps,
+ * changes floor at the top or bottom of a stair (the active floor follows, so the floor above
+ * appears) and stops at walls except through doors.
+ */
+function Walker({
+  start,
+  floorId,
+  floorY,
+}: {
+  start: [number, number];
+  floorId: string;
+  floorY: number;
+}) {
   const camera = useThree((s) => s.camera);
+  const store = useEditorStore();
   const [, get] = useKeyboardControls();
-  const initialised = useRef(false);
+  const walk = useRef<WalkState | null>(null);
   useFrame((_, dt) => {
-    if (!initialised.current) {
+    if (!walk.current) {
+      walk.current = { floorId, position: { x: start[0], z: start[1] }, feet: floorY };
       camera.position.set(start[0], floorY + EYE_HEIGHT, start[1]);
-      initialised.current = true;
     }
     const k = get() as Record<string, boolean>;
     const dir = new Vector3();
@@ -82,12 +100,30 @@ function Walker({ start, floorY }: { start: [number, number]; floorY: number }) 
     dir.y = 0;
     dir.normalize();
     const side = new Vector3(-dir.z, 0, dir.x);
-    const speed = 1.4 * dt;
-    if (k['forward']) camera.position.addScaledVector(dir, speed);
-    if (k['back']) camera.position.addScaledVector(dir, -speed);
-    if (k['right']) camera.position.addScaledVector(side, speed);
-    if (k['left']) camera.position.addScaledVector(side, -speed);
-    camera.position.y = floorY + EYE_HEIGHT;
+    const speed = 1.4 * Math.min(dt, 0.1);
+    const move = new Vector3();
+    if (k['forward']) move.addScaledVector(dir, speed);
+    if (k['back']) move.addScaledVector(dir, -speed);
+    if (k['right']) move.addScaledVector(side, speed);
+    if (k['left']) move.addScaledVector(side, -speed);
+    const state = store.getState();
+    let w = walk.current;
+    if (move.lengthSq() > 0) {
+      const from = w.position;
+      w = walkStep(state.history.present, w, { x: from.x + move.x, z: from.z + move.z });
+      // Slide along a wall when the straight move is blocked.
+      if (w === walk.current)
+        w = walkStep(state.history.present, w, { x: from.x + move.x, z: from.z });
+      if (w === walk.current)
+        w = walkStep(state.history.present, w, { x: from.x, z: from.z + move.z });
+      walk.current = w;
+      if (w.floorId !== state.floorId) state.setFloor(w.floorId);
+    }
+    camera.position.x = w.position.x;
+    camera.position.z = w.position.z;
+    // Eyes follow the ground smoothly (a step is about 18 cm).
+    const target = w.feet + EYE_HEIGHT;
+    camera.position.y += (target - camera.position.y) * Math.min(1, dt * 12);
   });
   return <PointerLockControls />;
 }
@@ -114,6 +150,12 @@ export default function Scene3D() {
   const groups = useRef(new Map<string, Group>());
   const [selectedGroup, setSelectedGroup] = useState<Group | null>(null);
   const gesture = useRef(0);
+  const backdrop = useBackdrop();
+  const prefs = useRenderPrefs();
+  const quality = qualitySettings(prefs.level);
+  // Dollhouse cut on the active floor, except when walking inside it (ADR 0018).
+  const cut = camera === 'walk' ? undefined : cutHeight(prefs.cut);
+  const lowest = Math.min(...scene.geometry.floors.map((f) => f.elevation));
 
   const bounds = useMemo(() => {
     const xs = floor.walls.flatMap((w) => [w.start.x, w.end.x]);
@@ -159,55 +201,76 @@ export default function Scene3D() {
     );
   };
 
+  // Orbit starts from the isometric studio pose; top looks straight down.
+  const iso = presetPose('isometric', [bounds.cx, floor.elevation, bounds.cz], bounds.r);
   const cameraPosition: [number, number, number] =
     camera === 'top'
       ? [bounds.cx, floor.elevation + bounds.r * 2.6, bounds.cz + 0.01]
-      : [bounds.cx + bounds.r, floor.elevation + bounds.r * 1.4, bounds.cz + bounds.r * 1.6];
+      : iso.position;
 
   const canvas = (
     <Canvas
       key={camera}
-      camera={{ position: cameraPosition, fov: 50, near: 0.05, far: 500 }}
-      dpr={[1, 2]}
+      camera={{
+        position: cameraPosition,
+        fov: camera === 'orbit' ? iso.fov : 50,
+        near: 0.05,
+        far: 500,
+      }}
+      dpr={quality.dpr}
+      shadows={quality.shadows}
       frameloop={camera === 'walk' ? 'always' : 'demand'}
       onPointerMissed={() => {
         store.getState().select(null);
       }}
     >
-      <StyleLights lighting={surfaces.lighting} />
-      {shown.map((f) => (
-        <FloorStructure
-          key={f.id}
-          geometry={scene.geometry}
-          floor={f}
-          finishes={surfaces}
-          wallHighlight={(id) => (selection?.id === id ? '#c9d8f5' : undefined)}
-          onWallClick={
-            f.id === floor.id
-              ? (id, e) => {
-                  e.stopPropagation();
-                  store.getState().select({ kind: 'wall', id });
-                }
-              : undefined
-          }
-        />
-      ))}
-      {scene.variant.furniture
-        .filter((item) => shownIds.has(item.floorId))
-        .map((item) => (
-          <FurnitureObject
-            key={item.id}
-            item={item}
-            elevation={elevationOf.get(item.floorId) ?? 0}
-            asset={catalog.get(item.assetId)}
-            selected={item.id === selectedId}
-            colliding={collisions.has(item.id)}
-            register={register}
+      <Studio
+        center={[bounds.cx, floor.elevation + 0.6, bounds.cz]}
+        radius={bounds.r}
+        quality={prefs.level}
+        backdrop={backdrop}
+        groundY={lowest - PLINTH}
+      />
+      <group name="home">
+        {shown.map((f) => (
+          <FloorStructure
+            key={f.id}
+            geometry={scene.geometry}
+            floor={f}
+            finishes={surfaces}
+            look={{
+              cut: f.id === floor.id ? cut : undefined,
+              slab: f.elevation <= lowest + 1e-6 ? PLINTH : SLAB,
+              frames: true,
+              roof: true,
+            }}
+            wallHighlight={(id) => (selection?.id === id ? '#c9d8f5' : undefined)}
+            onWallClick={
+              f.id === floor.id
+                ? (id, e) => {
+                    e.stopPropagation();
+                    store.getState().select({ kind: 'wall', id });
+                  }
+                : undefined
+            }
           />
         ))}
-      <gridHelper args={[60, 60, '#9a8f7d', '#ddd4c4']} position-y={-0.002} />
+        {scene.variant.furniture
+          .filter((item) => shownIds.has(item.floorId))
+          .map((item) => (
+            <FurnitureObject
+              key={item.id}
+              item={item}
+              elevation={elevationOf.get(item.floorId) ?? 0}
+              asset={catalog.get(item.assetId)}
+              selected={item.id === selectedId}
+              colliding={collisions.has(item.id)}
+              register={register}
+            />
+          ))}
+      </group>
       {camera === 'walk' ? (
-        <Walker start={[bounds.cx, bounds.cz]} floorY={floor.elevation} />
+        <Walker start={[bounds.cx, bounds.cz]} floorId={floor.id} floorY={floor.elevation} />
       ) : (
         <OrbitControls
           makeDefault

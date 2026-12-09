@@ -64,6 +64,43 @@ async def start_reconstruction(
     return job
 
 
+async def start_plan_reading(
+    uow: UnitOfWork,
+    clock: Clock,
+    queue: JobQueue,
+    actor: UUID,
+    home_id: UUID,
+    photo_id: UUID,
+    *,
+    use_model: bool,
+) -> ReconstructionJob:
+    """Read a floor-plan drawing (M8): one uploaded picture of this home; same job table."""
+    await get_home(uow, actor, home_id)
+    if await uow.jobs.count_active_for_home(home_id) >= MAX_ACTIVE_JOBS_PER_HOME:
+        raise ConflictError("A reconstruction is already running for this home")
+    owned = {p.id for p in await uow.photos.list_for_home(home_id)}
+    if photo_id not in owned:
+        raise NotFoundError("Photo not found")
+    now = clock.now()
+    job = ReconstructionJob(
+        id=uuid.uuid4(),
+        home_id=home_id,
+        status="queued",
+        stage="queued",
+        progress=0,
+        request={"version": 2, "kind": "plan", "photoId": str(photo_id), "useModel": use_model},
+        result=None,
+        error=None,
+        attempts=0,
+        created_at=now,
+        updated_at=now,
+    )
+    await uow.jobs.add(job)
+    await uow.commit()
+    queue.enqueue_reconstruction(job.id)
+    return job
+
+
 async def get_reconstruction(uow: UnitOfWork, actor: UUID, job_id: UUID) -> ReconstructionJob:
     job = await uow.jobs.get_for_owner(job_id, actor)
     if job is None:

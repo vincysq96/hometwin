@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 import pytest
+from PIL import Image
 
 from hometwin_worker.reconstruction import furniture
 from hometwin_worker.reconstruction.furniture import CameraPose, Detection
@@ -151,18 +153,25 @@ def _project(pose: CameraPose, p: tuple[float, float, float]) -> tuple[float, fl
 
 
 def _box_for(
-    pose: CameraPose, centre: tuple[float, float], width: float, depth: float, height: float
+    pose: CameraPose,
+    centre: tuple[float, float],
+    width: float,
+    depth: float,
+    height: float,
+    bottom_y: float = 0.0,
 ) -> tuple[float, float, float, float]:
-    """Image box of a piece whose front (towards the camera) is depth/2 from its centre."""
+    """Image box of a piece whose front (towards the camera) is depth/2 from its centre; its
+    bottom at `bottom_y` above the floor (wall-mounted pieces)."""
     vx, vz = centre[0] - pose.x, centre[1] - pose.z
     n = math.hypot(vx, vz)
     ux, uz = vx / n, vz / n
     front = (centre[0] - ux * depth / 2, centre[1] - uz * depth / 2)
     perp = (-uz, ux)
-    left = _project(pose, (front[0] - perp[0] * width / 2, 0.0, front[1] - perp[1] * width / 2))
-    right = _project(pose, (front[0] + perp[0] * width / 2, 0.0, front[1] + perp[1] * width / 2))
-    bottom = _project(pose, (front[0], 0.0, front[1]))
-    top = _project(pose, (front[0], height, front[1]))
+    y0 = bottom_y
+    left = _project(pose, (front[0] - perp[0] * width / 2, y0, front[1] - perp[1] * width / 2))
+    right = _project(pose, (front[0] + perp[0] * width / 2, y0, front[1] + perp[1] * width / 2))
+    bottom = _project(pose, (front[0], y0, front[1]))
+    top = _project(pose, (front[0], y0 + height, front[1]))
     xs = sorted([left[0], right[0]])
     return (xs[0] / W, top[1] / H, xs[1] / W, bottom[1] / H)
 
@@ -215,6 +224,48 @@ def test_place_snaps_wall_pieces_and_faces_into_the_room() -> None:
         assert got.rotation_y == pytest.approx(rot, abs=1e-3)
 
 
+@pytest.mark.parametrize(
+    ("label", "catalogue", "mount", "width", "height"),
+    [
+        ("kitchen-wall", "kitchen", 1.45, 0.6, 0.72),  # bottom edge above the camera (1.3 m)
+        ("tv", "media", 1.0, 1.23, 0.71),
+        ("radiator", "radiator", 0.12, 0.8, 0.6),
+    ],
+)
+def test_place_wall_mounted_pieces_on_their_plane(
+    label: str, catalogue: str, mount: float, width: float, height: float
+) -> None:
+    """M10: the bottom edge of a wall unit, a television or a radiator is not on the floor."""
+    pose = CameraPose(x=3.0, z=2.5, bearing_deg=0.0, pitch_deg=2.0, height=1.3)
+    depth = furniture.BY_ID[label].size[1]
+    centre = (2.7, depth / 2 + 0.02)
+    box = _box_for(pose, centre, width, depth, height, bottom_y=mount)
+    got = furniture.place(Detection(label, 0.7, box), pose, (W, H), F35, (6.0, 5.0), 0)
+    assert got is not None
+    assert got.category == catalogue
+    assert got.x == pytest.approx(centre[0], abs=0.05)
+    assert got.z == pytest.approx(centre[1], abs=0.05)
+    assert got.width == pytest.approx(width, rel=0.05)
+    assert got.height == pytest.approx(height, rel=0.05)
+
+
+def test_categories_are_consistent() -> None:
+    """Look-alikes only name known categories; several detector categories may share one
+    catalogue category (M10), and every catalogue category is a real one."""
+    for label, options in furniture.LOOKALIKES.items():
+        assert label in furniture.BY_ID
+        assert label in options
+        assert all(o in furniture.BY_ID for o in options)
+    catalogue = {c.catalogue for c in furniture.CATEGORIES}
+    assert {"kitchen", "appliance", "media", "radiator", "rug"} <= catalogue
+    assert furniture.BY_ID["fridge"].catalogue == "appliance"
+    assert furniture.BY_ID["sofa"].catalogue == "sofa"
+    # A plane above the camera is reached only by rays going up.
+    k = Intrinsics.from_f35(W, H, F35)
+    assert furniture._floor_hit(k.cx, k.cy + 200, k, 0.0, -0.2) is None
+    assert furniture._floor_hit(k.cx, k.cy - 200, k, 0.0, -0.2) is not None
+
+
 def test_place_rejects_boxes_above_the_horizon_and_flags_truncation() -> None:
     pose = CameraPose(x=3.0, z=2.5, bearing_deg=0.0, pitch_deg=0.0, height=1.5)
     above = Detection("shelf", 0.9, (0.3, 0.1, 0.6, 0.4))  # bottom edge above the horizon
@@ -234,6 +285,30 @@ def _prop(x: float, z: float, conf: float, width: float = 1.0) -> furniture.Furn
 def test_merge_keeps_the_most_confident_duplicate() -> None:
     kept = furniture.merge([_prop(1.0, 1.0, 0.5), _prop(1.3, 1.1, 0.7), _prop(4.0, 1.0, 0.4)])
     assert [(p.x, p.confidence) for p in kept] == [(1.3, 0.7), (4.0, 0.4)]
+
+
+def test_merge_keeps_a_wall_unit_over_a_base_unit() -> None:
+    base = replace(_prop(1.0, 0.3, 0.6), category="kitchen")
+    wall = replace(_prop(1.05, 0.2, 0.5), category="kitchen", mount=1.45)
+    assert furniture.merge([base, wall]) == [base, wall]
+
+
+def test_split_runs_turns_a_kitchen_row_into_units() -> None:
+    row = replace(_prop(2.0, 0.31, 0.7, width=2.35), category="kitchen")
+    units = furniture.split_runs([row, _prop(3.0, 3.0, 0.5, width=2.0)])
+    assert [(u.x, u.width) for u in units[:4]] == [
+        (pytest.approx(1.119), 0.588),
+        (pytest.approx(1.706), 0.588),
+        (pytest.approx(2.294), 0.588),
+        (pytest.approx(2.881), 0.588),
+    ]
+    assert all(u.z == pytest.approx(0.31) for u in units[:4])
+    assert units[4].category == "sofa"  # only kitchens are split
+    assert units[4].width == 2.0
+    # Along the wall it stands against: a run on the west wall (turned 90°) goes north-south.
+    west = replace(row, x=0.31, z=2.0, rotation_y=math.pi / 2)
+    assert {round(u.x, 3) for u in furniture.split_runs([west])} == {0.31}
+    assert furniture.split_runs([replace(row, width=0.8)]) == [replace(row, width=0.8)]
 
 
 @pytest.mark.parametrize(
@@ -283,3 +358,27 @@ def test_real_detector_finds_the_sofa_in_the_fixture_photo() -> None:
     assert sofas[0].score > 0.5
     # Where the sofa is in the image (checked by eye; values from the evaluation cache).
     assert furniture._iou(sofas[0].box, (0.573, 0.568, 0.948, 0.733)) > 0.8
+
+
+def test_categories_below_target_are_not_proposed() -> None:
+    dets = [
+        furniture.Detection("wardrobe", 0.5, (0.1, 0.1, 0.4, 0.9)),
+        furniture.Detection("kitchen", 0.6, (0.4, 0.5, 0.8, 0.9)),
+        furniture.Detection("radiator", 0.4, (0.1, 0.6, 0.3, 0.8)),
+    ]
+    assert [d.category for d in furniture.proposed(dets)] == ["wardrobe", "radiator"]
+    assert set(furniture.BY_ID) >= furniture.NOT_DETECTED
+    assert not {c.id for c in furniture.PROMPT} & furniture.NOT_IN_PROMPT
+    assert "wardrobe" in {c.id for c in furniture.PROMPT}
+
+
+def test_detector_labels_come_from_the_prompt_it_encodes() -> None:
+    models = Path(__file__).resolve().parents[1] / ".models"
+    model = models / "grounding-dino-tiny-int8.onnx"
+    vocab = models / "grounding-dino-tiny-vocab.txt"
+    if not model.exists() or not vocab.exists():
+        pytest.skip("run `make models` first")
+    detector = furniture.Detector(model, vocab, threshold=0.0)  # every query yields a label
+    assert len(detector._spans) == len(furniture.PROMPT)
+    found = detector.detect(Image.new("RGB", (600, 800), (200, 190, 180)))
+    assert {d.category for d in found} <= {c.id for c in furniture.PROMPT}

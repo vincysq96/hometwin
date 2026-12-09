@@ -26,8 +26,9 @@ RUN pnpm --filter @hometwin/web run build
 
 FROM ${CADDY_IMAGE} AS web
 # Caddy ships with cap_net_bind_service as a file capability; we listen on :8080 and drop all
-# capabilities at runtime, so remove it (otherwise exec fails under no-new-privileges).
-RUN apk add --no-cache libcap && setcap -r /usr/bin/caddy && apk del libcap
+# capabilities at runtime, so remove it (otherwise exec fails under no-new-privileges). Base
+# packages are upgraded first so fixed Alpine CVEs do not wait for a new Caddy image.
+RUN apk upgrade --no-cache && apk add --no-cache libcap && setcap -r /usr/bin/caddy && apk del libcap
 COPY --chown=root:root infra/docker/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build --chown=root:root /src/apps/web/dist /srv
 USER 10001:10001

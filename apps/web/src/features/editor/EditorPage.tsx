@@ -1,10 +1,14 @@
-import type { CatalogAsset } from '@hometwin/catalog';
+import { assetName, type CatalogAsset } from '@hometwin/catalog';
 import { randomIds } from '@hometwin/editor-core';
 import type { FurnitureItem } from '@hometwin/scene-schema';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { PanelsTopLeft } from 'lucide-react';
+import '../../i18n/structures';
+import { useRegisterCommands, type Command } from '../design/commands';
+import { LookControls, useLookCommands } from '../viewer/LookControls';
 import { surfaceCatalog } from '../viewer/surfaces';
 import { useCatalog } from './catalog';
 import { CatalogPanel } from './CatalogPanel';
@@ -105,14 +109,21 @@ function Workspace({
   onCompare?: () => void;
   assets: readonly CatalogAsset[];
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const store = useEditorStore();
   const view = useEditor((s) => s.view);
   const byId = useMemo(() => new Map(assets.map((a) => [a.id, a])), [assets]);
   const labelFor = useCallback(
-    (item: FurnitureItem) => item.label ?? byId.get(item.assetId)?.name ?? item.assetId,
-    [byId],
+    (item: FurnitureItem) => {
+      const asset = byId.get(item.assetId);
+      return item.label ?? (asset ? assetName(asset, i18n.language) : item.assetId);
+    },
+    [byId, i18n.language],
   );
+
+  const [panelsHidden, setPanelsHidden] = useState(false);
+  const commands = useEditorCommands(api, onCompare);
+  useRegisterCommands('editor', commands);
 
   useEffect(() => startAutosave(store, api), [store, api]);
   useEffect(() => {
@@ -137,14 +148,27 @@ function Workspace({
   }, [store, api]);
 
   return (
-    <div className="editor">
+    <div className="editor" data-panels={panelsHidden ? 'hidden' : 'shown'}>
       <Toolbar
         variants={variants}
         onSwitchVariant={onSwitchVariant}
         onDuplicateVariant={onDuplicateVariant}
         onSaveNow={() => void saveNow(store, api)}
         {...(onCompare ? { onCompare } : {})}
-      />
+      >
+        <button
+          type="button"
+          className="icon-button panels-toggle"
+          aria-pressed={panelsHidden}
+          aria-label={t(panelsHidden ? 'editorShell.panelsShow' : 'editorShell.panelsHide')}
+          title={t(panelsHidden ? 'editorShell.panelsShow' : 'editorShell.panelsHide')}
+          onClick={() => {
+            setPanelsHidden((h) => !h);
+          }}
+        >
+          <PanelsTopLeft size={16} aria-hidden />
+        </button>
+      </Toolbar>
       <ConflictBanner api={api} />
       <div className="editor-body">
         <div className="editor-left">
@@ -162,12 +186,98 @@ function Workspace({
             </Suspense>
           )}
           <StatusLine />
+          {view !== 'plan' && (
+            <div className="dock glass" role="group" aria-label={t('editorShell.lookDock')}>
+              <LookControls />
+            </div>
+          )}
           <p className="hint">{t('editor.shortcuts')}</p>
         </div>
-        <PropertiesPanel labelFor={labelFor} />
+        <div className="editor-right">
+          <PropertiesPanel labelFor={labelFor} />
+        </div>
       </div>
     </div>
   );
+}
+
+/** Palette commands of the editor (M7): views, cameras, tools, floors, rooms, undo, save. */
+function useEditorCommands(api: SceneApi, onCompare: (() => void) | undefined): Command[] {
+  const { t } = useTranslation();
+  const store = useEditorStore();
+  const floors = useEditor((s) => s.history.present.geometry.floors);
+  const floorId = useEditor((s) => s.floorId);
+  const look = useLookCommands();
+  return useMemo(() => {
+    const group = t('editorShell.cmdGroup');
+    const s = () => store.getState();
+    const rooms = floors.find((f) => f.id === floorId)?.rooms ?? [];
+    const out: Command[] = [
+      ...(['split', 'plan', '3d'] as const).map((v) => ({
+        id: `view-${v}`,
+        group,
+        label: `${t('editor.view')}: ${t(v === 'split' ? 'editor.viewSplit' : v === 'plan' ? 'editor.viewPlan' : 'editor.view3d')}`,
+        run: () => {
+          s().setView(v);
+        },
+      })),
+      ...(['orbit', 'top', 'walk'] as const).map((c) => ({
+        id: `camera-${c}`,
+        group,
+        label: `${t('editor.camera')}: ${t(c === 'orbit' ? 'editor.cameraOrbit' : c === 'top' ? 'editor.cameraTop' : 'editor.cameraWalk')}`,
+        run: () => {
+          s().setCamera(c);
+        },
+      })),
+      ...(['select', 'wall', 'room'] as const).map((tl) => ({
+        id: `tool-${tl}`,
+        group,
+        label: t(
+          tl === 'select' ? 'editor.select' : tl === 'wall' ? 'editor.drawWall' : 'editor.roomTool',
+        ),
+        run: () => {
+          s().setTool(tl);
+        },
+      })),
+      {
+        id: 'undo',
+        group,
+        label: t('editor.undo'),
+        run: () => {
+          s().undo();
+        },
+      },
+      {
+        id: 'redo',
+        group,
+        label: t('editor.redo'),
+        run: () => {
+          s().redo();
+        },
+      },
+      { id: 'save', group, label: t('editor.saveNow'), run: () => void saveNow(store, api) },
+      ...(onCompare ? [{ id: 'compare', group, label: t('compare.open'), run: onCompare }] : []),
+      ...floors.map((f) => ({
+        id: `floor-${f.id}`,
+        group,
+        label: t('editorShell.cmdFloor', { name: f.name }),
+        run: () => {
+          s().setFloor(f.id);
+        },
+      })),
+      ...rooms.map((r) => ({
+        id: `room-${r.id}`,
+        group,
+        label: t('editorShell.cmdRoom', { name: r.name }),
+        keywords: r.type,
+        run: () => {
+          s().select({ kind: 'room', id: r.id });
+        },
+      })),
+      ...look,
+    ];
+    return out;
+  }, [t, store, api, onCompare, floors, floorId, look]);
 }
 
 type Loaded = Awaited<ReturnType<typeof loadScene>>;

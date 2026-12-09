@@ -3,21 +3,26 @@ import type { HomeGeometry, HomeScene } from '@hometwin/scene-schema';
 import { OrbitControls } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import type { Group, Vector3 } from 'three';
+import { PerspectiveCamera, type Group, type Vector3 } from 'three';
+import { useBackdrop } from '../design/theme';
 import type { CameraLink } from './camera-link';
 import { canvasPng, exportGlb, type ExportMetadata } from './export';
 import { FurnitureModel } from './FurnitureModel';
+import { qualitySettings } from './modern3d';
+import { Studio } from './ModernStage';
+import { cutHeight, useRenderPrefs } from './render-prefs';
 import { FloorStructure } from './StructureMeshes';
-import { StyleLights } from './SurfaceMeshes';
+import { presetPose, studioFrame, type CameraPreset, PLINTH, SLAB } from './studio-frame';
 import { resolveSurfaces, type SurfaceCatalog } from './surfaces';
-import { floorBounds } from './walls';
+
+export type { CameraPreset } from './studio-frame';
 
 export interface ViewerExports {
   png(): Promise<Blob>;
   glb(meta: ExportMetadata): Promise<Blob>;
 }
 
-/** The part of drei's OrbitControls the camera link needs. */
+/** The part of drei's OrbitControls the camera link and the rig need. */
 interface Orbit {
   target: Vector3;
   update(): void;
@@ -52,6 +57,38 @@ function CameraSync({ id, link }: { id: string; link: CameraLink }) {
   return null;
 }
 
+/** Moves the camera when the preset, the focused room or the reset counter change. */
+function CameraRig({
+  preset,
+  center,
+  radius,
+  focus,
+  resetKey,
+}: {
+  preset: CameraPreset;
+  center: [number, number, number];
+  radius: number;
+  focus: [number, number, number] | undefined;
+  resetKey: number;
+}) {
+  const camera = useThree((s) => s.camera);
+  const controls = useThree((s) => s.controls) as unknown as Orbit | null;
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    if (!(camera instanceof PerspectiveCamera)) return;
+    const pose = focus
+      ? presetPose(preset, focus, Math.max(2.5, radius * 0.4))
+      : presetPose(preset, center, radius);
+    camera.fov = pose.fov;
+    camera.position.set(...pose.position);
+    camera.updateProjectionMatrix();
+    controls?.target.set(...pose.target);
+    controls?.update();
+    invalidate();
+  }, [camera, controls, invalidate, preset, center, radius, focus, resetKey]);
+  return null;
+}
+
 function ExportBridge({
   root,
   onReady,
@@ -76,8 +113,10 @@ function ExportBridge({
 }
 
 /**
- * Read-only 3D view of one variant with its style: finishes, lighting and furniture (full-detail
- * models, so screenshots and exports match). Lazy-loaded with the rest of three.js.
+ * Read-only 3D view of one variant with its style, in the M7 studio look (ADR 0018): the active
+ * floor cut at the user's dollhouse height, the floors below whole, slabs and a plinth, frames
+ * in the openings, full-detail furniture (so screenshots and exports match), soft light, shadows
+ * and ambient occlusion at the user's quality level. Lazy-loaded with the rest of three.js.
  */
 export default function StyledViewer({
   id,
@@ -88,6 +127,10 @@ export default function StyledViewer({
   label,
   link,
   onReady,
+  floorId,
+  preset = 'isometric',
+  focus,
+  resetKey = 0,
 }: {
   id: string;
   geometry: HomeGeometry;
@@ -97,54 +140,83 @@ export default function StyledViewer({
   label: string;
   link?: CameraLink;
   onReady?: (api: ViewerExports) => void;
+  /** Active floor (default: the top one: every floor is shown). */
+  floorId?: string | undefined;
+  preset?: CameraPreset;
+  focus?: [number, number, number] | undefined;
+  resetKey?: number;
 }) {
   const root = useRef<Group>(null);
+  const backdrop = useBackdrop();
+  const prefs = useRenderPrefs();
   const resolved = useMemo(() => resolveSurfaces(layout, surfaces), [layout, surfaces]);
-  const { center, radius } = useMemo(() => floorBounds(geometry), [geometry]);
+  const frame = useMemo(() => studioFrame(geometry, floorId), [geometry, floorId]);
+  const { active, floors, center, radius, groundY, lowest } = frame;
+  const shown = useMemo(() => new Set(floors.map((f) => f.id)), [floors]);
   const elevation = useMemo(
     () => new Map(geometry.floors.map((f) => [f.id, f.elevation])),
     [geometry],
   );
+  const q = qualitySettings(prefs.level);
+  const cut = cutHeight(prefs.cut);
+  const initial = presetPose(preset, center, radius);
 
   return (
     <div className="viewer" role="img" aria-label={label}>
       <Canvas
-        camera={{
-          // Steep three-quarter view: floors and furniture stay visible over the walls.
-          position: [center[0] + radius * 0.5, radius * 2.4, center[2] + radius * 1.3],
-          fov: 45,
-          near: 0.05,
-          far: 500,
-        }}
-        dpr={[1, 2]}
+        camera={{ position: initial.position, fov: initial.fov, near: 0.05, far: 500 }}
+        dpr={q.dpr}
         frameloop="demand"
-        gl={{ preserveDrawingBuffer: true }}
+        shadows={q.shadows}
+        gl={{ preserveDrawingBuffer: true, antialias: true }}
       >
-        <StyleLights lighting={resolved.lighting} />
+        <Studio
+          center={center}
+          radius={radius}
+          quality={prefs.level}
+          backdrop={backdrop}
+          groundY={groundY}
+        />
         <group ref={root} name="home">
-          {geometry.floors.map((floor) => (
-            <FloorStructure key={floor.id} geometry={geometry} floor={floor} finishes={resolved} />
+          {floors.map((floor) => (
+            <FloorStructure
+              key={floor.id}
+              geometry={geometry}
+              floor={floor}
+              finishes={resolved}
+              look={{
+                cut: floor.id === active.id ? cut : undefined,
+                slab: floor.elevation <= lowest + 1e-6 ? PLINTH : SLAB,
+                frames: true,
+                roof: true,
+              }}
+            />
           ))}
-          {layout.furniture.map((item) => (
-            <group
-              key={item.id}
-              name={item.label ?? item.assetId}
-              // Furniture height is measured from its floor (schema v2).
-              position={[
-                item.position.x,
-                (elevation.get(item.floorId) ?? 0) + item.position.y,
-                item.position.z,
-              ]}
-              rotation-y={item.rotationY}
-            >
-              <FurnitureModel item={item} asset={assets.get(item.assetId)} lod={false} />
-            </group>
-          ))}
+          {layout.furniture
+            .filter((item) => shown.has(item.floorId))
+            .map((item) => (
+              <group
+                key={item.id}
+                name={item.label ?? item.assetId}
+                // Furniture height is measured from its floor (schema v2).
+                position={[
+                  item.position.x,
+                  (elevation.get(item.floorId) ?? 0) + item.position.y,
+                  item.position.z,
+                ]}
+                rotation-y={item.rotationY}
+              >
+                <FurnitureModel item={item} asset={assets.get(item.assetId)} lod={false} />
+              </group>
+            ))}
         </group>
-        <OrbitControls
-          makeDefault
-          target={[center[0], 0, center[2]]}
-          maxPolarAngle={Math.PI / 2 - 0.05}
+        <OrbitControls makeDefault target={initial.target} maxPolarAngle={Math.PI / 2 - 0.05} />
+        <CameraRig
+          preset={preset}
+          center={center}
+          radius={radius}
+          focus={focus}
+          resetKey={resetKey}
         />
         {link && <CameraSync id={id} link={link} />}
         {onReady && <ExportBridge root={root} onReady={onReady} />}

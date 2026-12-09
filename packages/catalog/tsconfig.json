@@ -1,5 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "types": ["node"] },
+  "compilerOptions": {
+    "types": ["node"],
+    // Build scripts run the procedural generators with Node's type stripping (ADR 0021).
+    "allowImportingTsExtensions": true
+  },
   "include": ["src", "vitest.config.ts"]
 }

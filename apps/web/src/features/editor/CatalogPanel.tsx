@@ -1,4 +1,5 @@
 import {
+  assetName,
   CATEGORIES,
   filterAssets,
   STYLES,
@@ -56,10 +57,17 @@ export function placementFor(
   return base;
 }
 
+/** Height of a new piece's bottom: its catalogue elevation (wall units, radiators, M9), else
+ *  1.4 m for other wall pieces (mirrors) and the floor for the rest. */
+export function mountHeight(asset: Pick<CatalogAsset, 'placement' | 'elevation'>): number {
+  return asset.elevation ?? (asset.placement === 'wall' ? 1.4 : 0);
+}
+
 export function CatalogPanel({ assets }: { assets: readonly CatalogAsset[] }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const store = useEditorStore();
   const searchId = useId();
+  const nameOf = (a: CatalogAsset) => assetName(a, i18n.language);
   const [text, setText] = useState('');
   const [category, setCategory] = useState<Category | ''>('');
   const [style, setStyle] = useState<StyleTag | ''>('');
@@ -78,8 +86,8 @@ export function CatalogPanel({ assets }: { assets: readonly CatalogAsset[] }) {
           assetId: asset.id,
           floorId: s.floorId,
           ...(roomId ? { roomId } : {}),
-          label: asset.name,
-          position: { x: p.x, y: asset.placement === 'wall' ? 1.4 : 0, z: p.z },
+          label: nameOf(asset),
+          position: { x: p.x, y: mountHeight(asset), z: p.z },
           dimensions: asset.dimensions,
         },
         (c) => (id = c),
@@ -146,7 +154,7 @@ export function CatalogPanel({ assets }: { assets: readonly CatalogAsset[] }) {
               <span className="thumb-placeholder" aria-hidden="true" />
             )}
             <div>
-              <strong>{a.name}</strong>
+              <strong>{nameOf(a)}</strong>
               <small>
                 {t('catalog.size', {
                   x: a.dimensions.x.toFixed(2),
@@ -158,7 +166,7 @@ export function CatalogPanel({ assets }: { assets: readonly CatalogAsset[] }) {
             <button
               type="button"
               className="button secondary"
-              aria-label={t('catalog.add', { name: a.name })}
+              aria-label={t('catalog.add', { name: nameOf(a) })}
               onClick={() => {
                 add(a);
               }}

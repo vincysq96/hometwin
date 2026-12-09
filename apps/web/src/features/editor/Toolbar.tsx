@@ -10,6 +10,8 @@ interface Props {
   onSaveNow: () => void;
   /** Opens the side-by-side comparison and export page (M4). */
   onCompare?: () => void;
+  /** Extra controls at the start of the toolbar (e.g. the panels toggle). */
+  children?: React.ReactNode;
 }
 
 export function Toolbar({
@@ -18,6 +20,7 @@ export function Toolbar({
   onDuplicateVariant,
   onSaveNow,
   onCompare,
+  children,
 }: Props) {
   const { t } = useTranslation();
   const canUndo = useEditor(selectCanUndo);
@@ -35,6 +38,7 @@ export function Toolbar({
 
   return (
     <div role="toolbar" aria-label={t('editor.toolbar')} className="toolbar">
+      {children}
       <div className="toolbar-group">
         <button
           type="button"

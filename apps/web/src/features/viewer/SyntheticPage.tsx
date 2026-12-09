@@ -142,7 +142,7 @@ async function render(spec: SyntheticSpec, canvas: HTMLCanvasElement): Promise<v
         const gltf = await loader.loadAsync(`/catalog/${f.assetId}/lod0.glb`);
         const g = new Group();
         g.add(gltf.scene);
-        g.position.set(f.position[0], 0, f.position[2]);
+        g.position.set(f.position[0], f.position[1], f.position[2]); // wall pieces at their height (M10)
         g.rotation.y = f.rotationY;
         scene.add(g);
       }),

@@ -19,6 +19,9 @@ loadDotEnv();
 export default defineConfig({
   testDir: './e2e',
   timeout: 60_000,
+  // The dev stack serves unbundled modules through Docker bind mounts: on Windows and macOS a
+  // first visit to the editor takes several seconds. Assertions wait up to 15 s (default 5 s).
+  expect: { timeout: 15_000 },
   fullyParallel: false,
   // One worker: specs share the demo account and Keycloak locks accounts on rapid logins.
   workers: 1,
@@ -29,6 +32,11 @@ export default defineConfig({
     baseURL: process.env['E2E_BASE_URL'] ?? 'http://localhost:5173',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    // E2E_GPU=1: headless Chromium on the real GPU (ANGLE/D3D11 on Windows) instead of
+    // SwiftShader, for the perf probe's GPU figure without opening a window.
+    ...(process.env['E2E_GPU']
+      ? { launchOptions: { args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] } }
+      : {}),
   },
   projects: [
     { name: 'setup', testMatch: /auth\.setup\.ts/ },

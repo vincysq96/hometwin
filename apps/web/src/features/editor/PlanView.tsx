@@ -1,5 +1,7 @@
 import {
   addPolygonRoom,
+  draftTargets,
+  type DraftSnap,
   addWall,
   centroid,
   insertCorner,
@@ -9,9 +11,14 @@ import {
   stairGeometry,
   stairRise,
   polygonArea,
+  isFrenchWindow,
   pointAlongWall,
   roomAt,
+  restingHeight,
+  snapDraftPoint,
+  supportTop,
   snapPointToGrid,
+  snapToNeighbour,
   snapToWall,
   updateFurniture,
   wallLength,
@@ -110,7 +117,7 @@ function OpeningMark({ wall, opening }: { wall: Wall; opening: Opening }) {
   const a = pointAlongWall(wall, opening.offset);
   const b = pointAlongWall(wall, opening.offset + opening.width);
   if (opening.kind === 'window') {
-    return (
+    const pane = (
       <line
         x1={a.x}
         y1={a.z}
@@ -119,6 +126,30 @@ function OpeningMark({ wall, opening }: { wall: Wall; opening: Opening }) {
         className="plan-window"
         strokeWidth={wall.thickness * 0.4}
       />
+    );
+    if (!isFrenchWindow(opening)) return pane;
+    // French window (M9): the glass line plus two leaves swinging into the room.
+    const n = wallNormal(wall);
+    const half = opening.width / 2;
+    const mid = pointAlongWall(wall, opening.offset + half);
+    const leaf = (hinge: P2, side: 1 | -1) => {
+      const tip = { x: hinge.x + n.x * half, z: hinge.z + n.z * half };
+      const sweep = side * (n.x * (b.z - a.z) - n.z * (b.x - a.x)) > 0 ? 0 : 1;
+      return (
+        <>
+          <line x1={hinge.x} y1={hinge.z} x2={tip.x} y2={tip.z} />
+          <path d={`M ${tip.x} ${tip.z} A ${half} ${half} 0 0 ${sweep} ${mid.x} ${mid.z}`} />
+        </>
+      );
+    };
+    return (
+      <g className="plan-french-window" data-testid="french-window">
+        {pane}
+        <g className="plan-door">
+          {leaf(a, 1)}
+          {leaf(b, -1)}
+        </g>
+      </g>
     );
   }
   // Door: quarter arc from the hinge (near edge) into the room side of the wall normal.
@@ -245,13 +276,17 @@ export function PlanView({ labelFor }: { labelFor: (item: FurnitureItem) => stri
   const [drag, setDrag] = useState<Drag | null>(null);
   const [rawWallStart, setWallStart] = useState<P2 | null>(null);
   const wallStart = tool === 'wall' ? rawWallStart : null;
-  const [cursor, setCursor] = useState<P2 | null>(null);
+  const [snap, setSnap] = useState<DraftSnap | null>(null);
+  const cursor = snap?.point ?? null;
   // Room tool: the corners clicked so far.
   const [rawDraft, setDraft] = useState<P2[]>([]);
   const draft = tool === 'room' ? rawDraft : [];
   const [draftInvalid, setDraftInvalid] = useState(false);
   const floor = scene.geometry.floors.find((f) => f.id === floorId) ?? scene.geometry.floors[0];
-  const furniture = scene.variant.furniture.filter((f) => f.floorId === floor.id);
+  // Lower pieces first, so a lamp on a nightstand or a wall unit over a base unit is drawn on top.
+  const furniture = scene.variant.furniture
+    .filter((f) => f.floorId === floor.id)
+    .sort((a, b) => a.position.y - b.position.y);
 
   const toWorld = (e: { clientX: number; clientY: number }): P2 => {
     const svg = svgRef.current;
@@ -259,6 +294,14 @@ export function PlanView({ labelFor }: { labelFor: (item: FurnitureItem) => stri
   };
 
   const grid = (p: P2): P2 => snapPointToGrid(p, store.getState().gridStep);
+  // Room and wall tools: corners, right angles, walls, then the grid; Alt places freely (M10).
+  const draftSnap = (p: P2, free: boolean): DraftSnap =>
+    snapDraftPoint(p, {
+      ...draftTargets(floor),
+      draft: tool === 'wall' ? (wallStart ? [wallStart] : []) : draft,
+      gridStep: store.getState().gridStep,
+      free,
+    });
 
   const closeDraft = (corners: P2[]) => {
     if (corners.length < 3 || outlineProblem(corners)) {
@@ -304,7 +347,7 @@ export function PlanView({ labelFor }: { labelFor: (item: FurnitureItem) => stri
 
   const onBackgroundDown = (e: PointerEvent<SVGSVGElement>) => {
     if (tool === 'wall') {
-      const p = grid(toWorld(e));
+      const p = draftSnap(toWorld(e), e.altKey).point;
       if (!wallStart) setWallStart(p);
       else {
         if (Math.hypot(p.x - wallStart.x, p.z - wallStart.z) > 0.05) {
@@ -315,7 +358,7 @@ export function PlanView({ labelFor }: { labelFor: (item: FurnitureItem) => stri
       return;
     }
     if (tool === 'room') {
-      const p = grid(toWorld(e));
+      const p = draftSnap(toWorld(e), e.altKey).point;
       const first = draft[0];
       if (first && draft.length >= 3 && Math.hypot(p.x - first.x, p.z - first.z) < 0.2) {
         closeDraft(draft);
@@ -347,7 +390,7 @@ export function PlanView({ labelFor }: { labelFor: (item: FurnitureItem) => stri
 
   const onMove = (e: PointerEvent<SVGSVGElement>) => {
     const p = toWorld(e);
-    if (tool === 'wall' || tool === 'room') setCursor(grid(p));
+    if (tool === 'wall' || tool === 'room') setSnap(draftSnap(p, e.altKey));
     if (!drag) return;
     if (drag.kind === 'corner') {
       const target = grid(p);
@@ -381,14 +424,32 @@ export function PlanView({ labelFor }: { labelFor: (item: FurnitureItem) => stri
       if (snap) {
         target = snap.position;
         rotationY = snap.rotationY;
+        // Kitchen runs: side by side with a neighbour on the same wall (M9).
+        const side = snapToNeighbour(
+          { ...item, rotationY, position: { ...item.position, x: target.x, z: target.z } },
+          state.history.present.variant.furniture.filter((f) => f.floorId === item.floorId),
+        );
+        if (side) target = side;
       }
     }
     const roomId = roomAt(state.history.present, floor.id, target);
+    // Pieces on furniture (M10): dropped over a nightstand or a TV unit, a piece rests on its top;
+    // moved off it, back to the floor. Wall pieces (raised on purpose) keep their height.
+    const onFloor = state.history.present.variant.furniture.filter(
+      (f) => f.floorId === item.floorId,
+    );
+    const was = supportTop(item, onFloor);
+    const base = was !== undefined && Math.abs(item.position.y - was) < 1e-3 ? 0 : item.position.y;
+    const y = restingHeight(
+      { ...item, rotationY, position: { ...item.position, x: target.x, z: target.z } },
+      onFloor,
+      base,
+    );
     state.dispatch(
       updateFurniture(
         drag.id,
         {
-          position: { x: target.x, y: item.position.y, z: target.z },
+          position: { x: target.x, y, z: target.z },
           rotationY,
           ...(roomId ? { roomId } : {}),
         },
@@ -613,6 +674,29 @@ export function PlanView({ labelFor }: { labelFor: (item: FurnitureItem) => stri
             className="plan-wall-preview"
           />
         )}
+        {(tool === 'wall' || tool === 'room') &&
+          snap?.guides.map(([a, b], i) => (
+            <line
+              key={`g${i}`}
+              x1={a.x}
+              y1={a.z}
+              x2={b.x}
+              y2={b.z}
+              className="plan-snap-guide"
+              data-testid="snap-guide"
+            />
+          ))}
+        {(tool === 'wall' || tool === 'room') &&
+          snap &&
+          (snap.kind === 'corner' || snap.kind === 'wall') && (
+            <circle
+              cx={snap.point.x}
+              cy={snap.point.z}
+              r={handle * 0.9}
+              className="plan-snap-point"
+              data-testid={`snap-${snap.kind}`}
+            />
+          )}
       </svg>
       <figcaption className="hint">
         {tool === 'wall'

@@ -66,6 +66,10 @@ class Settings(BaseSettings):
 
     otel_enabled: bool = False
 
+    # Optional vision model for floor-plan drawings (M8, ADR 0020). Off by default; the worker
+    # holds the credential, the API only tells the web whether the option exists.
+    plan_model: Literal["off", "anthropic"] = "off"
+
     @field_validator("cors_allowed_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:

@@ -10,7 +10,8 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --coverage"
+    "test": "vitest run --coverage",
+    "eval:sketch": "vitest run --config eval/vitest.config.ts"
   },
   "dependencies": {
     "@hometwin/scene-schema": "workspace:*"

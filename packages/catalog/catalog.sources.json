@@ -7,7 +7,10 @@
       "sourceId": "sofa_02",
       "name": "Leather sofa",
       "category": "sofa",
-      "styles": ["modern", "mid-century"]
+      "styles": ["modern", "mid-century"],
+      "names": {
+        "it": "Divano in pelle"
+      }
     },
     {
       "id": "sofa-modern-3",
@@ -15,7 +18,10 @@
       "sourceId": "sofa_03",
       "name": "Large fabric sofa",
       "category": "sofa",
-      "styles": ["modern", "minimal"]
+      "styles": ["modern", "minimal"],
+      "names": {
+        "it": "Divano grande in tessuto"
+      }
     },
     {
       "id": "sofa-classic",
@@ -23,7 +29,10 @@
       "sourceId": "Sofa_01",
       "name": "Classic sofa",
       "category": "sofa",
-      "styles": ["classic"]
+      "styles": ["classic"],
+      "names": {
+        "it": "Divano classico"
+      }
     },
     {
       "id": "sofa-painted-wood",
@@ -31,7 +40,10 @@
       "sourceId": "painted_wooden_sofa",
       "name": "Painted wooden sofa",
       "category": "sofa",
-      "styles": ["rustic", "scandinavian"]
+      "styles": ["rustic", "scandinavian"],
+      "names": {
+        "it": "Divano in legno dipinto"
+      }
     },
     {
       "id": "armchair-classic",
@@ -39,7 +51,10 @@
       "sourceId": "ArmChair_01",
       "name": "Classic armchair",
       "category": "armchair",
-      "styles": ["classic"]
+      "styles": ["classic"],
+      "names": {
+        "it": "Poltrona classica"
+      }
     },
     {
       "id": "armchair-lounge",
@@ -47,7 +62,10 @@
       "sourceId": "mid_century_lounge_chair",
       "name": "Lounge chair",
       "category": "armchair",
-      "styles": ["mid-century"]
+      "styles": ["mid-century"],
+      "names": {
+        "it": "Poltrona lounge"
+      }
     },
     {
       "id": "armchair-modern",
@@ -55,7 +73,10 @@
       "sourceId": "modern_arm_chair_01",
       "name": "Modern armchair",
       "category": "armchair",
-      "styles": ["modern", "minimal"]
+      "styles": ["modern", "minimal"],
+      "names": {
+        "it": "Poltrona moderna"
+      }
     },
     {
       "id": "chair-dining",
@@ -63,7 +84,10 @@
       "sourceId": "dining_chair_02",
       "name": "Dining chair",
       "category": "chair",
-      "styles": ["scandinavian", "modern"]
+      "styles": ["scandinavian", "modern"],
+      "names": {
+        "it": "Sedia da pranzo"
+      }
     },
     {
       "id": "chair-painted-wood",
@@ -71,7 +95,10 @@
       "sourceId": "painted_wooden_chair_01",
       "name": "Painted wooden chair",
       "category": "chair",
-      "styles": ["rustic"]
+      "styles": ["rustic"],
+      "names": {
+        "it": "Sedia in legno dipinto"
+      }
     },
     {
       "id": "chair-gallinera",
@@ -79,7 +106,10 @@
       "sourceId": "gallinera_chair",
       "name": "Rush seat chair",
       "category": "chair",
-      "styles": ["japandi", "rustic"]
+      "styles": ["japandi", "rustic"],
+      "names": {
+        "it": "Sedia impagliata"
+      }
     },
     {
       "id": "stool-metal",
@@ -87,7 +117,10 @@
       "sourceId": "metal_stool_02",
       "name": "Metal stool",
       "category": "stool",
-      "styles": ["industrial"]
+      "styles": ["industrial"],
+      "names": {
+        "it": "Sgabello in metallo"
+      }
     },
     {
       "id": "table-dining-large",
@@ -95,7 +128,10 @@
       "sourceId": "dining_table",
       "name": "Large dining table",
       "category": "dining-table",
-      "styles": ["classic"]
+      "styles": ["classic"],
+      "names": {
+        "it": "Tavolo da pranzo grande"
+      }
     },
     {
       "id": "table-round-wood",
@@ -103,7 +139,10 @@
       "sourceId": "round_wooden_table_02",
       "name": "Round wooden table",
       "category": "dining-table",
-      "styles": ["scandinavian", "japandi"]
+      "styles": ["scandinavian", "japandi"],
+      "names": {
+        "it": "Tavolo rotondo in legno"
+      }
     },
     {
       "id": "table-painted-wood",
@@ -111,7 +150,10 @@
       "sourceId": "painted_wooden_table",
       "name": "Farmhouse table",
       "category": "dining-table",
-      "styles": ["rustic"]
+      "styles": ["rustic"],
+      "names": {
+        "it": "Tavolo in legno dipinto"
+      }
     },
     {
       "id": "coffee-table-modern",
@@ -120,7 +162,10 @@
       "name": "Modern coffee table",
       "category": "coffee-table",
       "styles": ["modern", "minimal"],
-      "yawDegrees": 90
+      "yawDegrees": 90,
+      "names": {
+        "it": "Tavolino basso moderno"
+      }
     },
     {
       "id": "coffee-table-industrial",
@@ -128,7 +173,10 @@
       "sourceId": "industrial_coffee_table",
       "name": "Industrial coffee table",
       "category": "coffee-table",
-      "styles": ["industrial"]
+      "styles": ["industrial"],
+      "names": {
+        "it": "Tavolino basso industriale"
+      }
     },
     {
       "id": "coffee-table-round",
@@ -136,7 +184,10 @@
       "sourceId": "coffee_table_round_01",
       "name": "Round coffee table",
       "category": "coffee-table",
-      "styles": ["mid-century"]
+      "styles": ["mid-century"],
+      "names": {
+        "it": "Tavolino basso rotondo"
+      }
     },
     {
       "id": "side-table",
@@ -144,7 +195,10 @@
       "sourceId": "side_table_01",
       "name": "Side table",
       "category": "side-table",
-      "styles": ["modern", "minimal"]
+      "styles": ["modern", "minimal"],
+      "names": {
+        "it": "Tavolino di servizio"
+      }
     },
     {
       "id": "desk-metal",
@@ -152,7 +206,10 @@
       "sourceId": "metal_office_desk",
       "name": "Metal desk",
       "category": "desk",
-      "styles": ["industrial"]
+      "styles": ["industrial"],
+      "names": {
+        "it": "Scrivania in metallo"
+      }
     },
     {
       "id": "bed-single-frame",
@@ -160,7 +217,10 @@
       "sourceId": "old_bed_frame",
       "name": "Single bed frame",
       "category": "bed",
-      "styles": ["industrial", "classic"]
+      "styles": ["industrial", "classic"],
+      "names": {
+        "it": "Letto singolo in ferro"
+      }
     },
     {
       "id": "bed-double-gothic",
@@ -168,7 +228,10 @@
       "sourceId": "GothicBed_01",
       "name": "Carved double bed",
       "category": "bed",
-      "styles": ["classic"]
+      "styles": ["classic"],
+      "names": {
+        "it": "Letto matrimoniale gotico"
+      }
     },
     {
       "id": "nightstand-painted",
@@ -176,7 +239,10 @@
       "sourceId": "painted_wooden_nightstand",
       "name": "Painted nightstand",
       "category": "nightstand",
-      "styles": ["rustic", "scandinavian"]
+      "styles": ["rustic", "scandinavian"],
+      "names": {
+        "it": "Comodino in legno dipinto"
+      }
     },
     {
       "id": "nightstand-classic",
@@ -184,7 +250,10 @@
       "sourceId": "ClassicNightstand_01",
       "name": "Classic nightstand",
       "category": "nightstand",
-      "styles": ["classic"]
+      "styles": ["classic"],
+      "names": {
+        "it": "Comodino classico"
+      }
     },
     {
       "id": "sideboard-modern",
@@ -192,7 +261,10 @@
       "sourceId": "modern_wooden_cabinet",
       "name": "Wooden sideboard",
       "category": "cabinet",
-      "styles": ["modern", "mid-century", "japandi"]
+      "styles": ["modern", "mid-century", "japandi"],
+      "names": {
+        "it": "Credenza in legno moderna"
+      }
     },
     {
       "id": "shelves-display",
@@ -201,7 +273,10 @@
       "name": "Display shelves",
       "category": "shelf",
       "styles": ["scandinavian", "japandi"],
-      "yawDegrees": 90
+      "yawDegrees": 90,
+      "names": {
+        "it": "Scaffale espositore"
+      }
     },
     {
       "id": "shelves-steel",
@@ -210,7 +285,10 @@
       "name": "Steel shelving",
       "category": "shelf",
       "styles": ["industrial"],
-      "scaleFactor": 0.1
+      "scaleFactor": 0.1,
+      "names": {
+        "it": "Scaffale in acciaio"
+      }
     },
     {
       "id": "bookshelf-worn",
@@ -218,7 +296,10 @@
       "sourceId": "wooden_bookshelf_worn",
       "name": "Worn bookshelf",
       "category": "shelf",
-      "styles": ["rustic"]
+      "styles": ["rustic"],
+      "names": {
+        "it": "Libreria in legno vissuto"
+      }
     },
     {
       "id": "mirror-ornate",
@@ -228,7 +309,3246 @@
       "category": "wall-decor",
       "styles": ["classic"],
       "placement": "wall",
-      "yawDegrees": 180
+      "yawDegrees": 180,
+      "names": {
+        "it": "Specchio decorato"
+      }
+    },
+    {
+      "id": "kitchen-base-45-white",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "base",
+        "finish": "white",
+        "width": 0.45,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Base unit 45, white",
+      "names": {
+        "it": "Base 45, bianco"
+      },
+      "category": "kitchen",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "kitchen-base-45"
+    },
+    {
+      "id": "kitchen-base-60-white",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "base",
+        "finish": "white",
+        "width": 0.6,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Base unit 60, white",
+      "names": {
+        "it": "Base 60, bianco"
+      },
+      "category": "kitchen",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "kitchen-base-60"
+    },
+    {
+      "id": "kitchen-base-90-white",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "base",
+        "finish": "white",
+        "width": 0.9,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Base unit 90, white",
+      "names": {
+        "it": "Base 90, bianco"
+      },
+      "category": "kitchen",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "kitchen-base-90"
+    },
+    {
+      "id": "kitchen-drawers-60-white",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "drawers",
+        "finish": "white",
+        "width": 0.6,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Drawer unit 60, white",
+      "names": {
+        "it": "Cassettiera 60, bianco"
+      },
+      "category": "kitchen",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "kitchen-drawers-60"
+    },
+    {
+      "id": "kitchen-corner-90-white",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "corner",
+        "finish": "white",
+        "width": 0.9,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Corner base unit 90, white",
+      "names": {
+        "it": "Base angolare 90, bianco"
+      },
+      "category": "kitchen",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "kitchen-corner-90"
+    },
+    {
+      "id": "kitchen-sink-80-white",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "sink",
+        "finish": "white",
+        "width": 0.8,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Sink unit 80, white",
+      "names": {
+        "it": "Base lavello 80, bianco"
+      },
+      "category": "kitchen",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "kitchen-sink-80"
+    },
+    {
+      "id": "kitchen-sink-120-white",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "sink",
+        "finish": "white",
+        "width": 1.2,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Sink unit 120, white",
+      "names": {
+        "it": "Base lavello 120, bianco"
+      },
+      "category": "kitchen",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "kitchen-sink-120"
+    },
+    {
+      "id": "kitchen-hob-60-white",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "hob",
+        "finish": "white",
+        "width": 0.6,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Hob unit 60, white",
+      "names": {
+        "it": "Base piano cottura 60, bianco"
+      },
+      "category": "kitchen",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "kitchen-hob-60"
+    },
+    {
+      "id": "kitchen-hob-90-white",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "hob",
+        "finish": "white",
+        "width": 0.9,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Hob unit 90, white",
+      "names": {
+        "it": "Base piano cottura 90, bianco"
+      },
+      "category": "kitchen",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "kitchen-hob-90"
+    },
+    {
+      "id": "kitchen-dishwasher-60-white",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "dishwasher",
+        "finish": "white",
+        "width": 0.6,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Integrated dishwasher 60, white",
+      "names": {
+        "it": "Lavastoviglie a scomparsa 60, bianco"
+      },
+      "category": "kitchen",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "kitchen-dishwasher-60"
+    },
+    {
+      "id": "kitchen-wall-60-white",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "wall",
+        "finish": "white",
+        "width": 0.6,
+        "height": 0.72,
+        "depth": 0.35
+      },
+      "name": "Wall unit 60, white",
+      "names": {
+        "it": "Pensile 60, bianco"
+      },
+      "category": "kitchen",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "kitchen-wall-60",
+      "placement": "wall",
+      "elevation": 1.45
+    },
+    {
+      "id": "kitchen-wall-90-white",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "wall",
+        "finish": "white",
+        "width": 0.9,
+        "height": 0.72,
+        "depth": 0.35
+      },
+      "name": "Wall unit 90, white",
+      "names": {
+        "it": "Pensile 90, bianco"
+      },
+      "category": "kitchen",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "kitchen-wall-90",
+      "placement": "wall",
+      "elevation": 1.45
+    },
+    {
+      "id": "kitchen-oven-column-60-white",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "oven-column",
+        "finish": "white",
+        "width": 0.6,
+        "height": 2.16,
+        "depth": 0.62
+      },
+      "name": "Oven column 60, white",
+      "names": {
+        "it": "Colonna forno 60, bianco"
+      },
+      "category": "kitchen",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "kitchen-oven-column-60"
+    },
+    {
+      "id": "kitchen-fridge-column-60-white",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "fridge-column",
+        "finish": "white",
+        "width": 0.6,
+        "height": 2.16,
+        "depth": 0.62
+      },
+      "name": "Fridge column 60, white",
+      "names": {
+        "it": "Colonna frigo 60, bianco"
+      },
+      "category": "kitchen",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "kitchen-fridge-column-60"
+    },
+    {
+      "id": "kitchen-pantry-60-white",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "pantry",
+        "finish": "white",
+        "width": 0.6,
+        "height": 2.16,
+        "depth": 0.62
+      },
+      "name": "Pantry column 60, white",
+      "names": {
+        "it": "Colonna dispensa 60, bianco"
+      },
+      "category": "kitchen",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "kitchen-pantry-60"
+    },
+    {
+      "id": "kitchen-island-180-white",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "island",
+        "finish": "white",
+        "width": 1.8,
+        "height": 0.9,
+        "depth": 0.9
+      },
+      "name": "Kitchen island 180, white",
+      "names": {
+        "it": "Isola 180, bianco"
+      },
+      "category": "kitchen",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "kitchen-island-180"
+    },
+    {
+      "id": "kitchen-base-45-oak",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "base",
+        "finish": "oak",
+        "width": 0.45,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Base unit 45, oak",
+      "names": {
+        "it": "Base 45, rovere"
+      },
+      "category": "kitchen",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "kitchen-base-45"
+    },
+    {
+      "id": "kitchen-base-60-oak",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "base",
+        "finish": "oak",
+        "width": 0.6,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Base unit 60, oak",
+      "names": {
+        "it": "Base 60, rovere"
+      },
+      "category": "kitchen",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "kitchen-base-60"
+    },
+    {
+      "id": "kitchen-base-90-oak",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "base",
+        "finish": "oak",
+        "width": 0.9,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Base unit 90, oak",
+      "names": {
+        "it": "Base 90, rovere"
+      },
+      "category": "kitchen",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "kitchen-base-90"
+    },
+    {
+      "id": "kitchen-drawers-60-oak",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "drawers",
+        "finish": "oak",
+        "width": 0.6,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Drawer unit 60, oak",
+      "names": {
+        "it": "Cassettiera 60, rovere"
+      },
+      "category": "kitchen",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "kitchen-drawers-60"
+    },
+    {
+      "id": "kitchen-corner-90-oak",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "corner",
+        "finish": "oak",
+        "width": 0.9,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Corner base unit 90, oak",
+      "names": {
+        "it": "Base angolare 90, rovere"
+      },
+      "category": "kitchen",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "kitchen-corner-90"
+    },
+    {
+      "id": "kitchen-sink-80-oak",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "sink",
+        "finish": "oak",
+        "width": 0.8,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Sink unit 80, oak",
+      "names": {
+        "it": "Base lavello 80, rovere"
+      },
+      "category": "kitchen",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "kitchen-sink-80"
+    },
+    {
+      "id": "kitchen-sink-120-oak",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "sink",
+        "finish": "oak",
+        "width": 1.2,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Sink unit 120, oak",
+      "names": {
+        "it": "Base lavello 120, rovere"
+      },
+      "category": "kitchen",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "kitchen-sink-120"
+    },
+    {
+      "id": "kitchen-hob-60-oak",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "hob",
+        "finish": "oak",
+        "width": 0.6,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Hob unit 60, oak",
+      "names": {
+        "it": "Base piano cottura 60, rovere"
+      },
+      "category": "kitchen",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "kitchen-hob-60"
+    },
+    {
+      "id": "kitchen-hob-90-oak",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "hob",
+        "finish": "oak",
+        "width": 0.9,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Hob unit 90, oak",
+      "names": {
+        "it": "Base piano cottura 90, rovere"
+      },
+      "category": "kitchen",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "kitchen-hob-90"
+    },
+    {
+      "id": "kitchen-dishwasher-60-oak",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "dishwasher",
+        "finish": "oak",
+        "width": 0.6,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Integrated dishwasher 60, oak",
+      "names": {
+        "it": "Lavastoviglie a scomparsa 60, rovere"
+      },
+      "category": "kitchen",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "kitchen-dishwasher-60"
+    },
+    {
+      "id": "kitchen-wall-60-oak",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "wall",
+        "finish": "oak",
+        "width": 0.6,
+        "height": 0.72,
+        "depth": 0.35
+      },
+      "name": "Wall unit 60, oak",
+      "names": {
+        "it": "Pensile 60, rovere"
+      },
+      "category": "kitchen",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "kitchen-wall-60",
+      "placement": "wall",
+      "elevation": 1.45
+    },
+    {
+      "id": "kitchen-wall-90-oak",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "wall",
+        "finish": "oak",
+        "width": 0.9,
+        "height": 0.72,
+        "depth": 0.35
+      },
+      "name": "Wall unit 90, oak",
+      "names": {
+        "it": "Pensile 90, rovere"
+      },
+      "category": "kitchen",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "kitchen-wall-90",
+      "placement": "wall",
+      "elevation": 1.45
+    },
+    {
+      "id": "kitchen-oven-column-60-oak",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "oven-column",
+        "finish": "oak",
+        "width": 0.6,
+        "height": 2.16,
+        "depth": 0.62
+      },
+      "name": "Oven column 60, oak",
+      "names": {
+        "it": "Colonna forno 60, rovere"
+      },
+      "category": "kitchen",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "kitchen-oven-column-60"
+    },
+    {
+      "id": "kitchen-fridge-column-60-oak",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "fridge-column",
+        "finish": "oak",
+        "width": 0.6,
+        "height": 2.16,
+        "depth": 0.62
+      },
+      "name": "Fridge column 60, oak",
+      "names": {
+        "it": "Colonna frigo 60, rovere"
+      },
+      "category": "kitchen",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "kitchen-fridge-column-60"
+    },
+    {
+      "id": "kitchen-pantry-60-oak",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "pantry",
+        "finish": "oak",
+        "width": 0.6,
+        "height": 2.16,
+        "depth": 0.62
+      },
+      "name": "Pantry column 60, oak",
+      "names": {
+        "it": "Colonna dispensa 60, rovere"
+      },
+      "category": "kitchen",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "kitchen-pantry-60"
+    },
+    {
+      "id": "kitchen-island-180-oak",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "island",
+        "finish": "oak",
+        "width": 1.8,
+        "height": 0.9,
+        "depth": 0.9
+      },
+      "name": "Kitchen island 180, oak",
+      "names": {
+        "it": "Isola 180, rovere"
+      },
+      "category": "kitchen",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "kitchen-island-180"
+    },
+    {
+      "id": "kitchen-base-45-anthracite",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "base",
+        "finish": "anthracite",
+        "width": 0.45,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Base unit 45, anthracite",
+      "names": {
+        "it": "Base 45, antracite"
+      },
+      "category": "kitchen",
+      "styles": ["industrial", "modern"],
+      "group": "kitchen-base-45"
+    },
+    {
+      "id": "kitchen-base-60-anthracite",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "base",
+        "finish": "anthracite",
+        "width": 0.6,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Base unit 60, anthracite",
+      "names": {
+        "it": "Base 60, antracite"
+      },
+      "category": "kitchen",
+      "styles": ["industrial", "modern"],
+      "group": "kitchen-base-60"
+    },
+    {
+      "id": "kitchen-base-90-anthracite",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "base",
+        "finish": "anthracite",
+        "width": 0.9,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Base unit 90, anthracite",
+      "names": {
+        "it": "Base 90, antracite"
+      },
+      "category": "kitchen",
+      "styles": ["industrial", "modern"],
+      "group": "kitchen-base-90"
+    },
+    {
+      "id": "kitchen-drawers-60-anthracite",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "drawers",
+        "finish": "anthracite",
+        "width": 0.6,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Drawer unit 60, anthracite",
+      "names": {
+        "it": "Cassettiera 60, antracite"
+      },
+      "category": "kitchen",
+      "styles": ["industrial", "modern"],
+      "group": "kitchen-drawers-60"
+    },
+    {
+      "id": "kitchen-corner-90-anthracite",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "corner",
+        "finish": "anthracite",
+        "width": 0.9,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Corner base unit 90, anthracite",
+      "names": {
+        "it": "Base angolare 90, antracite"
+      },
+      "category": "kitchen",
+      "styles": ["industrial", "modern"],
+      "group": "kitchen-corner-90"
+    },
+    {
+      "id": "kitchen-sink-80-anthracite",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "sink",
+        "finish": "anthracite",
+        "width": 0.8,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Sink unit 80, anthracite",
+      "names": {
+        "it": "Base lavello 80, antracite"
+      },
+      "category": "kitchen",
+      "styles": ["industrial", "modern"],
+      "group": "kitchen-sink-80"
+    },
+    {
+      "id": "kitchen-sink-120-anthracite",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "sink",
+        "finish": "anthracite",
+        "width": 1.2,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Sink unit 120, anthracite",
+      "names": {
+        "it": "Base lavello 120, antracite"
+      },
+      "category": "kitchen",
+      "styles": ["industrial", "modern"],
+      "group": "kitchen-sink-120"
+    },
+    {
+      "id": "kitchen-hob-60-anthracite",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "hob",
+        "finish": "anthracite",
+        "width": 0.6,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Hob unit 60, anthracite",
+      "names": {
+        "it": "Base piano cottura 60, antracite"
+      },
+      "category": "kitchen",
+      "styles": ["industrial", "modern"],
+      "group": "kitchen-hob-60"
+    },
+    {
+      "id": "kitchen-hob-90-anthracite",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "hob",
+        "finish": "anthracite",
+        "width": 0.9,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Hob unit 90, anthracite",
+      "names": {
+        "it": "Base piano cottura 90, antracite"
+      },
+      "category": "kitchen",
+      "styles": ["industrial", "modern"],
+      "group": "kitchen-hob-90"
+    },
+    {
+      "id": "kitchen-dishwasher-60-anthracite",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "dishwasher",
+        "finish": "anthracite",
+        "width": 0.6,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Integrated dishwasher 60, anthracite",
+      "names": {
+        "it": "Lavastoviglie a scomparsa 60, antracite"
+      },
+      "category": "kitchen",
+      "styles": ["industrial", "modern"],
+      "group": "kitchen-dishwasher-60"
+    },
+    {
+      "id": "kitchen-wall-60-anthracite",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "wall",
+        "finish": "anthracite",
+        "width": 0.6,
+        "height": 0.72,
+        "depth": 0.35
+      },
+      "name": "Wall unit 60, anthracite",
+      "names": {
+        "it": "Pensile 60, antracite"
+      },
+      "category": "kitchen",
+      "styles": ["industrial", "modern"],
+      "group": "kitchen-wall-60",
+      "placement": "wall",
+      "elevation": 1.45
+    },
+    {
+      "id": "kitchen-wall-90-anthracite",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "wall",
+        "finish": "anthracite",
+        "width": 0.9,
+        "height": 0.72,
+        "depth": 0.35
+      },
+      "name": "Wall unit 90, anthracite",
+      "names": {
+        "it": "Pensile 90, antracite"
+      },
+      "category": "kitchen",
+      "styles": ["industrial", "modern"],
+      "group": "kitchen-wall-90",
+      "placement": "wall",
+      "elevation": 1.45
+    },
+    {
+      "id": "kitchen-oven-column-60-anthracite",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "oven-column",
+        "finish": "anthracite",
+        "width": 0.6,
+        "height": 2.16,
+        "depth": 0.62
+      },
+      "name": "Oven column 60, anthracite",
+      "names": {
+        "it": "Colonna forno 60, antracite"
+      },
+      "category": "kitchen",
+      "styles": ["industrial", "modern"],
+      "group": "kitchen-oven-column-60"
+    },
+    {
+      "id": "kitchen-fridge-column-60-anthracite",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "fridge-column",
+        "finish": "anthracite",
+        "width": 0.6,
+        "height": 2.16,
+        "depth": 0.62
+      },
+      "name": "Fridge column 60, anthracite",
+      "names": {
+        "it": "Colonna frigo 60, antracite"
+      },
+      "category": "kitchen",
+      "styles": ["industrial", "modern"],
+      "group": "kitchen-fridge-column-60"
+    },
+    {
+      "id": "kitchen-pantry-60-anthracite",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "pantry",
+        "finish": "anthracite",
+        "width": 0.6,
+        "height": 2.16,
+        "depth": 0.62
+      },
+      "name": "Pantry column 60, anthracite",
+      "names": {
+        "it": "Colonna dispensa 60, antracite"
+      },
+      "category": "kitchen",
+      "styles": ["industrial", "modern"],
+      "group": "kitchen-pantry-60"
+    },
+    {
+      "id": "kitchen-island-180-anthracite",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "island",
+        "finish": "anthracite",
+        "width": 1.8,
+        "height": 0.9,
+        "depth": 0.9
+      },
+      "name": "Kitchen island 180, anthracite",
+      "names": {
+        "it": "Isola 180, antracite"
+      },
+      "category": "kitchen",
+      "styles": ["industrial", "modern"],
+      "group": "kitchen-island-180"
+    },
+    {
+      "id": "kitchen-base-45-cream",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "base",
+        "finish": "cream",
+        "width": 0.45,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Base unit 45, classic cream",
+      "names": {
+        "it": "Base 45, crema classico"
+      },
+      "category": "kitchen",
+      "styles": ["classic", "rustic"],
+      "group": "kitchen-base-45"
+    },
+    {
+      "id": "kitchen-base-60-cream",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "base",
+        "finish": "cream",
+        "width": 0.6,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Base unit 60, classic cream",
+      "names": {
+        "it": "Base 60, crema classico"
+      },
+      "category": "kitchen",
+      "styles": ["classic", "rustic"],
+      "group": "kitchen-base-60"
+    },
+    {
+      "id": "kitchen-base-90-cream",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "base",
+        "finish": "cream",
+        "width": 0.9,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Base unit 90, classic cream",
+      "names": {
+        "it": "Base 90, crema classico"
+      },
+      "category": "kitchen",
+      "styles": ["classic", "rustic"],
+      "group": "kitchen-base-90"
+    },
+    {
+      "id": "kitchen-drawers-60-cream",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "drawers",
+        "finish": "cream",
+        "width": 0.6,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Drawer unit 60, classic cream",
+      "names": {
+        "it": "Cassettiera 60, crema classico"
+      },
+      "category": "kitchen",
+      "styles": ["classic", "rustic"],
+      "group": "kitchen-drawers-60"
+    },
+    {
+      "id": "kitchen-corner-90-cream",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "corner",
+        "finish": "cream",
+        "width": 0.9,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Corner base unit 90, classic cream",
+      "names": {
+        "it": "Base angolare 90, crema classico"
+      },
+      "category": "kitchen",
+      "styles": ["classic", "rustic"],
+      "group": "kitchen-corner-90"
+    },
+    {
+      "id": "kitchen-sink-80-cream",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "sink",
+        "finish": "cream",
+        "width": 0.8,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Sink unit 80, classic cream",
+      "names": {
+        "it": "Base lavello 80, crema classico"
+      },
+      "category": "kitchen",
+      "styles": ["classic", "rustic"],
+      "group": "kitchen-sink-80"
+    },
+    {
+      "id": "kitchen-sink-120-cream",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "sink",
+        "finish": "cream",
+        "width": 1.2,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Sink unit 120, classic cream",
+      "names": {
+        "it": "Base lavello 120, crema classico"
+      },
+      "category": "kitchen",
+      "styles": ["classic", "rustic"],
+      "group": "kitchen-sink-120"
+    },
+    {
+      "id": "kitchen-hob-60-cream",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "hob",
+        "finish": "cream",
+        "width": 0.6,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Hob unit 60, classic cream",
+      "names": {
+        "it": "Base piano cottura 60, crema classico"
+      },
+      "category": "kitchen",
+      "styles": ["classic", "rustic"],
+      "group": "kitchen-hob-60"
+    },
+    {
+      "id": "kitchen-hob-90-cream",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "hob",
+        "finish": "cream",
+        "width": 0.9,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Hob unit 90, classic cream",
+      "names": {
+        "it": "Base piano cottura 90, crema classico"
+      },
+      "category": "kitchen",
+      "styles": ["classic", "rustic"],
+      "group": "kitchen-hob-90"
+    },
+    {
+      "id": "kitchen-dishwasher-60-cream",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "dishwasher",
+        "finish": "cream",
+        "width": 0.6,
+        "height": 0.9,
+        "depth": 0.62
+      },
+      "name": "Integrated dishwasher 60, classic cream",
+      "names": {
+        "it": "Lavastoviglie a scomparsa 60, crema classico"
+      },
+      "category": "kitchen",
+      "styles": ["classic", "rustic"],
+      "group": "kitchen-dishwasher-60"
+    },
+    {
+      "id": "kitchen-wall-60-cream",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "wall",
+        "finish": "cream",
+        "width": 0.6,
+        "height": 0.72,
+        "depth": 0.35
+      },
+      "name": "Wall unit 60, classic cream",
+      "names": {
+        "it": "Pensile 60, crema classico"
+      },
+      "category": "kitchen",
+      "styles": ["classic", "rustic"],
+      "group": "kitchen-wall-60",
+      "placement": "wall",
+      "elevation": 1.45
+    },
+    {
+      "id": "kitchen-wall-90-cream",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "wall",
+        "finish": "cream",
+        "width": 0.9,
+        "height": 0.72,
+        "depth": 0.35
+      },
+      "name": "Wall unit 90, classic cream",
+      "names": {
+        "it": "Pensile 90, crema classico"
+      },
+      "category": "kitchen",
+      "styles": ["classic", "rustic"],
+      "group": "kitchen-wall-90",
+      "placement": "wall",
+      "elevation": 1.45
+    },
+    {
+      "id": "kitchen-oven-column-60-cream",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "oven-column",
+        "finish": "cream",
+        "width": 0.6,
+        "height": 2.16,
+        "depth": 0.62
+      },
+      "name": "Oven column 60, classic cream",
+      "names": {
+        "it": "Colonna forno 60, crema classico"
+      },
+      "category": "kitchen",
+      "styles": ["classic", "rustic"],
+      "group": "kitchen-oven-column-60"
+    },
+    {
+      "id": "kitchen-fridge-column-60-cream",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "fridge-column",
+        "finish": "cream",
+        "width": 0.6,
+        "height": 2.16,
+        "depth": 0.62
+      },
+      "name": "Fridge column 60, classic cream",
+      "names": {
+        "it": "Colonna frigo 60, crema classico"
+      },
+      "category": "kitchen",
+      "styles": ["classic", "rustic"],
+      "group": "kitchen-fridge-column-60"
+    },
+    {
+      "id": "kitchen-pantry-60-cream",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "pantry",
+        "finish": "cream",
+        "width": 0.6,
+        "height": 2.16,
+        "depth": 0.62
+      },
+      "name": "Pantry column 60, classic cream",
+      "names": {
+        "it": "Colonna dispensa 60, crema classico"
+      },
+      "category": "kitchen",
+      "styles": ["classic", "rustic"],
+      "group": "kitchen-pantry-60"
+    },
+    {
+      "id": "kitchen-island-180-cream",
+      "source": "procedural",
+      "generator": "kitchen",
+      "params": {
+        "kind": "island",
+        "finish": "cream",
+        "width": 1.8,
+        "height": 0.9,
+        "depth": 0.9
+      },
+      "name": "Kitchen island 180, classic cream",
+      "names": {
+        "it": "Isola 180, crema classico"
+      },
+      "category": "kitchen",
+      "styles": ["classic", "rustic"],
+      "group": "kitchen-island-180"
+    },
+    {
+      "id": "hood-steel-60",
+      "source": "procedural",
+      "generator": "hood",
+      "params": {
+        "finish": "steel",
+        "width": 0.6,
+        "height": 0.9,
+        "depth": 0.5
+      },
+      "name": "Chimney hood 60, steel",
+      "names": {
+        "it": "Cappa a camino 60, acciaio"
+      },
+      "category": "kitchen",
+      "styles": ["modern", "industrial", "minimal", "scandinavian"],
+      "placement": "wall",
+      "elevation": 1.55,
+      "group": "hood-60"
+    },
+    {
+      "id": "hood-white-60",
+      "source": "procedural",
+      "generator": "hood",
+      "params": {
+        "finish": "white",
+        "width": 0.6,
+        "height": 0.9,
+        "depth": 0.5
+      },
+      "name": "Chimney hood 60, white",
+      "names": {
+        "it": "Cappa a camino 60, bianca"
+      },
+      "category": "kitchen",
+      "styles": ["minimal", "scandinavian", "classic", "japandi"],
+      "placement": "wall",
+      "elevation": 1.55,
+      "group": "hood-60"
+    },
+    {
+      "id": "hood-steel-90",
+      "source": "procedural",
+      "generator": "hood",
+      "params": {
+        "finish": "steel",
+        "width": 0.9,
+        "height": 0.9,
+        "depth": 0.5
+      },
+      "name": "Chimney hood 90, steel",
+      "names": {
+        "it": "Cappa a camino 90, acciaio"
+      },
+      "category": "kitchen",
+      "styles": ["modern", "industrial", "minimal"],
+      "placement": "wall",
+      "elevation": 1.55,
+      "group": "hood-90"
+    },
+    {
+      "id": "hood-black-90",
+      "source": "procedural",
+      "generator": "hood",
+      "params": {
+        "finish": "black",
+        "width": 0.9,
+        "height": 0.9,
+        "depth": 0.5
+      },
+      "name": "Chimney hood 90, black",
+      "names": {
+        "it": "Cappa a camino 90, nera"
+      },
+      "category": "kitchen",
+      "styles": ["industrial", "modern", "japandi", "rustic"],
+      "placement": "wall",
+      "elevation": 1.55,
+      "group": "hood-90"
+    },
+    {
+      "id": "fridge-combi-white",
+      "source": "procedural",
+      "generator": "appliance",
+      "params": {
+        "kind": "fridge",
+        "finish": "white",
+        "width": 0.6,
+        "height": 1.85,
+        "depth": 0.66
+      },
+      "name": "Fridge freezer, white",
+      "names": {
+        "it": "Frigorifero combinato, bianco"
+      },
+      "category": "appliance",
+      "styles": [
+        "minimal",
+        "scandinavian",
+        "classic",
+        "japandi",
+        "mid-century",
+        "rustic",
+        "modern"
+      ],
+      "group": "fridge-60"
+    },
+    {
+      "id": "fridge-combi-steel",
+      "source": "procedural",
+      "generator": "appliance",
+      "params": {
+        "kind": "fridge",
+        "finish": "steel",
+        "width": 0.6,
+        "height": 1.85,
+        "depth": 0.66
+      },
+      "name": "Fridge freezer, steel",
+      "names": {
+        "it": "Frigorifero combinato, acciaio"
+      },
+      "category": "appliance",
+      "styles": ["industrial", "modern", "minimal"],
+      "group": "fridge-60"
+    },
+    {
+      "id": "fridge-american-steel",
+      "source": "procedural",
+      "generator": "appliance",
+      "params": {
+        "kind": "fridge-american",
+        "finish": "steel",
+        "width": 0.91,
+        "height": 1.78,
+        "depth": 0.72
+      },
+      "name": "American fridge, steel",
+      "names": {
+        "it": "Frigorifero americano, acciaio"
+      },
+      "category": "appliance",
+      "styles": ["industrial", "modern", "minimal"],
+      "group": "fridge-90"
+    },
+    {
+      "id": "fridge-american-white",
+      "source": "procedural",
+      "generator": "appliance",
+      "params": {
+        "kind": "fridge-american",
+        "finish": "white",
+        "width": 0.91,
+        "height": 1.78,
+        "depth": 0.72
+      },
+      "name": "American fridge, white",
+      "names": {
+        "it": "Frigorifero americano, bianco"
+      },
+      "category": "appliance",
+      "styles": [
+        "minimal",
+        "scandinavian",
+        "classic",
+        "japandi",
+        "mid-century",
+        "rustic",
+        "modern"
+      ],
+      "group": "fridge-90"
+    },
+    {
+      "id": "dishwasher-white",
+      "source": "procedural",
+      "generator": "appliance",
+      "params": {
+        "kind": "dishwasher",
+        "finish": "white",
+        "width": 0.6,
+        "height": 0.85,
+        "depth": 0.6
+      },
+      "name": "Dishwasher, white",
+      "names": {
+        "it": "Lavastoviglie, bianca"
+      },
+      "category": "appliance",
+      "styles": [
+        "minimal",
+        "scandinavian",
+        "classic",
+        "japandi",
+        "mid-century",
+        "rustic",
+        "modern"
+      ],
+      "group": "dishwasher"
+    },
+    {
+      "id": "dishwasher-steel",
+      "source": "procedural",
+      "generator": "appliance",
+      "params": {
+        "kind": "dishwasher",
+        "finish": "steel",
+        "width": 0.6,
+        "height": 0.85,
+        "depth": 0.6
+      },
+      "name": "Dishwasher, steel",
+      "names": {
+        "it": "Lavastoviglie, acciaio"
+      },
+      "category": "appliance",
+      "styles": ["industrial", "modern", "minimal"],
+      "group": "dishwasher"
+    },
+    {
+      "id": "washer-white",
+      "source": "procedural",
+      "generator": "appliance",
+      "params": {
+        "kind": "washer",
+        "finish": "white",
+        "width": 0.6,
+        "height": 0.85,
+        "depth": 0.6
+      },
+      "name": "Washing machine",
+      "names": {
+        "it": "Lavatrice"
+      },
+      "category": "appliance",
+      "styles": [
+        "minimal",
+        "scandinavian",
+        "classic",
+        "japandi",
+        "mid-century",
+        "rustic",
+        "modern"
+      ],
+      "group": "washer"
+    },
+    {
+      "id": "dryer-white",
+      "source": "procedural",
+      "generator": "appliance",
+      "params": {
+        "kind": "dryer",
+        "finish": "white",
+        "width": 0.6,
+        "height": 0.85,
+        "depth": 0.6
+      },
+      "name": "Tumble dryer",
+      "names": {
+        "it": "Asciugatrice"
+      },
+      "category": "appliance",
+      "styles": [
+        "minimal",
+        "scandinavian",
+        "classic",
+        "japandi",
+        "mid-century",
+        "rustic",
+        "modern"
+      ],
+      "group": "dryer"
+    },
+    {
+      "id": "washer-dryer-column",
+      "source": "procedural",
+      "generator": "appliance",
+      "params": {
+        "kind": "washer-dryer",
+        "finish": "white",
+        "width": 0.6,
+        "height": 1.72,
+        "depth": 0.62
+      },
+      "name": "Washer and dryer column",
+      "names": {
+        "it": "Colonna lavatrice e asciugatrice"
+      },
+      "category": "appliance",
+      "styles": [
+        "minimal",
+        "scandinavian",
+        "classic",
+        "japandi",
+        "mid-century",
+        "rustic",
+        "modern"
+      ],
+      "group": "washer-dryer"
+    },
+    {
+      "id": "toilet",
+      "source": "procedural",
+      "generator": "sanitary",
+      "params": {
+        "kind": "toilet",
+        "width": 0.37,
+        "height": 0.8,
+        "depth": 0.68
+      },
+      "name": "Toilet",
+      "names": {
+        "it": "WC a terra"
+      },
+      "category": "sanitary",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ],
+      "group": "toilet"
+    },
+    {
+      "id": "toilet-wall-hung",
+      "source": "procedural",
+      "generator": "sanitary",
+      "params": {
+        "kind": "toilet-wall",
+        "width": 0.36,
+        "height": 0.36,
+        "depth": 0.54
+      },
+      "name": "Wall-hung toilet",
+      "names": {
+        "it": "WC sospeso"
+      },
+      "category": "sanitary",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ],
+      "placement": "wall",
+      "elevation": 0.1,
+      "group": "toilet-wall"
+    },
+    {
+      "id": "bidet",
+      "source": "procedural",
+      "generator": "sanitary",
+      "params": {
+        "kind": "bidet",
+        "width": 0.36,
+        "height": 0.4,
+        "depth": 0.54
+      },
+      "name": "Bidet",
+      "names": {
+        "it": "Bidet"
+      },
+      "category": "sanitary",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ],
+      "group": "bidet"
+    },
+    {
+      "id": "basin-pedestal",
+      "source": "procedural",
+      "generator": "basin",
+      "params": {
+        "kind": "pedestal",
+        "finish": "white",
+        "width": 0.56,
+        "height": 0.95,
+        "depth": 0.46
+      },
+      "name": "Pedestal basin",
+      "names": {
+        "it": "Lavabo a colonna"
+      },
+      "category": "basin",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ],
+      "group": "basin-pedestal"
+    },
+    {
+      "id": "vanity-60-white",
+      "source": "procedural",
+      "generator": "basin",
+      "params": {
+        "kind": "vanity",
+        "finish": "white",
+        "width": 0.6,
+        "height": 0.65,
+        "depth": 0.48
+      },
+      "name": "Vanity unit 60, white",
+      "names": {
+        "it": "Mobile lavabo 60, bianco"
+      },
+      "category": "basin",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "placement": "wall",
+      "elevation": 0.35,
+      "group": "vanity-60"
+    },
+    {
+      "id": "vanity-80-white",
+      "source": "procedural",
+      "generator": "basin",
+      "params": {
+        "kind": "vanity",
+        "finish": "white",
+        "width": 0.8,
+        "height": 0.65,
+        "depth": 0.48
+      },
+      "name": "Vanity unit 80, white",
+      "names": {
+        "it": "Mobile lavabo 80, bianco"
+      },
+      "category": "basin",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "placement": "wall",
+      "elevation": 0.35,
+      "group": "vanity-80"
+    },
+    {
+      "id": "vanity-60-oak",
+      "source": "procedural",
+      "generator": "basin",
+      "params": {
+        "kind": "vanity",
+        "finish": "oak",
+        "width": 0.6,
+        "height": 0.65,
+        "depth": 0.48
+      },
+      "name": "Vanity unit 60, oak",
+      "names": {
+        "it": "Mobile lavabo 60, rovere"
+      },
+      "category": "basin",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "placement": "wall",
+      "elevation": 0.35,
+      "group": "vanity-60"
+    },
+    {
+      "id": "vanity-80-oak",
+      "source": "procedural",
+      "generator": "basin",
+      "params": {
+        "kind": "vanity",
+        "finish": "oak",
+        "width": 0.8,
+        "height": 0.65,
+        "depth": 0.48
+      },
+      "name": "Vanity unit 80, oak",
+      "names": {
+        "it": "Mobile lavabo 80, rovere"
+      },
+      "category": "basin",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "placement": "wall",
+      "elevation": 0.35,
+      "group": "vanity-80"
+    },
+    {
+      "id": "vanity-60-anthracite",
+      "source": "procedural",
+      "generator": "basin",
+      "params": {
+        "kind": "vanity",
+        "finish": "anthracite",
+        "width": 0.6,
+        "height": 0.65,
+        "depth": 0.48
+      },
+      "name": "Vanity unit 60, anthracite",
+      "names": {
+        "it": "Mobile lavabo 60, antracite"
+      },
+      "category": "basin",
+      "styles": ["industrial", "modern"],
+      "placement": "wall",
+      "elevation": 0.35,
+      "group": "vanity-60"
+    },
+    {
+      "id": "vanity-80-anthracite",
+      "source": "procedural",
+      "generator": "basin",
+      "params": {
+        "kind": "vanity",
+        "finish": "anthracite",
+        "width": 0.8,
+        "height": 0.65,
+        "depth": 0.48
+      },
+      "name": "Vanity unit 80, anthracite",
+      "names": {
+        "it": "Mobile lavabo 80, antracite"
+      },
+      "category": "basin",
+      "styles": ["industrial", "modern"],
+      "placement": "wall",
+      "elevation": 0.35,
+      "group": "vanity-80"
+    },
+    {
+      "id": "shower-corner-80",
+      "source": "procedural",
+      "generator": "shower",
+      "params": {
+        "enclosure": "corner",
+        "width": 0.8,
+        "height": 2,
+        "depth": 0.8
+      },
+      "name": "Corner shower 80×80",
+      "names": {
+        "it": "Box doccia angolare 80×80"
+      },
+      "category": "shower",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ],
+      "group": "shower-80"
+    },
+    {
+      "id": "shower-corner-90",
+      "source": "procedural",
+      "generator": "shower",
+      "params": {
+        "enclosure": "corner",
+        "width": 0.9,
+        "height": 2,
+        "depth": 0.9
+      },
+      "name": "Corner shower 90×90",
+      "names": {
+        "it": "Box doccia angolare 90×90"
+      },
+      "category": "shower",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ],
+      "group": "shower-90"
+    },
+    {
+      "id": "shower-alcove-120",
+      "source": "procedural",
+      "generator": "shower",
+      "params": {
+        "enclosure": "front",
+        "width": 1.2,
+        "height": 2,
+        "depth": 0.8
+      },
+      "name": "Shower in a niche 120×80",
+      "names": {
+        "it": "Doccia in nicchia 120×80"
+      },
+      "category": "shower",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ],
+      "group": "shower-120"
+    },
+    {
+      "id": "shower-walk-in-120",
+      "source": "procedural",
+      "generator": "shower",
+      "params": {
+        "enclosure": "walk-in",
+        "width": 1.2,
+        "height": 2,
+        "depth": 0.9
+      },
+      "name": "Walk-in shower 120×90",
+      "names": {
+        "it": "Doccia walk-in 120×90"
+      },
+      "category": "shower",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ],
+      "group": "shower-walk-in"
+    },
+    {
+      "id": "bathtub-170",
+      "source": "procedural",
+      "generator": "bathtub",
+      "params": {
+        "shape": "rect",
+        "width": 1.7,
+        "height": 0.56,
+        "depth": 0.7
+      },
+      "name": "Bathtub 170×70",
+      "names": {
+        "it": "Vasca da bagno 170×70"
+      },
+      "category": "bathtub",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ],
+      "group": "bathtub-rect"
+    },
+    {
+      "id": "bathtub-corner-140",
+      "source": "procedural",
+      "generator": "bathtub",
+      "params": {
+        "shape": "corner",
+        "width": 1.4,
+        "height": 0.56,
+        "depth": 1.4
+      },
+      "name": "Corner bathtub 140×140",
+      "names": {
+        "it": "Vasca angolare 140×140"
+      },
+      "category": "bathtub",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ],
+      "group": "bathtub-corner"
+    },
+    {
+      "id": "towel-radiator",
+      "source": "procedural",
+      "generator": "towel-radiator",
+      "params": {
+        "width": 0.5,
+        "height": 1.2,
+        "depth": 0.1
+      },
+      "name": "Towel radiator",
+      "names": {
+        "it": "Scaldasalviette"
+      },
+      "category": "radiator",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ],
+      "placement": "wall",
+      "elevation": 0.3,
+      "group": "towel-radiator"
+    },
+    {
+      "id": "radiator-80",
+      "source": "procedural",
+      "generator": "radiator",
+      "params": {
+        "width": 0.8,
+        "height": 0.6,
+        "depth": 0.1
+      },
+      "name": "Radiator 80",
+      "names": {
+        "it": "Termosifone 80"
+      },
+      "category": "radiator",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ],
+      "placement": "wall",
+      "elevation": 0.12,
+      "group": "radiator"
+    },
+    {
+      "id": "radiator-120",
+      "source": "procedural",
+      "generator": "radiator",
+      "params": {
+        "width": 1.2,
+        "height": 0.6,
+        "depth": 0.1
+      },
+      "name": "Radiator 120",
+      "names": {
+        "it": "Termosifone 120"
+      },
+      "category": "radiator",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ],
+      "placement": "wall",
+      "elevation": 0.12,
+      "group": "radiator"
+    },
+    {
+      "id": "bed-double-oak",
+      "source": "procedural",
+      "generator": "bed",
+      "params": {
+        "frame": "oak",
+        "width": 1.68,
+        "height": 1,
+        "depth": 2.12
+      },
+      "name": "Double bed 160, oak",
+      "names": {
+        "it": "Letto matrimoniale 160, rovere"
+      },
+      "category": "bed",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "bed-160"
+    },
+    {
+      "id": "bed-double-fabric",
+      "source": "procedural",
+      "generator": "bed",
+      "params": {
+        "frame": "fabric",
+        "width": 1.68,
+        "height": 1,
+        "depth": 2.12
+      },
+      "name": "Double bed 160, upholstered",
+      "names": {
+        "it": "Letto matrimoniale 160, imbottito"
+      },
+      "category": "bed",
+      "styles": ["modern", "minimal", "industrial"],
+      "group": "bed-160"
+    },
+    {
+      "id": "bed-king-fabric",
+      "source": "procedural",
+      "generator": "bed",
+      "params": {
+        "frame": "fabric",
+        "width": 1.88,
+        "height": 1,
+        "depth": 2.12
+      },
+      "name": "King bed 180, upholstered",
+      "names": {
+        "it": "Letto matrimoniale 180, imbottito"
+      },
+      "category": "bed",
+      "styles": ["modern", "minimal", "industrial"],
+      "group": "bed-180"
+    },
+    {
+      "id": "bed-king-white",
+      "source": "procedural",
+      "generator": "bed",
+      "params": {
+        "frame": "white",
+        "width": 1.88,
+        "height": 1,
+        "depth": 2.12
+      },
+      "name": "King bed 180, white",
+      "names": {
+        "it": "Letto matrimoniale 180, bianco"
+      },
+      "category": "bed",
+      "styles": ["classic", "scandinavian", "minimal"],
+      "group": "bed-180"
+    },
+    {
+      "id": "bed-single-oak",
+      "source": "procedural",
+      "generator": "bed",
+      "params": {
+        "frame": "oak",
+        "width": 0.98,
+        "height": 1,
+        "depth": 2.12
+      },
+      "name": "Single bed 90, oak",
+      "names": {
+        "it": "Letto singolo 90, rovere"
+      },
+      "category": "bed",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "bed-90"
+    },
+    {
+      "id": "bed-single-white",
+      "source": "procedural",
+      "generator": "bed",
+      "params": {
+        "frame": "white",
+        "width": 0.98,
+        "height": 1,
+        "depth": 2.12
+      },
+      "name": "Single bed 90, white",
+      "names": {
+        "it": "Letto singolo 90, bianco"
+      },
+      "category": "bed",
+      "styles": ["classic", "scandinavian", "minimal", "modern"],
+      "group": "bed-90"
+    },
+    {
+      "id": "wardrobe-100-white",
+      "source": "procedural",
+      "generator": "case",
+      "params": {
+        "kind": "wardrobe",
+        "finish": "white",
+        "width": 1,
+        "height": 2.36,
+        "depth": 0.6
+      },
+      "name": "Wardrobe 100, white",
+      "names": {
+        "it": "Armadio 100, bianco"
+      },
+      "category": "wardrobe",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "wardrobe-100"
+    },
+    {
+      "id": "wardrobe-100-oak",
+      "source": "procedural",
+      "generator": "case",
+      "params": {
+        "kind": "wardrobe",
+        "finish": "oak",
+        "width": 1,
+        "height": 2.36,
+        "depth": 0.6
+      },
+      "name": "Wardrobe 100, oak",
+      "names": {
+        "it": "Armadio 100, rovere"
+      },
+      "category": "wardrobe",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "wardrobe-100"
+    },
+    {
+      "id": "wardrobe-100-cream",
+      "source": "procedural",
+      "generator": "case",
+      "params": {
+        "kind": "wardrobe",
+        "finish": "cream",
+        "width": 1,
+        "height": 2.36,
+        "depth": 0.6
+      },
+      "name": "Wardrobe 100, classic cream",
+      "names": {
+        "it": "Armadio 100, crema classico"
+      },
+      "category": "wardrobe",
+      "styles": ["classic", "rustic"],
+      "group": "wardrobe-100"
+    },
+    {
+      "id": "wardrobe-150-white",
+      "source": "procedural",
+      "generator": "case",
+      "params": {
+        "kind": "wardrobe",
+        "finish": "white",
+        "width": 1.5,
+        "height": 2.36,
+        "depth": 0.6
+      },
+      "name": "Wardrobe 150, white",
+      "names": {
+        "it": "Armadio 150, bianco"
+      },
+      "category": "wardrobe",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "wardrobe-150"
+    },
+    {
+      "id": "wardrobe-150-oak",
+      "source": "procedural",
+      "generator": "case",
+      "params": {
+        "kind": "wardrobe",
+        "finish": "oak",
+        "width": 1.5,
+        "height": 2.36,
+        "depth": 0.6
+      },
+      "name": "Wardrobe 150, oak",
+      "names": {
+        "it": "Armadio 150, rovere"
+      },
+      "category": "wardrobe",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "wardrobe-150"
+    },
+    {
+      "id": "wardrobe-150-cream",
+      "source": "procedural",
+      "generator": "case",
+      "params": {
+        "kind": "wardrobe",
+        "finish": "cream",
+        "width": 1.5,
+        "height": 2.36,
+        "depth": 0.6
+      },
+      "name": "Wardrobe 150, classic cream",
+      "names": {
+        "it": "Armadio 150, crema classico"
+      },
+      "category": "wardrobe",
+      "styles": ["classic", "rustic"],
+      "group": "wardrobe-150"
+    },
+    {
+      "id": "wardrobe-sliding-200-white",
+      "source": "procedural",
+      "generator": "case",
+      "params": {
+        "kind": "wardrobe-sliding",
+        "finish": "white",
+        "width": 2,
+        "height": 2.36,
+        "depth": 0.65
+      },
+      "name": "Sliding wardrobe 200, white",
+      "names": {
+        "it": "Armadio ante scorrevoli 200, bianco"
+      },
+      "category": "wardrobe",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "wardrobe-sliding-200"
+    },
+    {
+      "id": "wardrobe-sliding-200-oak",
+      "source": "procedural",
+      "generator": "case",
+      "params": {
+        "kind": "wardrobe-sliding",
+        "finish": "oak",
+        "width": 2,
+        "height": 2.36,
+        "depth": 0.65
+      },
+      "name": "Sliding wardrobe 200, oak",
+      "names": {
+        "it": "Armadio ante scorrevoli 200, rovere"
+      },
+      "category": "wardrobe",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "wardrobe-sliding-200"
+    },
+    {
+      "id": "wardrobe-sliding-200-anthracite",
+      "source": "procedural",
+      "generator": "case",
+      "params": {
+        "kind": "wardrobe-sliding",
+        "finish": "anthracite",
+        "width": 2,
+        "height": 2.36,
+        "depth": 0.65
+      },
+      "name": "Sliding wardrobe 200, anthracite",
+      "names": {
+        "it": "Armadio ante scorrevoli 200, antracite"
+      },
+      "category": "wardrobe",
+      "styles": ["industrial", "modern"],
+      "group": "wardrobe-sliding-200"
+    },
+    {
+      "id": "chest-80-white",
+      "source": "procedural",
+      "generator": "case",
+      "params": {
+        "kind": "chest",
+        "finish": "white",
+        "width": 0.8,
+        "height": 1,
+        "depth": 0.45
+      },
+      "name": "Chest of drawers, white",
+      "names": {
+        "it": "Cassettiera, bianco"
+      },
+      "category": "dresser",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "chest-80"
+    },
+    {
+      "id": "chest-80-oak",
+      "source": "procedural",
+      "generator": "case",
+      "params": {
+        "kind": "chest",
+        "finish": "oak",
+        "width": 0.8,
+        "height": 1,
+        "depth": 0.45
+      },
+      "name": "Chest of drawers, oak",
+      "names": {
+        "it": "Cassettiera, rovere"
+      },
+      "category": "dresser",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "chest-80"
+    },
+    {
+      "id": "dresser-120-oak",
+      "source": "procedural",
+      "generator": "case",
+      "params": {
+        "kind": "dresser",
+        "finish": "oak",
+        "width": 1.2,
+        "height": 0.8,
+        "depth": 0.45
+      },
+      "name": "Low dresser, oak",
+      "names": {
+        "it": "Comò, rovere"
+      },
+      "category": "dresser",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "dresser-120"
+    },
+    {
+      "id": "dresser-120-cream",
+      "source": "procedural",
+      "generator": "case",
+      "params": {
+        "kind": "dresser",
+        "finish": "cream",
+        "width": 1.2,
+        "height": 0.8,
+        "depth": 0.45
+      },
+      "name": "Low dresser, classic cream",
+      "names": {
+        "it": "Comò, crema classico"
+      },
+      "category": "dresser",
+      "styles": ["classic", "rustic"],
+      "group": "dresser-120"
+    },
+    {
+      "id": "shoe-cabinet-80-white",
+      "source": "procedural",
+      "generator": "case",
+      "params": {
+        "kind": "shoe-cabinet",
+        "finish": "white",
+        "width": 0.8,
+        "height": 1,
+        "depth": 0.3
+      },
+      "name": "Shoe cabinet, white",
+      "names": {
+        "it": "Scarpiera, bianco"
+      },
+      "category": "entryway",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "shoe-cabinet-80"
+    },
+    {
+      "id": "shoe-cabinet-80-oak",
+      "source": "procedural",
+      "generator": "case",
+      "params": {
+        "kind": "shoe-cabinet",
+        "finish": "oak",
+        "width": 0.8,
+        "height": 1,
+        "depth": 0.3
+      },
+      "name": "Shoe cabinet, oak",
+      "names": {
+        "it": "Scarpiera, rovere"
+      },
+      "category": "entryway",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "shoe-cabinet-80"
+    },
+    {
+      "id": "coat-stand",
+      "source": "procedural",
+      "generator": "coat-stand",
+      "params": {
+        "width": 0.5,
+        "height": 1.8,
+        "depth": 0.5
+      },
+      "name": "Coat stand",
+      "names": {
+        "it": "Appendiabiti"
+      },
+      "category": "entryway",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ]
+    },
+    {
+      "id": "desk-120-white",
+      "source": "procedural",
+      "generator": "desk",
+      "params": {
+        "kind": "simple",
+        "finish": "white",
+        "width": 1.2,
+        "height": 0.75,
+        "depth": 0.6
+      },
+      "name": "Desk 120, white",
+      "names": {
+        "it": "Scrivania 120, bianco"
+      },
+      "category": "desk",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "desk-120"
+    },
+    {
+      "id": "desk-120-oak",
+      "source": "procedural",
+      "generator": "desk",
+      "params": {
+        "kind": "simple",
+        "finish": "oak",
+        "width": 1.2,
+        "height": 0.75,
+        "depth": 0.6
+      },
+      "name": "Desk 120, oak",
+      "names": {
+        "it": "Scrivania 120, rovere"
+      },
+      "category": "desk",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "desk-120"
+    },
+    {
+      "id": "desk-140-oak",
+      "source": "procedural",
+      "generator": "desk",
+      "params": {
+        "kind": "drawers",
+        "finish": "oak",
+        "width": 1.4,
+        "height": 0.75,
+        "depth": 0.7
+      },
+      "name": "Desk 140 with drawers, oak",
+      "names": {
+        "it": "Scrivania 140 con cassetti, rovere"
+      },
+      "category": "desk",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "desk-140"
+    },
+    {
+      "id": "desk-140-anthracite",
+      "source": "procedural",
+      "generator": "desk",
+      "params": {
+        "kind": "drawers",
+        "finish": "anthracite",
+        "width": 1.4,
+        "height": 0.75,
+        "depth": 0.7
+      },
+      "name": "Desk 140 with drawers, anthracite",
+      "names": {
+        "it": "Scrivania 140 con cassetti, antracite"
+      },
+      "category": "desk",
+      "styles": ["industrial", "modern"],
+      "group": "desk-140"
+    },
+    {
+      "id": "chair-gaming",
+      "source": "procedural",
+      "generator": "chair",
+      "params": {
+        "kind": "gaming",
+        "width": 0.7,
+        "height": 1.35,
+        "depth": 0.7
+      },
+      "name": "Gaming chair",
+      "names": {
+        "it": "Sedia da gaming"
+      },
+      "category": "chair",
+      "styles": ["modern", "industrial", "minimal"],
+      "group": "chair-swivel"
+    },
+    {
+      "id": "chair-office",
+      "source": "procedural",
+      "generator": "chair",
+      "params": {
+        "kind": "office",
+        "width": 0.62,
+        "height": 1.05,
+        "depth": 0.62
+      },
+      "name": "Office chair",
+      "names": {
+        "it": "Sedia da ufficio"
+      },
+      "category": "chair",
+      "styles": ["modern", "minimal", "industrial", "scandinavian"],
+      "group": "chair-swivel"
+    },
+    {
+      "id": "chair-kitchen-white",
+      "source": "procedural",
+      "generator": "dining-chair",
+      "params": {
+        "finish": "white",
+        "width": 0.44,
+        "height": 0.86,
+        "depth": 0.5
+      },
+      "name": "Kitchen chair, white",
+      "names": {
+        "it": "Sedia da cucina, bianco"
+      },
+      "category": "chair",
+      "styles": ["minimal", "modern", "scandinavian"]
+    },
+    {
+      "id": "chair-kitchen-oak",
+      "source": "procedural",
+      "generator": "dining-chair",
+      "params": {
+        "finish": "oak",
+        "width": 0.44,
+        "height": 0.86,
+        "depth": 0.5
+      },
+      "name": "Kitchen chair, oak",
+      "names": {
+        "it": "Sedia da cucina, rovere"
+      },
+      "category": "chair",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"]
+    },
+    {
+      "id": "chair-kitchen-anthracite",
+      "source": "procedural",
+      "generator": "dining-chair",
+      "params": {
+        "finish": "anthracite",
+        "width": 0.44,
+        "height": 0.86,
+        "depth": 0.5
+      },
+      "name": "Kitchen chair, anthracite",
+      "names": {
+        "it": "Sedia da cucina, antracite"
+      },
+      "category": "chair",
+      "styles": ["industrial", "modern"]
+    },
+    {
+      "id": "chair-kitchen-cream",
+      "source": "procedural",
+      "generator": "dining-chair",
+      "params": {
+        "finish": "cream",
+        "width": 0.44,
+        "height": 0.86,
+        "depth": 0.5
+      },
+      "name": "Kitchen chair, classic cream",
+      "names": {
+        "it": "Sedia da cucina, crema classico"
+      },
+      "category": "chair",
+      "styles": ["classic", "rustic"]
+    },
+    {
+      "id": "table-kitchen-120-white",
+      "source": "procedural",
+      "generator": "table",
+      "params": {
+        "shape": "rect",
+        "finish": "white",
+        "width": 1.2,
+        "height": 0.75,
+        "depth": 0.8
+      },
+      "name": "Kitchen table 120×80, white",
+      "names": {
+        "it": "Tavolo da cucina 120×80, bianco"
+      },
+      "category": "dining-table",
+      "styles": ["minimal", "modern", "scandinavian"]
+    },
+    {
+      "id": "table-kitchen-120-oak",
+      "source": "procedural",
+      "generator": "table",
+      "params": {
+        "shape": "rect",
+        "finish": "oak",
+        "width": 1.2,
+        "height": 0.75,
+        "depth": 0.8
+      },
+      "name": "Kitchen table 120×80, oak",
+      "names": {
+        "it": "Tavolo da cucina 120×80, rovere"
+      },
+      "category": "dining-table",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"]
+    },
+    {
+      "id": "table-kitchen-120-anthracite",
+      "source": "procedural",
+      "generator": "table",
+      "params": {
+        "shape": "rect",
+        "finish": "anthracite",
+        "width": 1.2,
+        "height": 0.75,
+        "depth": 0.8
+      },
+      "name": "Kitchen table 120×80, anthracite",
+      "names": {
+        "it": "Tavolo da cucina 120×80, antracite"
+      },
+      "category": "dining-table",
+      "styles": ["industrial", "modern"]
+    },
+    {
+      "id": "table-dining-180-oak",
+      "source": "procedural",
+      "generator": "table",
+      "params": {
+        "shape": "rect",
+        "finish": "oak",
+        "width": 1.8,
+        "height": 0.76,
+        "depth": 0.9
+      },
+      "name": "Dining table 180×90, oak",
+      "names": {
+        "it": "Tavolo da pranzo 180×90, rovere"
+      },
+      "category": "dining-table",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"]
+    },
+    {
+      "id": "table-dining-180-cream",
+      "source": "procedural",
+      "generator": "table",
+      "params": {
+        "shape": "rect",
+        "finish": "cream",
+        "width": 1.8,
+        "height": 0.76,
+        "depth": 0.9
+      },
+      "name": "Dining table 180×90, classic cream",
+      "names": {
+        "it": "Tavolo da pranzo 180×90, crema classico"
+      },
+      "category": "dining-table",
+      "styles": ["classic", "rustic"]
+    },
+    {
+      "id": "table-round-100-white",
+      "source": "procedural",
+      "generator": "table",
+      "params": {
+        "shape": "round",
+        "finish": "white",
+        "width": 1,
+        "height": 0.75,
+        "depth": 1
+      },
+      "name": "Round table 100, white",
+      "names": {
+        "it": "Tavolo rotondo 100, bianco"
+      },
+      "category": "dining-table",
+      "styles": ["minimal", "modern", "scandinavian"]
+    },
+    {
+      "id": "table-round-100-oak",
+      "source": "procedural",
+      "generator": "table",
+      "params": {
+        "shape": "round",
+        "finish": "oak",
+        "width": 1,
+        "height": 0.75,
+        "depth": 1
+      },
+      "name": "Round table 100, oak",
+      "names": {
+        "it": "Tavolo rotondo 100, rovere"
+      },
+      "category": "dining-table",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"]
+    },
+    {
+      "id": "sofa-3-seat-grey",
+      "source": "procedural",
+      "generator": "sofa",
+      "params": {
+        "kind": "straight",
+        "fabric": "fabricGrey",
+        "width": 2.2,
+        "height": 0.85,
+        "depth": 0.95
+      },
+      "name": "Three-seat sofa, grey",
+      "names": {
+        "it": "Divano 3 posti, grigio"
+      },
+      "category": "sofa",
+      "styles": ["modern", "minimal", "industrial", "scandinavian"]
+    },
+    {
+      "id": "sofa-3-seat-beige",
+      "source": "procedural",
+      "generator": "sofa",
+      "params": {
+        "kind": "straight",
+        "fabric": "fabricBeige",
+        "width": 2.2,
+        "height": 0.85,
+        "depth": 0.95
+      },
+      "name": "Three-seat sofa, beige",
+      "names": {
+        "it": "Divano 3 posti, beige"
+      },
+      "category": "sofa",
+      "styles": ["scandinavian", "japandi", "classic", "mid-century"]
+    },
+    {
+      "id": "sofa-3-seat-blue",
+      "source": "procedural",
+      "generator": "sofa",
+      "params": {
+        "kind": "straight",
+        "fabric": "fabricBlue",
+        "width": 2.2,
+        "height": 0.85,
+        "depth": 0.95
+      },
+      "name": "Three-seat sofa, blue",
+      "names": {
+        "it": "Divano 3 posti, blu"
+      },
+      "category": "sofa",
+      "styles": ["mid-century", "modern", "classic"]
+    },
+    {
+      "id": "sofa-corner-grey",
+      "source": "procedural",
+      "generator": "sofa",
+      "params": {
+        "kind": "corner",
+        "fabric": "fabricGrey",
+        "width": 2.8,
+        "height": 0.85,
+        "depth": 1.7
+      },
+      "name": "Corner sofa with chaise, grey",
+      "names": {
+        "it": "Divano angolare con penisola, grigio"
+      },
+      "category": "sofa",
+      "styles": ["modern", "minimal", "industrial", "scandinavian"],
+      "group": "sofa-corner"
+    },
+    {
+      "id": "sofa-corner-beige",
+      "source": "procedural",
+      "generator": "sofa",
+      "params": {
+        "kind": "corner",
+        "fabric": "fabricBeige",
+        "width": 2.8,
+        "height": 0.85,
+        "depth": 1.7
+      },
+      "name": "Corner sofa with chaise, beige",
+      "names": {
+        "it": "Divano angolare con penisola, beige"
+      },
+      "category": "sofa",
+      "styles": ["scandinavian", "japandi", "classic", "mid-century"],
+      "group": "sofa-corner"
+    },
+    {
+      "id": "tv-unit-180-white",
+      "source": "procedural",
+      "generator": "media",
+      "params": {
+        "kind": "tv-unit",
+        "finish": "white",
+        "width": 1.8,
+        "height": 0.45,
+        "depth": 0.42
+      },
+      "name": "TV unit 180, white",
+      "names": {
+        "it": "Mobile TV 180, bianco"
+      },
+      "category": "media",
+      "styles": ["minimal", "modern", "scandinavian"],
+      "group": "tv-unit"
+    },
+    {
+      "id": "tv-unit-180-oak",
+      "source": "procedural",
+      "generator": "media",
+      "params": {
+        "kind": "tv-unit",
+        "finish": "oak",
+        "width": 1.8,
+        "height": 0.45,
+        "depth": 0.42
+      },
+      "name": "TV unit 180, oak",
+      "names": {
+        "it": "Mobile TV 180, rovere"
+      },
+      "category": "media",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"],
+      "group": "tv-unit"
+    },
+    {
+      "id": "tv-unit-180-anthracite",
+      "source": "procedural",
+      "generator": "media",
+      "params": {
+        "kind": "tv-unit",
+        "finish": "anthracite",
+        "width": 1.8,
+        "height": 0.45,
+        "depth": 0.42
+      },
+      "name": "TV unit 180, anthracite",
+      "names": {
+        "it": "Mobile TV 180, antracite"
+      },
+      "category": "media",
+      "styles": ["industrial", "modern"],
+      "group": "tv-unit"
+    },
+    {
+      "id": "tv-55",
+      "source": "procedural",
+      "generator": "media",
+      "params": {
+        "kind": "tv",
+        "finish": "anthracite",
+        "width": 1.23,
+        "height": 0.71,
+        "depth": 0.05
+      },
+      "name": "Television 55″ (wall)",
+      "names": {
+        "it": "Televisore 55″ (a parete)"
+      },
+      "category": "media",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ],
+      "placement": "wall",
+      "elevation": 1,
+      "group": "tv"
+    },
+    {
+      "id": "tv-65",
+      "source": "procedural",
+      "generator": "media",
+      "params": {
+        "kind": "tv",
+        "finish": "anthracite",
+        "width": 1.45,
+        "height": 0.84,
+        "depth": 0.05
+      },
+      "name": "Television 65″ (wall)",
+      "names": {
+        "it": "Televisore 65″ (a parete)"
+      },
+      "category": "media",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ],
+      "placement": "wall",
+      "elevation": 0.95,
+      "group": "tv"
+    },
+    {
+      "id": "bookcase-80-white",
+      "source": "procedural",
+      "generator": "bookcase",
+      "params": {
+        "finish": "white",
+        "width": 0.8,
+        "height": 2,
+        "depth": 0.32
+      },
+      "name": "Open bookcase 80, white",
+      "names": {
+        "it": "Libreria a giorno 80, bianco"
+      },
+      "category": "shelf",
+      "styles": ["minimal", "modern", "scandinavian"]
+    },
+    {
+      "id": "bookcase-80-oak",
+      "source": "procedural",
+      "generator": "bookcase",
+      "params": {
+        "finish": "oak",
+        "width": 0.8,
+        "height": 2,
+        "depth": 0.32
+      },
+      "name": "Open bookcase 80, oak",
+      "names": {
+        "it": "Libreria a giorno 80, rovere"
+      },
+      "category": "shelf",
+      "styles": ["scandinavian", "japandi", "rustic", "mid-century"]
+    },
+    {
+      "id": "rug-160x230-light",
+      "source": "procedural",
+      "generator": "rug",
+      "params": {
+        "shape": "rect",
+        "tone": "light",
+        "width": 1.6,
+        "height": 0.012,
+        "depth": 2.3
+      },
+      "name": "Rug 160×230, light",
+      "names": {
+        "it": "Tappeto 160×230, chiaro"
+      },
+      "category": "rug",
+      "styles": ["scandinavian", "japandi", "minimal", "classic", "mid-century"],
+      "group": "rug-rect"
+    },
+    {
+      "id": "rug-200x300-dark",
+      "source": "procedural",
+      "generator": "rug",
+      "params": {
+        "shape": "rect",
+        "tone": "dark",
+        "width": 2,
+        "height": 0.012,
+        "depth": 3
+      },
+      "name": "Rug 200×300, dark",
+      "names": {
+        "it": "Tappeto 200×300, scuro"
+      },
+      "category": "rug",
+      "styles": ["industrial", "modern", "rustic"],
+      "group": "rug-rect"
+    },
+    {
+      "id": "rug-round-160",
+      "source": "procedural",
+      "generator": "rug",
+      "params": {
+        "shape": "round",
+        "tone": "light",
+        "width": 1.6,
+        "height": 0.012,
+        "depth": 1.6
+      },
+      "name": "Round rug 160",
+      "names": {
+        "it": "Tappeto rotondo 160"
+      },
+      "category": "rug",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ],
+      "group": "rug-round"
+    },
+    {
+      "id": "lamp-floor",
+      "source": "procedural",
+      "generator": "lamp",
+      "params": {
+        "kind": "floor",
+        "width": 0.42,
+        "height": 1.6,
+        "depth": 0.42
+      },
+      "name": "Floor lamp",
+      "names": {
+        "it": "Lampada da terra"
+      },
+      "category": "lamp",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ]
+    },
+    {
+      "id": "lamp-table",
+      "source": "procedural",
+      "generator": "lamp",
+      "params": {
+        "kind": "table",
+        "width": 0.3,
+        "height": 0.5,
+        "depth": 0.3
+      },
+      "name": "Table lamp",
+      "names": {
+        "it": "Lampada da tavolo"
+      },
+      "category": "lamp",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ]
+    },
+    {
+      "id": "chair-painted-high-back",
+      "source": "polyhaven",
+      "sourceId": "painted_wooden_chair_02",
+      "name": "High-back painted chair",
+      "names": {
+        "it": "Sedia in legno dipinto schienale alto"
+      },
+      "category": "chair",
+      "styles": ["rustic", "classic"]
+    },
+    {
+      "id": "stool-bar-round",
+      "source": "polyhaven",
+      "sourceId": "bar_chair_round_01",
+      "name": "Bar stool",
+      "names": {
+        "it": "Sgabello alto da bar"
+      },
+      "category": "stool",
+      "styles": ["industrial", "modern", "mid-century"]
+    },
+    {
+      "id": "coffee-table-gallinera",
+      "source": "polyhaven",
+      "sourceId": "gallinera_table",
+      "name": "Dark wooden low table",
+      "names": {
+        "it": "Tavolino basso in legno scuro"
+      },
+      "category": "coffee-table",
+      "styles": ["japandi", "rustic"]
+    },
+    {
+      "id": "side-table-wood",
+      "source": "polyhaven",
+      "sourceId": "small_wooden_table_01",
+      "name": "Small wooden table",
+      "names": {
+        "it": "Tavolino in legno"
+      },
+      "category": "side-table",
+      "styles": ["rustic", "scandinavian"]
+    },
+    {
+      "id": "cabinet-painted-wood",
+      "source": "polyhaven",
+      "sourceId": "painted_wooden_cabinet",
+      "name": "Painted wooden cabinet",
+      "names": {
+        "it": "Mobile in legno dipinto"
+      },
+      "category": "cabinet",
+      "styles": ["rustic", "classic"]
+    },
+    {
+      "id": "cabinet-drawers-wood",
+      "source": "polyhaven",
+      "sourceId": "drawer_cabinet",
+      "name": "Shelving unit with drawers",
+      "names": {
+        "it": "Scaffale in legno con cassetti"
+      },
+      "category": "cabinet",
+      "styles": ["rustic", "industrial"]
+    },
+    {
+      "id": "cabinet-vintage",
+      "source": "polyhaven",
+      "sourceId": "vintage_cabinet_01",
+      "name": "Vintage wooden cupboard",
+      "names": {
+        "it": "Credenza vintage in legno"
+      },
+      "category": "cabinet",
+      "styles": ["classic", "rustic"]
+    },
+    {
+      "id": "plant-large",
+      "source": "polyhaven",
+      "sourceId": "potted_plant_01",
+      "name": "Large potted plant",
+      "names": {
+        "it": "Pianta grande in vaso"
+      },
+      "category": "plant",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ]
+    },
+    {
+      "id": "plant-medium",
+      "source": "polyhaven",
+      "sourceId": "potted_plant_02",
+      "name": "Potted plant",
+      "names": {
+        "it": "Pianta in vaso"
+      },
+      "category": "plant",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ]
+    },
+    {
+      "id": "plant-small",
+      "source": "polyhaven",
+      "sourceId": "potted_plant_04",
+      "name": "Small succulent",
+      "names": {
+        "it": "Piantina grassa"
+      },
+      "category": "plant",
+      "styles": [
+        "scandinavian",
+        "industrial",
+        "minimal",
+        "classic",
+        "japandi",
+        "mid-century",
+        "modern",
+        "rustic"
+      ]
     }
   ]
 }

@@ -36,6 +36,9 @@ No GPL, LGPL or AGPL component is linked into any HomeTwin artefact.
 | i18next, react-i18next, i18next-browser-languagedetector | MIT | i18n (it, en) |
 | get-nonce | MIT | CSP nonce for runtime-injected styles |
 | zustand | MIT | Editor state store (ADR 0009) |
+| @fontsource-variable/inter | OFL-1.1 | Inter variable font, self-hosted (ADR 0019) |
+| lucide-react | ISC | Icons, only the imported ones are bundled (ADR 0019) |
+| pdfjs-dist | Apache-2.0 | Renders the first page of a PDF floor plan in the browser; loaded only when a PDF is chosen (ADR 0020) |
 | ajv (build time only) | MIT | Standalone validator generation |
 | json-schema-to-typescript (build) | MIT | Types from JSON Schema |
 | @hey-api/openapi-ts (build) | MIT | API client generation |
@@ -70,6 +73,8 @@ except where used (bundle budgets in `apps/web/package.json` are enforced in CI)
 | python-multipart | Apache-2.0 | Multipart upload parsing |
 | numpy | BSD-3-Clause (bundled parts: 0BSD, MIT, Zlib, CC0-1.0) | Geometry (worker) |
 | onnxruntime | MIT | Model inference on CPU (worker); deps flatbuffers (Apache-2.0), protobuf (BSD-3-Clause) |
+| opencv-python-headless | Apache-2.0 (bundled third-party code listed in its `LICENSE-3RD-PARTY.txt`, including FFmpeg under **LGPL-2.1+**) | Reading floor-plan drawings in the worker (ADR 0020). HomeTwin does not use the video module; the FFmpeg library comes unmodified inside the wheel and stays replaceable, as for psycopg below |
+| anthropic | Apache-2.0 | Optional vision model client for drawings, used only when the administrator sets `HOMETWIN_PLAN_MODEL=anthropic` (ADR 0020); deps httpx2, httpcore2 (BSD-3-Clause), jiter, docstring-parser, truststore (MIT) |
 | psycopg, psycopg-binary | **LGPL-3.0-only** | Synchronous PostgreSQL driver for the worker. Used unmodified as a separately installed, replaceable library (imported dynamically, not copied into our code): compatible with distributing HomeTwin under Apache-2.0. Images that ship it must keep its licence text and allow replacing it (it is an ordinary pip package). The binary wheel bundles libpq (PostgreSQL Licence) and OpenSSL (Apache-2.0). |
 | datamodel-code-generator (dev) | MIT | Pydantic generation |
 | pytest, testcontainers, ruff, mypy, pip-audit (dev) | MIT / Apache-2.0 | Tooling (not shipped) |
@@ -116,7 +121,7 @@ pinned with SHA-256 in `apps/worker/src/hometwin_worker/reconstruction/models.lo
 
 ## 3D assets (furniture catalogue)
 
-All from [Poly Haven](https://polyhaven.com/license), **CC0 1.0** (public domain dedication; no
+Downloaded models are all from [Poly Haven](https://polyhaven.com/license), **CC0 1.0** (public domain dedication; no
 attribution required, given here anyway). Files are not stored in the repository: they are fetched
 at build time from the URLs pinned with SHA-256 in `packages/catalog/catalog.lock.json`, then
 optimised (ADR 0012). Author names come from the Poly Haven API.
@@ -152,7 +157,25 @@ optimised (ADR 0012). Author names come from the Poly Haven API.
 | Worn bookshelf (`bookshelf-worn`) | [wooden_bookshelf_worn](https://polyhaven.com/a/wooden_bookshelf_worn) | Ulan Cabanilla | CC0-1.0 |
 | Ornate mirror (`mirror-ornate`) | [ornate_mirror_01](https://polyhaven.com/a/ornate_mirror_01) | James Ray Cock | CC0-1.0 |
 
-Materials (floors, walls) arrive in M4 from ambientCG (CC0).
+| High-back painted chair (`chair-painted-high-back`) | [painted_wooden_chair_02](https://polyhaven.com/a/painted_wooden_chair_02) | Kirill Sannikov | CC0-1.0 |
+| Bar stool (`stool-bar-round`) | [bar_chair_round_01](https://polyhaven.com/a/bar_chair_round_01) | Dairon Sanchez | CC0-1.0 |
+| Dark wooden low table (`coffee-table-gallinera`) | [gallinera_table](https://polyhaven.com/a/gallinera_table) | Ulan Cabanilla | CC0-1.0 |
+| Small wooden table (`side-table-wood`) | [small_wooden_table_01](https://polyhaven.com/a/small_wooden_table_01) | Ulan Cabanilla | CC0-1.0 |
+| Painted wooden cabinet (`cabinet-painted-wood`) | [painted_wooden_cabinet](https://polyhaven.com/a/painted_wooden_cabinet) | Kirill Sannikov | CC0-1.0 |
+| Shelving unit with drawers (`cabinet-drawers-wood`) | [drawer_cabinet](https://polyhaven.com/a/drawer_cabinet) | Ulan Cabanilla | CC0-1.0 |
+| Vintage wooden cupboard (`cabinet-vintage`) | [vintage_cabinet_01](https://polyhaven.com/a/vintage_cabinet_01) | Rico Cilliers | CC0-1.0 |
+| Large potted plant (`plant-large`) | [potted_plant_01](https://polyhaven.com/a/potted_plant_01) | Rico Cilliers | CC0-1.0 |
+| Potted plant (`plant-medium`) | [potted_plant_02](https://polyhaven.com/a/potted_plant_02) | Rico Cilliers | CC0-1.0 |
+| Small succulent (`plant-small`) | [potted_plant_04](https://polyhaven.com/a/potted_plant_04) | James Ray Cock | CC0-1.0 |
+
+### Generated pieces (M9)
+
+Kitchen units, appliances, sanitaryware, showers, bathtubs, radiators, beds, wardrobes, chests,
+sofas, chairs, desks, tables, TV units, bookcases, rugs and lamps whose id is listed with
+`"source": "procedural"` in `packages/catalog/catalog.sources.json` are **generated by HomeTwin's
+own code** (`packages/catalog/src/procedural/`, ADR 0021) at build time. They contain no
+third-party geometry or texture and are dedicated to the public domain, **CC0 1.0**, authors
+"HomeTwin contributors".
 
 ## Documentation texts
 

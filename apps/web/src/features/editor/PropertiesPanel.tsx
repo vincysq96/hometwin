@@ -5,7 +5,11 @@ import {
   deleteRoom,
   deleteWall,
   duplicateFurniture,
+  FRENCH_WINDOW,
+  HEAD_CLEARANCE,
+  isFrenchWindow,
   OPENING_DEFAULTS,
+  openingTop,
   polygonArea,
   snapToWall,
   updateFurniture,
@@ -135,8 +139,8 @@ function WallProps({ wall }: { wall: Wall }) {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const store = useEditorStore();
-  const add = (kind: Opening['kind']) => {
-    const d = OPENING_DEFAULTS[kind];
+  const add = (kind: Opening['kind'], french = false) => {
+    const d = french ? FRENCH_WINDOW : OPENING_DEFAULTS[kind];
     const width = Math.min(d.width, wallLength(wall) - 0.2);
     let id = '';
     const ok = dispatch(
@@ -213,6 +217,15 @@ function WallProps({ wall }: { wall: Wall }) {
         </button>
         <button
           type="button"
+          className="button secondary"
+          onClick={() => {
+            add('window', true);
+          }}
+        >
+          {t('props.addFrenchWindow')}
+        </button>
+        <button
+          type="button"
           className="button danger"
           onClick={() => dispatch(deleteWall(wall.id))}
         >
@@ -223,9 +236,49 @@ function WallProps({ wall }: { wall: Wall }) {
   );
 }
 
+const OPENING_CHOICES = ['door', 'window', 'frenchWindow', 'passage'] as const;
+type OpeningChoice = (typeof OPENING_CHOICES)[number];
+
+/**
+ * The change for a choice in the opening kind list. A French window (M9) is a window down to the
+ * floor; switching to or from it also moves the sill and the height to sensible values.
+ */
+export function openingChoice(
+  choice: OpeningChoice,
+  opening: Pick<Opening, 'kind' | 'sillHeight' | 'height'>,
+  wallHeight: number,
+): Partial<Pick<Opening, 'kind' | 'sillHeight' | 'height'>> {
+  if (choice === 'frenchWindow') {
+    return {
+      kind: 'window',
+      sillHeight: 0,
+      height: Math.round(Math.min(FRENCH_WINDOW.height, wallHeight - 0.05) * 1000) / 1000,
+    };
+  }
+  if (choice === 'window' && isFrenchWindow(opening)) {
+    const d = OPENING_DEFAULTS.window;
+    return { kind: 'window', sillHeight: d.sillHeight, height: d.height };
+  }
+  return { kind: choice };
+}
+
 function OpeningProps({ opening }: { opening: Opening }) {
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const wallHeight = useEditor(
+    (s) =>
+      s.history.present.geometry.floors.flatMap((f) => f.walls).find((w) => w.id === opening.wallId)
+        ?.height ?? 2.7,
+  );
+  // Lowest wall top over the opening: lower than the wall under a sloped ceiling (M10).
+  const top = useEditor((s) => {
+    const floor = s.history.present.geometry.floors.find((f) =>
+      f.openings.some((o) => o.id === opening.id),
+    );
+    return floor ? openingTop(floor, opening) : Infinity;
+  });
+  const underSlope = Number.isFinite(top) && top < wallHeight - 1e-6;
+  const above = opening.sillHeight + opening.height > top - HEAD_CLEARANCE + 1e-6;
   return (
     <section aria-labelledby="props-opening">
       <h3 id="props-opening">{t('props.opening')}</h3>
@@ -233,12 +286,13 @@ function OpeningProps({ opening }: { opening: Opening }) {
         <label htmlFor="opening-kind">{t('props.kind')}</label>
         <select
           id="opening-kind"
-          value={opening.kind}
-          onChange={(e) =>
-            dispatch(updateOpening(opening.id, { kind: e.target.value as Opening['kind'] }))
-          }
+          value={isFrenchWindow(opening) ? 'frenchWindow' : opening.kind}
+          onChange={(e) => {
+            const v = e.target.value as OpeningChoice;
+            dispatch(updateOpening(opening.id, openingChoice(v, opening, wallHeight)));
+          }}
         >
-          {(['door', 'window', 'passage'] as const).map((k) => (
+          {OPENING_CHOICES.map((k) => (
             <option key={k} value={k}>
               {t(`props.${k}`)}
             </option>
@@ -269,6 +323,23 @@ function OpeningProps({ opening }: { opening: Opening }) {
         min={0}
         onCommit={(sillHeight) => dispatch(updateOpening(opening.id, { sillHeight }))}
       />
+      {underSlope && !above && (
+        <p className="hint" data-testid="opening-limit">
+          {t('props.openingLimit', { value: formatMetres(top - HEAD_CLEARANCE) })}
+        </p>
+      )}
+      {above && (
+        <div role="alert" className="warning" data-testid="opening-above-ceiling">
+          <p>{t('props.openingAboveCeiling', { value: formatMetres(top - HEAD_CLEARANCE) })}</p>
+          <button
+            type="button"
+            className="button"
+            onClick={() => dispatch(updateOpening(opening.id, {}))}
+          >
+            {t('props.fitOpening')}
+          </button>
+        </div>
+      )}
       <button
         type="button"
         className="button danger"

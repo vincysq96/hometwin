@@ -14,7 +14,10 @@ import type { EditorStore, Persisted } from './store';
 
 /** The API surface the editor needs; injected so tests can use a fake. */
 export interface SceneApi {
-  loadGeometry(homeId: string): Promise<{ geometry: unknown; version: number }>;
+  loadGeometry(
+    homeId: string,
+    signal?: AbortSignal,
+  ): Promise<{ geometry: unknown; version: number }>;
   loadVariant(
     variantId: string,
   ): Promise<{ layout: unknown; version: number; homeId: string; name: string }>;
@@ -33,8 +36,10 @@ export interface SceneApi {
 }
 
 export const httpSceneApi: SceneApi = {
-  async loadGeometry(homeId) {
-    const r = unwrap(await getGeometry({ path: { home_id: homeId } }));
+  async loadGeometry(homeId, signal) {
+    const r = unwrap(
+      await getGeometry({ path: { home_id: homeId }, ...(signal ? { signal } : {}) }),
+    );
     return { geometry: r.geometry, version: r.version };
   },
   async loadVariant(variantId) {
@@ -105,13 +110,31 @@ export async function loadScene(
   };
 }
 
+/** The save in progress for each editor store: saves never overlap. */
+const inFlight = new WeakMap<EditorStore, Promise<void>>();
+
 /**
  * Saves what changed since the last save (geometry and/or layout), with optimistic concurrency.
- * A 412 puts the store in `conflict`: the user then chooses to reload or overwrite.
+ * A 412 puts the store in `conflict`: the user then chooses to reload or overwrite. A call made
+ * while a save is in progress waits for it, then saves with the version it returned: an edit
+ * during a save must not start a second request with the old version (it would get a 412).
  */
 export async function saveNow(store: EditorStore, api: SceneApi, force = false): Promise<void> {
+  const running = inFlight.get(store);
+  if (running) {
+    await running;
+    return saveNow(store, api, force);
+  }
+  const save = saveOnce(store, api, force).finally(() => {
+    inFlight.delete(store);
+  });
+  inFlight.set(store, save);
+  return save;
+}
+
+async function saveOnce(store: EditorStore, api: SceneApi, force: boolean): Promise<void> {
   const s = store.getState();
-  if (s.saveState === 'saving' || (s.saveState === 'conflict' && !force)) return;
+  if (s.saveState === 'conflict' && !force) return;
   const scene = s.history.present;
   const { persisted } = s;
   const geometryChanged = force || scene.geometry !== persisted.geometry;

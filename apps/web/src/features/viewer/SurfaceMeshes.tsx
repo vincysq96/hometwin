@@ -4,7 +4,9 @@ import { useEffect, useMemo } from 'react';
 import {
   BoxGeometry,
   MeshStandardMaterial,
+  NoColorSpace,
   RepeatWrapping,
+  Vector2,
   ShapeGeometry,
   SRGBColorSpace,
   TextureLoader,
@@ -19,12 +21,13 @@ import { DEFAULT_FLOOR_COLOR, DEFAULT_WALL_COLOR, uvRepeat } from './surfaces';
 const textures = new Map<string, Texture>();
 const loader = new TextureLoader();
 
-function texture(path: string, onLoad: () => void): Texture {
+function texture(path: string, onLoad: () => void, colour = true): Texture {
   const url = assetUrl(path);
   let t = textures.get(url);
   if (!t) {
     t = loader.load(url, onLoad);
-    t.colorSpace = SRGBColorSpace;
+    // Colour maps are sRGB; roughness and normal maps hold data (linear).
+    t.colorSpace = colour ? SRGBColorSpace : NoColorSpace;
     t.wrapS = t.wrapT = RepeatWrapping;
     t.anisotropy = 4;
     textures.set(url, t);
@@ -42,9 +45,19 @@ export function useFinish(
   const finish = useMemo(() => {
     if (highlight) return new MeshStandardMaterial({ color: highlight });
     if (material?.texture) {
+      // M7: roughness and normal maps when the catalogue has them (ADR 0018).
       return new MeshStandardMaterial({
         map: texture(material.texture, invalidate),
-        roughness: 0.85,
+        roughness: material.roughnessMap ? 1 : 0.85,
+        ...(material.roughnessMap
+          ? { roughnessMap: texture(material.roughnessMap, invalidate, false) }
+          : {}),
+        ...(material.normalMap
+          ? {
+              normalMap: texture(material.normalMap, invalidate, false),
+              normalScale: new Vector2(0.6, 0.6),
+            }
+          : {}),
       });
     }
     return new MeshStandardMaterial({ color: material?.color ?? fallback, roughness: 0.9 });

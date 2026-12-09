@@ -1,0 +1,12 @@
+{
+  "fixed": "2026-12-05, before any measurement and before the held-out split was generated",
+  "classicReading": {
+    "roomRecall": { "min": 0.9, "note": "truth rooms matched (IoU >= 0.6), mean over sketches" },
+    "roomPrecision": { "min": 0.9, "note": "proposed rooms that match a truth room" },
+    "cornerErrorMedian": { "max": 0.25, "unit": "m", "note": "matched rooms, after one measurement" },
+    "doorRecall": { "min": 0.7, "note": "truth doors with a proposed opening within 0.6 m" },
+    "openingPrecision": { "min": 0.7, "note": "proposed openings near a truth door" },
+    "areaErrorMedian": { "max": 0.1, "note": "total area, after the one typed measurement" },
+    "questionsMedian": { "max": 8, "note": "questions asked before building" }
+  }
+}

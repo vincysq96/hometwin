@@ -22,7 +22,9 @@
     "cancel": "Annulla",
     "created": "Creata il {{date}}",
     "loadError": "Impossibile caricare le tue case.",
-    "open": "Apri"
+    "open": "Apri",
+    "guided": "Inizia con una piantina",
+    "guidedBody": "Parti da un disegno, anche approssimativo, da una descrizione o da foto: ti guido passo passo."
   },
   "demo": {
     "title": "Casa di esempio",
@@ -73,14 +75,14 @@
     "newVariantName": "{{name}} copia",
     "plan": "Pianta",
     "planHelp": "Clic per selezionare. Trascina un mobile per spostarlo. La rotella zooma, trascina lo spazio vuoto per spostare la vista.",
-    "wallToolHelp": "Clicca il punto iniziale e quello finale del muro. Esc annulla.",
+    "wallToolHelp": "Clicca il punto iniziale e quello finale del muro; si aggancia ad angoli, muri e angoli retti (tieni premuto Alt per posarlo libero). Esc annulla.",
     "scene3d": "Vista 3D della casa",
     "loading3d": "Caricamento della vista 3D…",
     "collisions_one": "{{count}} elemento si sovrappone a qualcosa",
     "collisions_other": "{{count}} elementi si sovrappongono a qualcosa",
     "shortcuts": "Tastiera: frecce spostano (Maiusc = 1 cm), R / Maiusc+R ruotano di 15°, Ctrl+D duplica, Canc elimina, Ctrl+Z / Ctrl+Maiusc+Z annulla / ripeti, Esc deseleziona.",
     "roomTool": "Disegna stanza",
-    "roomToolHelp": "Clicca gli angoli della stanza; clicca il primo angolo o premi Invio per chiudere, Esc per annullare.",
+    "roomToolHelp": "Clicca gli angoli della stanza; si agganciano ad angoli, muri e angoli retti (tieni premuto Alt per posarli liberi). Clicca il primo angolo o premi Invio per chiudere, Esc per annullare.",
     "cornersHelp": "Trascina un angolo per spostarlo (gli angoli in comune si muovono insieme). Clicca + su un lato per aggiungere un angolo; doppio clic su un angolo per toglierlo.",
     "newRoomName": "Stanza {{n}}",
     "roomToolInvalid": "La forma non è valida (lati che si incrociano o troppo piccola). Continua a cliccare gli angoli o premi Esc per ricominciare."
@@ -144,7 +146,12 @@
     "name": "Nome",
     "type": "Tipo di stanza",
     "ceiling": "Altezza soffitto (m)",
-    "area": "Superficie: {{value}} m²"
+    "area": "Superficie: {{value}} m²",
+    "addFrenchWindow": "Aggiungi porta finestra",
+    "frenchWindow": "Porta finestra",
+    "openingLimit": "Sotto il soffitto inclinato la parte alta dell'apertura arriva al massimo a {{value}}.",
+    "openingAboveCeiling": "Questa apertura supera il soffitto inclinato: la parte alta può arrivare a {{value}}.",
+    "fitOpening": "Adatta sotto il soffitto"
   },
   "roomTypes": {
     "living": "Soggiorno",
@@ -172,7 +179,21 @@
     "nightstand": "Comodini",
     "cabinet": "Mobili contenitori",
     "shelf": "Librerie e scaffali",
-    "wall-decor": "Decorazioni a parete"
+    "wall-decor": "Decorazioni a parete",
+    "kitchen": "Cucina",
+    "appliance": "Elettrodomestici",
+    "sanitary": "Sanitari",
+    "basin": "Lavabi",
+    "shower": "Docce",
+    "bathtub": "Vasche",
+    "wardrobe": "Armadi",
+    "dresser": "Cassettiere e comò",
+    "entryway": "Ingresso",
+    "media": "TV e multimedia",
+    "rug": "Tappeti",
+    "lamp": "Lampade",
+    "plant": "Piante",
+    "radiator": "Termosifoni"
   },
   "styles": {
     "scandinavian": "Scandinavo",
@@ -265,5 +286,26 @@
     "typeToConfirm": "Scrivi \"{{word}}\" per confermare",
     "deleteForever": "Elimina tutto",
     "deleteFailed": "Impossibile eliminare l'account. Non è stato rimosso nulla; riprova."
+  },
+  "shell": {
+    "nav": "Principale",
+    "navHomes": "Le mie case",
+    "navDemo": "Demo",
+    "theme": "Tema",
+    "theme_system": "Sistema",
+    "theme_studio": "Studio (chiaro)",
+    "theme_glass": "Glass (scuro)",
+    "commands": "Comandi",
+    "commandsHint": "Cerca azioni, stanze e pagine",
+    "commandsEmpty": "Nessun risultato",
+    "commandsLabel": "Palette comandi",
+    "group_go": "Vai a",
+    "group_view": "Vista",
+    "group_account": "Account",
+    "cmd_theme": "Tema: {{name}}",
+    "cmd_language": "Lingua: {{name}}",
+    "cmd_go": "Vai a {{name}}",
+    "cmd_signOut": "Esci",
+    "eyebrow": "Self-hosted · open source"
   }
 }

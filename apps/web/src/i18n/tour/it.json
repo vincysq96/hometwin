@@ -1,0 +1,15 @@
+{
+  "tour": {
+    "tourTitle_1": "Benvenuto in HomeTwin",
+    "tourBody_1": "Crea una casa, poi descrivi le stanze a parole o carica delle foto: HomeTwin costruisce la pianta e il 3D per te.",
+    "tourTitle_2": "Pianta e 3D affiancati",
+    "tourBody_2": "Disegna stanze di qualsiasi forma, aggiungi piani, scale e mobili. La vista 3D taglia i muri così vedi dentro ogni stanza.",
+    "tourTitle_3": "Tutto a portata di scorciatoia",
+    "tourBody_3": "Premi Ctrl+K (Cmd+K su Mac) per cercare qualsiasi azione, stanza o pagina. Cambia tema dalla barra in alto.",
+    "tourNext": "Avanti",
+    "tourDone": "Inizia",
+    "tourSkip": "Salta",
+    "tourLabel": "Primi passi",
+    "tourStep": "Passo {{n}} di {{total}}"
+  }
+}

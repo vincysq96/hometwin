@@ -289,7 +289,7 @@ describe('editor', () => {
 describe('locales', () => {
   it('Italian and English have exactly the same keys', () => {
     const load = (l: string) =>
-      ['locales', 'structures']
+      ['locales', 'structures', 'design', 'tour']
         .map(
           (dir) =>
             JSON.parse(

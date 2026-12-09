@@ -10,6 +10,7 @@ import type {
 import { applyPreset, flatCeiling } from './ceiling';
 import { mm, normalizeAngle, rectangle, roundP, type P2 } from './geometry';
 import type { IdGenerator } from './ids';
+import { fitOpening } from './openings';
 
 /**
  * A user action. Commands are pure: they return a new scene and never mutate their input.
@@ -211,6 +212,15 @@ export const OPENING_DEFAULTS: Record<
   passage: { width: 0.9, height: 2.1, sillHeight: 0 },
 };
 
+/**
+ * French window ("porta finestra", M9, ADR 0021): a window down to the floor. No schema change,
+ * it is a window with a sill under 5 cm; the 2D and 3D views draw it as a glazed door.
+ */
+export const FRENCH_WINDOW = { width: 1.2, height: 2.2, sillHeight: 0 } as const;
+
+export const isFrenchWindow = (o: Pick<Opening, 'kind' | 'sillHeight'>): boolean =>
+  o.kind === 'window' && o.sillHeight < 0.05;
+
 export function addOpening(spec: OpeningSpec, created?: (id: string) => void): Command {
   return {
     label: `Add ${spec.kind}`,
@@ -218,9 +228,13 @@ export function addOpening(spec: OpeningSpec, created?: (id: string) => void): C
       const floor = floorOfWall(scene, spec.wallId);
       const id = ids();
       created?.(id);
+      // Fitted under the wall top, which follows sloped ceilings (M10).
       return mapFloor(scene, floor.id, (f) => ({
         ...f,
-        openings: [...f.openings, { ...spec, offset: mm(spec.offset), id, provenance: manual }],
+        openings: [
+          ...f.openings,
+          fitOpening(f, { ...spec, offset: mm(spec.offset), id, provenance: manual }),
+        ],
       }));
     },
   };
@@ -239,7 +253,9 @@ export function updateOpening(
       if (!floor) throw new CommandError(`Unknown opening "${openingId}"`);
       return mapFloor(scene, floor.id, (f) => ({
         ...f,
-        openings: f.openings.map((o) => (o.id === openingId ? { ...o, ...patch } : o)),
+        openings: f.openings.map((o) =>
+          o.id === openingId ? fitOpening(f, { ...o, ...patch }) : o,
+        ),
       }));
     },
   };

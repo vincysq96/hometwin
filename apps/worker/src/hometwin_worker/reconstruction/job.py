@@ -118,7 +118,7 @@ def _furniture(
         pose = poses[j] if j < len(poses) else None
         if item is not None and pose is not None:
             photo_id, img, focal = item
-            for det in detector.detect(img):
+            for det in furniture.proposed(detector.detect(img)):
                 p = furniture.place(det, pose, img.size, focal, dims, j)
                 if p is not None:
                     placed.append(p)
@@ -126,7 +126,9 @@ def _furniture(
         else:
             photo_ids.append("")
         on_photo()
-    return [_piece(p, photo_ids[p.photo_index]) for p in furniture.merge(placed)]
+    return [
+        _piece(p, photo_ids[p.photo_index]) for p in furniture.split_runs(furniture.merge(placed))
+    ]
 
 
 def _room(

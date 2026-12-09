@@ -22,7 +22,9 @@
     "cancel": "Cancel",
     "created": "Created {{date}}",
     "loadError": "Could not load your homes.",
-    "open": "Open"
+    "open": "Open",
+    "guided": "Start from a floor plan",
+    "guidedBody": "Start from a drawing, however rough, a description or photos: I will guide you step by step."
   },
   "demo": {
     "title": "Sample home",
@@ -73,14 +75,14 @@
     "newVariantName": "{{name}} copy",
     "plan": "Floor plan",
     "planHelp": "Click to select. Drag furniture to move it. Mouse wheel zooms, drag empty space to pan.",
-    "wallToolHelp": "Click the start and end points of the wall. Esc cancels.",
+    "wallToolHelp": "Click the start and end points of the wall; it snaps to corners, walls and right angles (hold Alt to place freely). Esc cancels.",
     "scene3d": "3D view of the home",
     "loading3d": "Loading 3D view…",
     "collisions_one": "{{count}} item overlaps something",
     "collisions_other": "{{count}} items overlap something",
     "shortcuts": "Keyboard: arrows move (Shift = 1 cm), R / Shift+R rotate 15°, Ctrl+D duplicate, Delete removes, Ctrl+Z / Ctrl+Shift+Z undo / redo, Esc deselects.",
     "roomTool": "Draw room",
-    "roomToolHelp": "Click the corners of the room; click the first corner or press Enter to close, Esc to cancel.",
+    "roomToolHelp": "Click the corners of the room; they snap to corners, walls and right angles (hold Alt to place freely). Click the first corner or press Enter to close, Esc to cancel.",
     "cornersHelp": "Drag a corner to move it (shared corners move together). Click + on a side to add a corner; double-click a corner to remove it.",
     "newRoomName": "Room {{n}}",
     "roomToolInvalid": "That shape is not valid (sides crossing, or too small). Keep clicking corners, or press Esc to start again."
@@ -144,7 +146,12 @@
     "name": "Name",
     "type": "Room type",
     "ceiling": "Ceiling height (m)",
-    "area": "Area: {{value}} m²"
+    "area": "Area: {{value}} m²",
+    "addFrenchWindow": "Add French window",
+    "frenchWindow": "French window",
+    "openingLimit": "Under the sloped ceiling the top of the opening can reach {{value}}.",
+    "openingAboveCeiling": "This opening goes above the sloped ceiling: its top can reach {{value}}.",
+    "fitOpening": "Fit under the ceiling"
   },
   "roomTypes": {
     "living": "Living room",
@@ -172,7 +179,21 @@
     "nightstand": "Nightstands",
     "cabinet": "Cabinets",
     "shelf": "Shelves",
-    "wall-decor": "Wall decor"
+    "wall-decor": "Wall decor",
+    "kitchen": "Kitchen",
+    "appliance": "Appliances",
+    "sanitary": "Toilets and bidets",
+    "basin": "Basins",
+    "shower": "Showers",
+    "bathtub": "Bathtubs",
+    "wardrobe": "Wardrobes",
+    "dresser": "Chests and dressers",
+    "entryway": "Entrance",
+    "media": "TV and media",
+    "rug": "Rugs",
+    "lamp": "Lamps",
+    "plant": "Plants",
+    "radiator": "Radiators"
   },
   "styles": {
     "scandinavian": "Scandinavian",
@@ -265,5 +286,26 @@
     "typeToConfirm": "Type \"{{word}}\" to confirm",
     "deleteForever": "Delete everything",
     "deleteFailed": "The account could not be deleted. Nothing was removed; try again."
+  },
+  "shell": {
+    "nav": "Main",
+    "navHomes": "My homes",
+    "navDemo": "Demo",
+    "theme": "Theme",
+    "theme_system": "System",
+    "theme_studio": "Studio (light)",
+    "theme_glass": "Glass (dark)",
+    "commands": "Commands",
+    "commandsHint": "Search actions, rooms and pages",
+    "commandsEmpty": "Nothing found",
+    "commandsLabel": "Command palette",
+    "group_go": "Go to",
+    "group_view": "View",
+    "group_account": "Account",
+    "cmd_theme": "Theme: {{name}}",
+    "cmd_language": "Language: {{name}}",
+    "cmd_go": "Go to {{name}}",
+    "cmd_signOut": "Sign out",
+    "eyebrow": "Self-hosted · open source"
   }
 }

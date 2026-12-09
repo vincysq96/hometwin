@@ -1,5 +1,5 @@
 import type { PhotoOut } from '@hometwin/api-client';
-import type { CatalogAsset } from '@hometwin/catalog';
+import { assetName, type CatalogAsset } from '@hometwin/catalog';
 import {
   addRoomWithFurniture,
   nextRoomOrigin,
@@ -98,7 +98,7 @@ function FurnitureRow({
   choice: PieceChoice;
   onChange: (c: PieceChoice) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const id = useId();
   const category = t(`categories.${piece.category}`, { defaultValue: piece.category });
   const { ranked, others } = modelOptions(assets, piece);
@@ -124,14 +124,14 @@ function FurnitureRow({
         {ranked.length === 0 && <option value="">{t('photos.furnitureNoModel')}</option>}
         {ranked.map((a) => (
           <option key={a.id} value={a.id}>
-            {a.name}
+            {assetName(a, i18n.language)}
           </option>
         ))}
         {others.map(([cat, list]) => (
           <optgroup key={cat} label={t(`categories.${cat}`, { defaultValue: cat })}>
             {list.map((a) => (
               <option key={a.id} value={a.id}>
-                {a.name}
+                {assetName(a, i18n.language)}
               </option>
             ))}
           </optgroup>
@@ -246,6 +246,11 @@ function ProposalCard({
  * Photo + text → room proposal (M2). The AI proposes, the user checks and corrects the numbers,
  * then adds the room to the plan as an ordinary undoable command.
  */
+/** Accepted pieces named in the app's language, as pieces added from the catalogue are (M10). */
+export function localisedPieces(pieces: AcceptedPiece[], language: string): AcceptedPiece[] {
+  return pieces.map((x) => ({ ...x, asset: { ...x.asset, name: assetName(x.asset, language) } }));
+}
+
 export function PhotosPanel({
   homeId,
   api = httpReconstructionApi,
@@ -253,7 +258,7 @@ export function PhotosPanel({
   homeId: string;
   api?: ReconstructionApi;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const store = useEditorStore();
   const catalog = useCatalogIndex();
   const textId = useId();
@@ -337,7 +342,7 @@ export function PhotosPanel({
           ...dims,
           proposed: { width: p.width.value, depth: p.depth.value },
           confidence: Math.min(p.width.confidence, p.depth.confidence, p.height.confidence),
-          pieces,
+          pieces: localisedPieces(pieces, i18n.language),
         }),
       )
     ) {

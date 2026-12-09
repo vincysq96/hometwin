@@ -49,6 +49,11 @@ eval-furniture: models ## Render the synthetic furniture dataset (needs make dev
 	node apps/worker/datasets/synthetic/render.mjs --out apps/worker/datasets/synthetic/out-furniture
 	uv run --package hometwin-worker python apps/worker/datasets/synthetic/evaluate_furniture.py --split test
 
+eval-home: models ## Render the synthetic furnished-home dataset (needs make dev-detached) and report detection (M10)
+	uv run --package hometwin-worker python apps/worker/datasets/synthetic/generate.py --profile home --rooms 64
+	node apps/worker/datasets/synthetic/render.mjs --out apps/worker/datasets/synthetic/out-home
+	uv run --package hometwin-worker python apps/worker/datasets/synthetic/evaluate_furniture.py --out apps/worker/datasets/synthetic/out-home --split test
+
 check-compose: ## Every workspace package must have a node_modules volume in compose.yaml
 	node scripts/check-compose-volumes.mjs
 

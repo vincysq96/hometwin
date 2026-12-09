@@ -1,5 +1,12 @@
 import type { HomeScene, Wall } from '@hometwin/scene-schema';
-import { addOpening, addRectRoom, CommandError, OPENING_DEFAULTS, type Command } from './commands';
+import {
+  addOpening,
+  addRectRoom,
+  CommandError,
+  FRENCH_WINDOW,
+  OPENING_DEFAULTS,
+  type Command,
+} from './commands';
 import { bounds, mm, pointInPolygon, type P2 } from './geometry';
 import { addPolygonRoom } from './shape-commands';
 import { parsedOutline, type ParsedRoom, type Side } from './text-parser';
@@ -107,7 +114,7 @@ export function roomsFromParsed(
           const wallId = host?.id;
           const len = host ? Math.hypot(host.end.x - host.start.x, host.end.z - host.start.z) : 0;
           onSide.forEach((o, i) => {
-            const d = OPENING_DEFAULTS[o.kind];
+            const d = o.french ? FRENCH_WINDOW : OPENING_DEFAULTS[o.kind];
             const width = Math.min(o.width ?? d.width, len / onSide.length - 0.1);
             const opHeight = Math.min(o.height ?? d.height, height - d.sillHeight - 0.05);
             if (!wallId || width <= 0.2 || opHeight <= 0.2) return;
